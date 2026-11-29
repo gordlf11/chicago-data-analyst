@@ -1,0 +1,68 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True)
+class Metric:
+    field: str | None
+    agg: str
+    label: str
+
+
+@dataclass(frozen=True)
+class DatasetNotes:
+    dataset_id: str
+    title: str
+    tier: str
+    category: str
+    date_field: str | None
+    geo_fields: tuple[str, ...]
+    metrics: tuple[Metric, ...]
+    budget_department: str | None
+    companions: tuple[str, ...]
+    caveats: tuple[str, ...]
+    national_analog: tuple[str, ...] = ()
+    anchor_year: int | None = None
+    # The dollar column of a project-level table (grants, incentives); enables `list_projects`.
+    amount_field: str | None = None
+
+
+@dataclass(frozen=True)
+class Subcategory:
+    name: str
+    datasets: tuple[str, ...]
+    example_questions: tuple[str, ...]
+    report_type: str
+
+
+@dataclass(frozen=True)
+class WindowSpec:
+    start: str
+    end: str
+    grain: str
+
+
+@dataclass(frozen=True)
+class QueryResult:
+    dataset_id: str
+    metric_label: str
+    geo_grain: str
+    geo_value: str | None
+    window: WindowSpec
+    series: tuple[dict[str, Any], ...]
+    current: float | None
+    compare_value: float | None
+    direction: str
+    pct_change: float | None
+    compare_series: tuple[dict[str, Any], ...] = ()
+
+
+@dataclass(frozen=True)
+class ByWardResult:
+    dataset_id: str
+    metric_label: str
+    window: WindowSpec
+    rows: tuple[dict[str, Any], ...]
+    missing: tuple[str, ...]

@@ -1,0 +1,214 @@
+- dataset_id: ijzp-q8t2
+  title: "Crimes - 2001 to Present"
+  tier: event
+  category: Public Safety
+  date_field: date
+  geo_fields: [ward, community_area, district, beat]
+  metrics:
+    - { field: null, agg: count, label: "Incidents" }
+  budget_department: "POLICE"
+  companions: [85ca-t3if]
+  caveats: []
+  national_analog: []
+
+- dataset_id: ydr8-5enu
+  title: "Building Permits"
+  tier: event
+  category: Buildings
+  date_field: issue_date
+  geo_fields: [ward, community_area]
+  metrics:
+    - { field: null, agg: count, label: "Permits issued" }
+    - { field: reported_cost, agg: sum, label: "Reported construction cost" }
+  budget_department: "BUILDINGS"
+  companions: [r5kz-chrr, v6vf-nfxy]
+  caveats: []
+  national_analog: [PERMIT, HOUST]
+
+- dataset_id: v6vf-nfxy
+  title: "311 Service Requests"
+  tier: event
+  category: Service Requests
+  date_field: created_date
+  geo_fields: [ward, community_area, zip_code]
+  metrics:
+    - { field: null, agg: count, label: "Requests" }
+  budget_department: null
+  companions: [ydr8-5enu]
+  caveats: ["Counts requests opened; time to close is not measured yet."]
+  national_analog: []
+
+- dataset_id: r5kz-chrr
+  title: "Business Licenses"
+  tier: event
+  category: Community & Economic Development
+  date_field: date_issued
+  geo_fields: [ward, community_area, zip_code]
+  metrics:
+    - { field: null, agg: count, label: "Licenses issued" }
+  budget_department: "BUSINESS AFFAIRS AND CONSUMER PROTECTION"
+  companions: [ydr8-5enu]
+  caveats: []
+  national_analog: []
+
+- dataset_id: 4ijn-s7e5
+  title: "Food Inspections"
+  tier: event
+  category: Health & Human Services
+  date_field: inspection_date
+  geo_fields: [zip]
+  metrics:
+    - { field: null, agg: count, label: "Inspections" }
+  budget_department: "PUBLIC HEALTH"
+  companions: []
+  caveats: ["Located by ZIP code only; no ward or community area."]
+  national_analog: []
+
+- dataset_id: 85ca-t3if
+  title: "Traffic Crashes"
+  tier: event
+  category: Transportation
+  date_field: crash_date
+  geo_fields: [beat_of_occurrence]
+  metrics:
+    - { field: null, agg: count, label: "Crashes" }
+    - { field: injuries_total, agg: sum, label: "Total injuries" }
+  budget_department: "TRANSPORTATION"
+  companions: [ijzp-q8t2]
+  caveats: ["Located by police beat only; no ward or community area."]
+  national_analog: []
+
+- dataset_id: x394-e874
+  title: "Budget - Appropriations"
+  tier: anchor
+  category: Administration & Finance
+  date_field: null
+  geo_fields: []
+  metrics:
+    - { field: ordinance_amount, agg: sum, label: "Appropriated amount" }
+  budget_department: null
+  companions: []
+  caveats: ["Covers fiscal year 2024 only; each year is a separate table on the portal."]
+  national_analog: []
+  anchor_year: 2024
+
+- dataset_id: rym7-49n8
+  title: "Financial Incentive Projects - Neighborhood Opportunity Fund (NOF) Small"
+  tier: event
+  category: Community & Economic Development
+  date_field: approval_date
+  geo_fields: [ward]
+  metrics:
+    - { field: null, agg: count, label: "Projects approved" }
+    - { field: incentive_amount, agg: sum, label: "Grant amount" }
+  budget_department: null
+  companions: [j7ew-b73u]
+  caveats: 
+    - "lists a project only after its final payment, so awarded-but-unfinished projects are missing"
+    - "grants of $250,000 or less; approved by the Planning and Development commissioner, not City Council"
+    - "Ward is the only geography offered for this table."
+  national_analog: []
+  amount_field: incentive_amount
+
+- dataset_id: j7ew-b73u
+  title: "Financial Incentive Projects - Neighborhood Opportunity Fund (NOF) Large"
+  tier: event
+  category: Community & Economic Development
+  date_field: approval_date
+  geo_fields: [ward]
+  metrics:
+    - { field: null, agg: count, label: "Projects approved" }
+    - { field: incentive_amount, agg: sum, label: "Grant amount" }
+  budget_department: null
+  companions: [rym7-49n8]
+  caveats: 
+    - "lists a project only after its final payment, so awarded-but-unfinished projects are missing"
+    - "grants over $250,000, each approved by City Council; the portal last updated this table in 2023 and it holds only a handful of rows"
+    - "Ward is the only geography offered for this table."
+  national_analog: []
+  amount_field: incentive_amount
+
+- dataset_id: etqr-sz5x
+  title: "Financial Incentive Projects - Small Business Improvement Fund (SBIF)"
+  tier: event
+  category: Community & Economic Development
+  date_field: approval_date
+  geo_fields: [ward]
+  metrics:
+    - { field: null, agg: count, label: "Projects approved" }
+    - { field: incentive_amount, agg: sum, label: "Grant amount" }
+  budget_department: null
+  companions: []
+  caveats: 
+    - "TIF-funded reimbursement grants administered by SomerCor; City Council funds the program by TIF district, not grant by grant"
+    - "Ward is the only geography offered for this table."
+  national_analog: []
+  amount_field: incentive_amount
+
+- dataset_id: v7gx-e2v6
+  title: "Financial Incentive Projects - TIF Works"
+  tier: event
+  category: Community & Economic Development
+  date_field: approval_date
+  geo_fields: [ward]
+  metrics:
+    - { field: null, agg: count, label: "Projects approved" }
+    - { field: incentive_amount, agg: sum, label: "Grant amount" }
+  budget_department: null
+  companions: []
+  caveats: 
+    - "TIF-funded workforce training grants"
+    - "Ward is the only geography offered for this table."
+  national_analog: []
+  amount_field: incentive_amount
+
+- dataset_id: iekz-rtng
+  title: "Financial Incentive Projects - (TIF-Funded) Economic Development"
+  tier: event
+  category: Community & Economic Development
+  date_field: ordinance_approval_date
+  geo_fields: [ward]
+  metrics:
+    - { field: null, agg: count, label: "Projects approved" }
+    - { field: incentive_amount, agg: sum, label: "TIF assistance" }
+  budget_department: null
+  companions: []
+  caveats: 
+    - "dated by the City Council ordinance approval; the portal last updated this table in 2023"
+    - "Ward is the only geography offered for this table."
+  national_analog: []
+  amount_field: incentive_amount
+
+- dataset_id: wy5s-xrw5
+  title: "Financial Incentive Projects - Property Tax Abatement - 2021-Current"
+  tier: event
+  category: Community & Economic Development
+  date_field: approval_date
+  geo_fields: [ward]
+  metrics:
+    - { field: null, agg: count, label: "Projects approved" }
+    - { field: estimated_property_tax_savings, agg: sum, label: "Estimated property tax savings" }
+  budget_department: null
+  companions: []
+  caveats: 
+    - "the amount is an estimate of tax the owner will not pay over the incentive's term, not money paid out"
+    - "Ward is the only geography offered for this table."
+  national_analog: []
+  amount_field: estimated_property_tax_savings
+
+- dataset_id: syk7-tkvr
+  title: "Financial Incentive Projects - Property Tax Abatement - 2011-2022"
+  tier: event
+  category: Community & Economic Development
+  date_field: approval_date
+  geo_fields: [ward]
+  metrics:
+    - { field: null, agg: count, label: "Projects approved" }
+    - { field: incentive_amount, agg: sum, label: "Estimated property tax savings" }
+  budget_department: null
+  companions: []
+  caveats: 
+    - "the amount is an estimate of tax the owner will not pay over the incentive's term, not money paid out; superseded by the 2021-Current table"
+    - "Ward is the only geography offered for this table."
+  national_analog: []
+  amount_field: incentive_amount

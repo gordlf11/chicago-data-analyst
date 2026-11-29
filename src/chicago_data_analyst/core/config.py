@@ -1,0 +1,33 @@
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class PublicSettings:
+    socrata_domain: str
+    socrata_key_id: str | None
+    socrata_key_secret: str | None
+    socrata_rate_sleep: float
+    cache_ttl_seconds: int
+    cache_sweep_days: int
+    clerk_api_base: str
+    cache_dir: str
+
+
+def load_public_settings(env: Mapping[str, str] | None = None) -> PublicSettings:
+    import os
+
+    e = env if env is not None else os.environ
+    return PublicSettings(
+        socrata_domain=e.get("SOCRATA_DOMAIN", "data.cityofchicago.org"),
+        socrata_key_id=e.get("SOCRATA_KEY_ID"),
+        socrata_key_secret=e.get("SOCRATA_KEY_SECRET"),
+        socrata_rate_sleep=float(e.get("SOCRATA_RATE_SLEEP", "0.2")),
+        cache_ttl_seconds=int(e.get("CACHE_TTL_SECONDS", "3600")),
+        cache_sweep_days=int(e.get("CACHE_SWEEP_DAYS", "7")),
+        clerk_api_base=e.get("CLERK_API_BASE", "https://api.chicityclerkelms.chicago.gov"),
+        cache_dir=str(Path(e.get("CHI_CACHE_DIR") or "~/.chicago-data-analyst").expanduser()),
+    )

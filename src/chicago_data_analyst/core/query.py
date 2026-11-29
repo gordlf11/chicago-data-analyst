@@ -1,0 +1,263 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, date, datetime, timedelta
+from typing import Any
+
+from chicago_data_analyst.core.models import ByWardResult, DatasetNotes, Metric, QueryResult, WindowSpec
+from chicago_data_analyst.core.soql import build_by_ward_soql, build_soql
+from chicago_data_analyst.core.store import Store
+from chicago_data_analyst.core.wizard import _add_months, year_chunks
+
+
+def _cache_key(dataset_id: str, params: dict[str, str]) -> str:
+    blob = json.dumps({"dataset_id": dataset_id, **params}, sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:24]
+
+
+def _period_label(raw: str, grain: str) -> str:
+    return raw[:7] if grain == "month" else raw[:4]
+
+
+def _run(
+    client: Any,
+    store: Store,
+    notes: DatasetNotes,
+    metric: Metric,
+    geo_grain: str,
+    geo_value: str | None,
+    window: WindowSpec,
+    ttl_seconds: int,
+    now: datetime,
+) -> list[dict[str, Any]]:
+    params = build_soql(notes, metric, geo_grain, geo_value, window)
+    key = _cache_key(notes.dataset_id, params)
+    cached = store.get_cache(notes.dataset_id, key)
+    if cached is not None:
+        cached_at = datetime.fromisoformat(cached["cached_at"])
+        if (now - cached_at).total_seconds() < ttl_seconds:
+            return list(cached["rows"])
+    rows = client.query(notes.dataset_id, params)
+    store.put_cache(notes.dataset_id, key, {"rows": rows, "cached_at": now.isoformat()})
+    return list(rows)
+
+
+COMPLETED_YEAR_TTL_SECONDS = 30 * 86400
+
+
+def _chunk_ttl_seconds(chunk: WindowSpec, ttl_seconds: int, now: datetime) -> int:
+    """A completed calendar-year chunk (its `end` on or before Jan 1 of `now`'s year) never
+    changes again, so it is cached for at least 30 days. The chunk containing today is still
+    accumulating rows and keeps the caller's own TTL.
+    """
+    year_start = date(now.year, 1, 1)
+    if date.fromisoformat(chunk.end) <= year_start:
+        return max(ttl_seconds, COMPLETED_YEAR_TTL_SECONDS)
+    return ttl_seconds
+
+
+def _run_chunked(
+    client: Any,
+    store: Store,
+    notes: DatasetNotes,
+    metric: Metric,
+    geo_grain: str,
+    geo_value: str | None,
+    window: WindowSpec,
+    ttl_seconds: int,
+    now: datetime,
+) -> list[dict[str, Any]]:
+    """`_run`, but a window spanning more than a year is split into calendar-year chunks and
+    queried in parallel (each chunk hits `_run`'s own cache, so a warm chunk costs nothing).
+
+    A window of 12 months or less degenerates to a single `_run` call — unchanged behaviour.
+    """
+    chunks = year_chunks(window)
+    if len(chunks) == 1:
+        return _run(client, store, notes, metric, geo_grain, geo_value, chunks[0], ttl_seconds, now)
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = [
+            executor.submit(
+                _run, client, store, notes, metric, geo_grain, geo_value, chunk,
+                _chunk_ttl_seconds(chunk, ttl_seconds, now), now,
+            )
+            for chunk in chunks
+        ]
+        chunk_results = [f.result() for f in futures]
+
+    # Chunks are half-open and consecutive, so a period should never repeat across chunks — but
+    # if one ever does (a boundary quirk), keep the later chunk's row: later chunks are folded in
+    # after earlier ones, so a plain overwrite by period does that while preserving row order.
+    merged: dict[Any, dict[str, Any]] = {}
+    for rows in chunk_results:
+        for row in rows:
+            merged[row.get("period")] = row
+    return list(merged.values())
+
+
+def get_trend(
+    client: Any,
+    store: Store,
+    notes: DatasetNotes,
+    metric: Metric,
+    geo_grain: str,
+    geo_value: str | None,
+    current: WindowSpec,
+    compare: WindowSpec,
+    ttl_seconds: int = 3600,
+    now: datetime | None = None,
+) -> QueryResult:
+    now = now if now is not None else datetime.now(UTC)
+    current_rows = _run_chunked(client, store, notes, metric, geo_grain, geo_value, current, ttl_seconds, now)
+    compare_rows = _run_chunked(client, store, notes, metric, geo_grain, geo_value, compare, ttl_seconds, now)
+
+    series: tuple[dict[str, Any], ...] = tuple(
+        {"period": _period_label(r["period"], current.grain), "value": float(r["value"])}
+        for r in current_rows
+    )
+    compare_series: tuple[dict[str, Any], ...] = tuple(
+        {"period": _period_label(r["period"], compare.grain), "value": float(r["value"])}
+        for r in compare_rows
+    )
+    current_value = series[-1]["value"] if series else 0.0
+    compare_value = float(compare_rows[-1]["value"]) if compare_rows else None
+
+    direction = "flat"
+    pct_change: float | None = None
+    if compare_value is not None:
+        if compare_value != 0:
+            pct_change = round((current_value - compare_value) / compare_value * 100, 1)
+        if current_value > compare_value:
+            direction = "up"
+        elif current_value < compare_value:
+            direction = "down"
+
+    return QueryResult(
+        dataset_id=notes.dataset_id,
+        metric_label=metric.label,
+        geo_grain=geo_grain,
+        geo_value=geo_value,
+        window=current,
+        series=series,
+        current=current_value,
+        compare_value=compare_value,
+        direction=direction,
+        pct_change=pct_change,
+        compare_series=compare_series,
+    )
+
+
+PARTIAL_NOTE = "The current period is incomplete, and the portal can lag by several days. Quote last_complete."
+PARTIAL_NO_COMPLETE_NOTE = (
+    "The current period is incomplete, and the portal can lag by several days. "
+    "No complete period is available in this window."
+)
+
+
+def partial_note(current_partial: bool, last_complete_period: dict[str, Any] | None) -> str | None:
+    """The trend note: none for a complete window; never points at `last_complete` when it is null."""
+    if not current_partial:
+        return None
+    return PARTIAL_NOTE if last_complete_period is not None else PARTIAL_NO_COMPLETE_NOTE
+
+
+def is_current_partial(window: WindowSpec) -> bool:
+    """True when `window.end` (exclusive) is not the first day of a period, so the period holding
+    the window's last day is only partly covered. Depends on dates alone, never on which labels
+    have rows."""
+    end = date.fromisoformat(window.end)
+    if window.grain == "month":
+        return end.day != 1
+    return (end.month, end.day) != (1, 1)
+
+
+def _label(d: date, grain: str) -> str:
+    return f"{d.year:04d}-{d.month:02d}" if grain == "month" else f"{d.year:04d}"
+
+
+def last_complete(
+    series: tuple[dict[str, Any], ...],
+    compare_series: tuple[dict[str, Any], ...],
+    window: WindowSpec,
+    compare_window: WindowSpec,
+) -> dict[str, Any] | None:
+    """The latest calendar period the window fully covers, against the same period in the compare
+    window. Periods are matched by label, never by position; anything missing gives None."""
+    start = date.fromisoformat(window.start)
+    last_day = date.fromisoformat(window.end) - timedelta(days=1)
+    grain = window.grain
+    if grain == "month":
+        p_start = date(last_day.year, last_day.month, 1)
+        if is_current_partial(window):
+            p_start = _add_months(p_start, -1)
+    else:
+        p_start = date(last_day.year - (1 if is_current_partial(window) else 0), 1, 1)
+    if start > p_start:
+        return None
+
+    c_start = date.fromisoformat(compare_window.start)
+    offset = (start.year - c_start.year) * 12 + (start.month - c_start.month)
+    cp_start = _add_months(p_start, -offset)
+    if grain == "year" and (cp_start.month, cp_start.day) != (1, 1):
+        return None
+
+    by_label = {pt["period"]: pt["value"] for pt in series}
+    by_compare = {pt["period"]: pt["value"] for pt in compare_series}
+    label, compare_label = _label(p_start, grain), _label(cp_start, grain)
+    if label not in by_label or compare_label not in by_compare:
+        return None
+    value, compare_value = by_label[label], by_compare[compare_label]
+    pct = round((value - compare_value) / compare_value * 100, 1) if compare_value != 0 else None
+    direction = "up" if value > compare_value else "down" if value < compare_value else "flat"
+    return {
+        "period": label, "value": value,
+        "compare_period": compare_label, "compare_value": compare_value,
+        "pct_change": pct, "direction": direction,
+    }
+
+
+WARDS = tuple(str(n) for n in range(1, 51))
+
+
+def _ward_key(raw: Any) -> str | None:
+    """'07' → '7'; anything not an integer 1–50 → None (dropped)."""
+    try:
+        n = int(str(raw).strip())
+    except ValueError:
+        return None
+    return str(n) if 1 <= n <= 50 else None
+
+
+def get_by_ward(
+    client: Any,
+    store: Store,
+    notes: DatasetNotes,
+    metric: Metric,
+    window: WindowSpec,
+    ttl_seconds: int = 3600,
+    now: datetime | None = None,
+) -> ByWardResult:
+    now = now if now is not None else datetime.now(UTC)
+    params = build_by_ward_soql(notes, metric, window)
+    key = _cache_key(notes.dataset_id, params)
+    cached = store.get_cache(notes.dataset_id, key)
+    if cached is not None and (now - datetime.fromisoformat(cached["cached_at"])).total_seconds() < ttl_seconds:
+        raw = list(cached["rows"])
+    else:
+        raw = client.query(notes.dataset_id, params)
+        store.put_cache(notes.dataset_id, key, {"rows": raw, "cached_at": now.isoformat()})
+    by_ward: dict[str, float] = {}
+    for row in raw:
+        ward = _ward_key(row.get("ward"))
+        if ward is None:
+            continue
+        try:
+            by_ward[ward] = float(row.get("value"))
+        except (TypeError, ValueError):
+            continue
+    rows = tuple({"ward": w, "value": by_ward[w]} for w in WARDS if w in by_ward)
+    missing = tuple(w for w in WARDS if w not in by_ward)
+    return ByWardResult(notes.dataset_id, metric.label, window, rows, missing)

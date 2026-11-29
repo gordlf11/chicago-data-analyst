@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "resource": {
+        "id": "ydr8-5enu",
+        "name": "Building Permits",
+        "description": "Permits issued by the Department of Buildings since 2006.",
+        "updatedAt": "2026-09-30T07:11:02.000Z"
+      },
+      "classification": { "domain_category": "Buildings" },
+      "permalink": "https://data.cityofchicago.org/d/ydr8-5enu"
+    },
+    {
+      "resource": {
+        "id": "uupf-x98q",
+        "name": "Vacant and Abandoned Buildings - Violations",
+        "description": "Cases for violation of the Vacant Buildings Ordinance.",
+        "updatedAt": "2026-09-29T06:00:00.000Z"
+      },
+      "classification": { "domain_category": "Buildings" },
+      "permalink": "https://data.cityofchicago.org/d/uupf-x98q"
+    }
+  ],
+  "resultSetSize": 2
+}

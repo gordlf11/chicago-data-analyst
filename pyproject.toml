@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chicago-data-analyst"
+version = "1.0.0"
+description = "Chicago open data and City Council roll calls as MCP tools for Claude"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+authors = [{ name = "Larry Gordon" }]
+dependencies = [
+  "mcp>=2.2,<3",
+  "requests>=2.32",
+  "pyyaml>=6",
+]
+
+[project.urls]
+Homepage = "https://github.com/gordlf11/chicago-data-analyst"
+Repository = "https://github.com/gordlf11/chicago-data-analyst"
+Issues = "https://github.com/gordlf11/chicago-data-analyst/issues"
+
+[project.scripts]
+chicago-data-analyst = "chicago_data_analyst.cli:main"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8", "ruff>=0.6", "mypy>=1.11", "types-requests", "types-PyYAML", "responses>=0.25",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+chicago_data_analyst = ["seed/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true

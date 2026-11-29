@@ -1,0 +1,79 @@
+categories:
+  - category: Public Safety
+    subcategories:
+      - name: Crime
+        datasets: [ijzp-q8t2]
+        example_questions:
+          - "Is crime up or down in ward {N} over the last 12 months?"
+          - "How does crime in ward {N} compare to a year earlier?"
+        report_type: "Trend Brief"
+  - category: Transportation
+    subcategories:
+      - name: Traffic Safety
+        datasets: [85ca-t3if]
+        example_questions:
+          - "Are traffic crashes trending up or down citywide?"
+          - "Do wards with more crashes also see more crime?"
+        report_type: "Comparison Brief (companion: ijzp-q8t2)"
+  - category: Buildings
+    subcategories:
+      - name: Permitting
+        datasets: [ydr8-5enu]
+        example_questions:
+          - "Is construction activity up or down citywide?"
+          - "How does permitting compare to business licensing in the same ward?"
+        report_type: "Trend Brief"
+  - category: Service Requests
+    subcategories:
+      - name: 311 Requests
+        datasets: [v6vf-nfxy]
+        example_questions:
+          - "Are 311 requests up or down in ward {N}?"
+        report_type: "Trend Brief"
+  - category: Community & Economic Development
+    subcategories:
+      - name: Business Licensing
+        datasets: [r5kz-chrr]
+        example_questions:
+          - "Is business licensing up or down citywide?"
+        report_type: "Trend Brief"
+      - name: Grants & Incentives
+        datasets: [rym7-49n8, j7ew-b73u, etqr-sz5x, v7gx-e2v6, iekz-rtng, wy5s-xrw5, syk7-tkvr]
+        example_questions:
+          - "Who received Neighborhood Opportunity Fund grants in ward {n}?"
+          - "How much TIF assistance has the City approved each year?"
+        report_type: "Recipient List"
+  - category: Health & Human Services
+    subcategories:
+      - name: Food Safety
+        datasets: [4ijn-s7e5]
+        example_questions:
+          - "Are food inspections up or down in ZIP {code}?"
+        report_type: "Trend Brief"
+  - category: Administration & Finance
+    subcategories:
+      - name: Budget
+        datasets: [x394-e874]
+        example_questions:
+          - "What share of the budget goes to {department}?"
+        report_type: "Trend Brief"
+  - category: Education
+    subcategories: []
+  - category: Sanitation
+    subcategories: []
+  - category: Ethics
+    subcategories: []
+  - category: Uncategorized
+    subcategories: []
+  - category: Facilities & Geographic Boundaries
+    subcategories: []
+  - category: Environment & Sustainable Development
+    subcategories: []
+  - category: Parks & Recreation
+    subcategories: []
+  - category: Events
+    subcategories: []
+  - category: Historic Preservation
+    subcategories: []
+  - category: FOIA
+    subcategories: []

@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import re
+
+from chicago_data_analyst.core.errors import ToolError
+from chicago_data_analyst.core.models import DatasetNotes, Metric, WindowSpec
+
+
+def _soql_literal(value: str) -> str:
+    return value.replace("'", "''")
+
+
+def build_soql(
+    notes: DatasetNotes,
+    metric: Metric,
+    geo_grain: str,
+    geo_value: str | None,
+    window: WindowSpec,
+) -> dict[str, str]:
+    if notes.date_field is None:
+        raise ToolError("INVALID_ARGUMENT", f"{notes.dataset_id} has no date_field; not queryable by window")
+
+    trunc = "date_trunc_ym" if window.grain == "month" else "date_trunc_y"
+    period_expr = f"{trunc}({notes.date_field})"
+    value_expr = "count(*)" if metric.field is None else f"sum({metric.field})"
+    select = f"{period_expr} AS period, {value_expr} AS value"
+
+    where_parts = [
+        f"{notes.date_field} >= '{window.start}T00:00:00'",
+        f"{notes.date_field} < '{window.end}T00:00:00'",
+    ]
+    if geo_grain != "citywide":
+        if geo_value is None:
+            raise ToolError("INVALID_ARGUMENT", f"geo_value is required for geo_grain={geo_grain!r}")
+        where_parts.append(f"{geo_grain} = '{_soql_literal(geo_value)}'")
+
+    return {
+        "$select": select,
+        "$where": " AND ".join(where_parts),
+        "$group": period_expr,
+        "$order": period_expr,
+        "$limit": "10000",
+    }
+
+
+def build_by_ward_soql(notes: DatasetNotes, metric: Metric, window: WindowSpec) -> dict[str, str]:
+    """One grouped query for all wards — the by-ward endpoint's whole cost is this one call."""
+    if notes.date_field is None:
+        raise ToolError("INVALID_ARGUMENT", f"{notes.dataset_id} has no date_field; not queryable by window")
+    if "ward" not in notes.geo_fields:
+        raise ToolError(
+            "INVALID_GEO_GRAIN", f"{notes.dataset_id} has no 'ward' column",
+            detail={"allowed": ["citywide", *notes.geo_fields]},
+        )
+    value_expr = "count(*)" if metric.field is None else f"sum({metric.field})"
+    return {
+        "$select": f"ward, {value_expr} AS value",
+        "$where": (
+            f"{notes.date_field} >= '{window.start}T00:00:00' AND "
+            f"{notes.date_field} < '{window.end}T00:00:00' AND ward IS NOT NULL"
+        ),
+        "$group": "ward",
+        "$limit": "100",
+    }
+
+
+_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+PROJECT_ORDERS = ("amount", "recent")
+MAX_PROJECTS = 100
+
+
+def build_projects_soql(
+    notes: DatasetNotes,
+    ward: str | None = None,
+    since: str | None = None,
+    until: str | None = None,
+    applicant: str | None = None,
+    order: str = "amount",
+    limit: int = 25,
+) -> dict[str, str]:
+    """Row-level recipients of a project table (one with `amount_field`), largest or newest first."""
+    if notes.amount_field is None or notes.date_field is None:
+        raise ToolError(
+            "INVALID_ARGUMENT", f"{notes.dataset_id} is not a project-level table; use get_trend",
+        )
+    if order not in PROJECT_ORDERS:
+        raise ToolError("INVALID_ARGUMENT", f"order must be one of {list(PROJECT_ORDERS)}")
+    where_parts: list[str] = []
+    if ward is not None:
+        if not ward.isdigit():
+            raise ToolError("INVALID_ARGUMENT", "ward must be a number")
+        where_parts.append(f"ward = '{ward}'")
+    for name, value, op in (("since", since, ">="), ("until", until, "<")):
+        if value is None:
+            continue
+        if not _ISO_DATE.match(value):
+            raise ToolError("INVALID_WINDOW", f"{name} must be YYYY-MM-DD")
+        where_parts.append(f"{notes.date_field} {op} '{value}T00:00:00'")
+    if applicant:
+        needle = _soql_literal(applicant.strip().upper()).replace("%", "").replace("_", " ")
+        where_parts.append(
+            f"(upper(applicant_name) like '%{needle}%' OR upper(project_name) like '%{needle}%')"
+        )
+    params = {
+        "$select": (
+            "project_name, applicant_name, ward, community_area, "
+            f"{notes.date_field} AS approved, {notes.amount_field} AS amount, "
+            "total_project_cost, project_description"
+        ),
+        "$order": (
+            f"{notes.amount_field} DESC NULL LAST" if order == "amount"
+            else f"{notes.date_field} DESC NULL LAST"
+        ),
+        "$limit": str(max(1, min(int(limit), MAX_PROJECTS))),
+    }
+    if where_parts:
+        params["$where"] = " AND ".join(where_parts)
+    return params
+
+
+def build_projects_total_soql(notes: DatasetNotes, where: str | None) -> dict[str, str]:
+    params = {"$select": f"count(*) AS projects, sum({notes.amount_field}) AS amount"}
+    if where:
+        params["$where"] = where
+    return params
