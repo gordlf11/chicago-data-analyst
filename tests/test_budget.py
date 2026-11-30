@@ -112,7 +112,8 @@ def test_a_portal_failure_returns_none_logs_to_stderr_and_stores_nothing(capsys)
     assert ensure_budget_totals(_PortalClient(fail=True), store, {ANCHOR.dataset_id: ANCHOR}) is None
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert "budget totals unavailable" in captured.err and "portal down" in captured.err
+    assert "budget totals unavailable" in captured.err and "RuntimeError" in captured.err
+    assert "portal down" not in captured.err  # the class name only: exception text can carry a URL
     assert store.get_anchor("x394-e874", 2024) is None
 
 

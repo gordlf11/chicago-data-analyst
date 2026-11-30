@@ -25,7 +25,7 @@ def _restore_log_routing(monkeypatch):
 def test_readme_lists_every_tool(tmp_path):
     readme = (ROOT / "README.md").read_text()
     names = [t.name for t in asyncio.run(build_local_server({"CHI_CACHE_DIR": str(tmp_path)}).list_tools())]
-    assert len(names) == 10
+    assert len(names) == 12
     assert [n for n in names if f"`{n}`" not in readme] == []
 
 
@@ -37,3 +37,18 @@ def test_license_is_mit():
     text = (ROOT / "LICENSE").read_text()
     assert text.startswith("MIT License")
     assert "2026 Larry Gordon" in text
+
+
+def _install_section(readme: str) -> str:
+    return readme.split("\n## Install\n", 1)[1].split("\n## ", 1)[0]
+
+
+def test_readme_install_opens_with_the_connector_by_url():
+    options = [line for line in _install_section((ROOT / "README.md").read_text()).splitlines()
+               if line.startswith("**a. ")]
+    assert len(options) == 1 and "by URL" in options[0]
+
+
+def test_readme_documents_serve():
+    readme = (ROOT / "README.md").read_text()
+    assert "chicago-data-analyst serve --allow-cidrs" in readme and "--open" in readme

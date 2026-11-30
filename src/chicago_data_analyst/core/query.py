@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from chicago_data_analyst.core.models import ByWardResult, DatasetNotes, Metric, QueryResult, WindowSpec
-from chicago_data_analyst.core.soql import build_by_ward_soql, build_soql
+from chicago_data_analyst.core.soql import build_by_ward_soql, build_latest_soql, build_soql
 from chicago_data_analyst.core.store import Store
 from chicago_data_analyst.core.wizard import _add_months, year_chunks
 
@@ -148,6 +148,33 @@ def get_trend(
         pct_change=pct_change,
         compare_series=compare_series,
     )
+
+
+def latest_date(
+    client: Any,
+    store: Store,
+    notes: DatasetNotes,
+    geo_grain: str = "citywide",
+    geo_value: str | None = None,
+    ttl_seconds: int = 3600,
+    now: datetime | None = None,
+) -> str | None:
+    """The most recent value of the table's date field (YYYY-MM-DD) within the geography a trend
+    query used, cached like the trend queries (the cache key carries the geography). None when the
+    table has no date field or that geography has no dated rows. Portal errors propagate."""
+    if notes.date_field is None:
+        return None
+    now = now if now is not None else datetime.now(UTC)
+    params = build_latest_soql(notes, geo_grain, geo_value)
+    key = _cache_key(notes.dataset_id, params)
+    cached = store.get_cache(notes.dataset_id, key)
+    if cached is not None and (now - datetime.fromisoformat(cached["cached_at"])).total_seconds() < ttl_seconds:
+        rows = list(cached["rows"])
+    else:
+        rows = client.query(notes.dataset_id, params)
+        store.put_cache(notes.dataset_id, key, {"rows": rows, "cached_at": now.isoformat()})
+    latest = rows[0].get("latest") if rows else None
+    return str(latest)[:10] if latest else None
 
 
 PARTIAL_NOTE = "The current period is incomplete, and the portal can lag by several days. Quote last_complete."

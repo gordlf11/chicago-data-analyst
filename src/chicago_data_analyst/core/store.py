@@ -57,12 +57,12 @@ class MemoryStore:
         cutoff = (
             datetime.fromisoformat(now) if now else datetime.now(UTC)
         ) - timedelta(days=older_than_days)
-        stale = [
-            k for k, v in self._cache.items()
+        stale = [  # over a snapshot: tools on other threads may write while this runs
+            k for k, v in list(self._cache.items())
             if k[0] != COUNCIL_CACHE_DATASET_ID and datetime.fromisoformat(v["cached_at"]) < cutoff
         ]
         for k in stale:
-            del self._cache[k]
+            self._cache.pop(k, None)
         return len(stale)
 
     def put_log(self, name: str, obj: dict[str, Any]) -> None:

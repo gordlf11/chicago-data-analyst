@@ -62,13 +62,26 @@ def test_paginate_stops_on_short_page():
 
 
 @responses.activate
-def test_key_never_appears_in_logged_url(caplog):
-    responses.add(
-        responses.GET, "https://data.cityofchicago.org/resource/ijzp-q8t2.json", json=[], status=200,
-    )
-    _client().query("ijzp-q8t2", {})
-    for record in caplog.records:
-        assert "secret" not in record.getMessage()
+def test_the_key_travels_only_in_basic_auth_never_in_a_url():
+    """No code in the client logs a URL; what could (urllib3 at DEBUG) logs the URL it is given. So the
+    property that matters holds by construction: the key is never in a URL or its query string, on any
+    request the client makes, only in the Authorization header."""
+    import base64
+
+    key_id, key_secret = "zq-key-id-4f1c", "zq-key-secret-9b2e"
+    client = SocrataClient(domain="data.cityofchicago.org", key_id=key_id, key_secret=key_secret, rate_sleep=0)
+    responses.add(responses.GET, "https://data.cityofchicago.org/resource/ijzp-q8t2.json", json=[], status=200)
+    responses.add(responses.GET, "https://data.cityofchicago.org/api/views/ijzp-q8t2.json", json={}, status=200)
+    responses.add(responses.GET, "https://data.cityofchicago.org/api/catalog/v1", json={"results": []}, status=200)
+    client.query("ijzp-q8t2", {"$select": "count(*) as value"})
+    client.get_metadata("ijzp-q8t2")
+    client.search("vacant buildings", limit=5)
+    expected = "Basic " + base64.b64encode(f"{key_id}:{key_secret}".encode()).decode()
+    assert len(responses.calls) == 3
+    for call in responses.calls:
+        assert key_id not in call.request.url and key_secret not in call.request.url
+        assert "token" not in call.request.url.lower()
+        assert call.request.headers["Authorization"] == expected
 
 
 @responses.activate

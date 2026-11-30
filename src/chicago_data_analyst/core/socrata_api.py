@@ -18,6 +18,10 @@ class SocrataApi(Protocol):
     def search(self, query: str, limit: int = 10) -> list[dict[str, Any]]: ...
 
 
+def _failure_kind(exc: requests.RequestException) -> str:
+    return "timeout" if isinstance(exc, requests.Timeout) else "network"
+
+
 class SocrataClient:
     def __init__(self, domain: str, key_id: str | None, key_secret: str | None, rate_sleep: float) -> None:
         self._domain = domain
@@ -80,11 +84,14 @@ class SocrataClient:
         try:
             resp = requests.get(url, params=params, auth=self._auth, timeout=30)
         except requests.RequestException as exc:
-            raise SocrataUnavailable(f"network error calling Socrata: {exc}") from exc
+            raise SocrataUnavailable(f"network error calling Socrata: {exc}", kind=_failure_kind(exc)) from exc
         if resp.status_code >= 500:
-            raise SocrataUnavailable(f"Socrata returned {resp.status_code}")
+            raise SocrataUnavailable(f"Socrata returned {resp.status_code}", status=resp.status_code, kind="http")
         if resp.status_code >= 400:
-            raise SocrataUnavailable(f"Socrata rejected the request: {resp.status_code} {resp.text[:200]}")
+            raise SocrataUnavailable(
+                f"Socrata rejected the request: {resp.status_code} {resp.text[:200]}",
+                status=resp.status_code, kind="http",
+            )
         if self._rate_sleep:
             time.sleep(self._rate_sleep)
         return resp.json()

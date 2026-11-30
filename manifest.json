@@ -1,0 +1,71 @@
+{
+  "manifest_version": "0.4",
+  "name": "chicago-data-analyst",
+  "display_name": "Chicago Data Analyst",
+  "version": "1.1.0",
+  "description": "Read Chicago's open data and City Council roll calls, straight from the source: crime, permits, 311, grants and votes, queried live and mapped by ward from the City of Chicago Data Portal and the City Clerk, with a citation to repeat.",
+  "long_description": "Ask about crime, permits, 311, grants or a vote in plain English. The server queries the City of Chicago Data Portal and the City Clerk's eLMS live, and the data comes back with a citation to repeat. Ask for a metric by ward and get a shaded map of the 50 wards. No account, no key, no telemetry. The data belongs to the City of Chicago; this project is not affiliated with or endorsed by the City.",
+  "author": {
+    "name": "Larry Gordon",
+    "url": "https://larryfgordon.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gordlf11/chicago-data-analyst"
+  },
+  "homepage": "https://github.com/gordlf11/chicago-data-analyst",
+  "support": "https://github.com/gordlf11/chicago-data-analyst/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "src/server.py"],
+      "env": {
+        "SOCRATA_KEY_ID": "${user_config.socrata_key_id}",
+        "SOCRATA_KEY_SECRET": "${user_config.socrata_key_secret}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "list_categories", "description": "List every category and subcategory in the taxonomy, with watchlist dataset counts." },
+    { "name": "list_datasets", "description": "List watchlist datasets under a category, optionally narrowed to one subcategory." },
+    { "name": "describe_dataset", "description": "Describe a watchlist dataset: metrics, geo fields, companions, caveats, citation." },
+    { "name": "search_dataset", "description": "Search the full Chicago Open Data portal (not just the watchlist) by keyword." },
+    { "name": "get_trend", "description": "Get a time series for one watchlist dataset with a period-over-period comparison." },
+    { "name": "compare_datasets", "description": "Compare two companion watchlist datasets' trends over the same window." },
+    { "name": "chart_figure", "description": "Render a chart figure (SVG plus its spec) for one watchlist dataset's trend." },
+    { "name": "list_projects", "description": "List the recipients of a grant or incentive table, with the filtered count and dollar total." },
+    { "name": "search_legislation", "description": "Search City Council legislation in the City Clerk's eLMS by keyword and date." },
+    { "name": "get_roll_call", "description": "Get every recorded roll call on one City Council matter: the full tally and each member's vote with ward." },
+    { "name": "get_by_ward", "description": "Get one value per ward (all 50) for a dataset with a ward column, over a date range. Totals, not per-capita." },
+    { "name": "ward_map", "description": "Draw a map of Chicago's 50 wards shaded by a dataset's values by ward (SVG plus its spec); saves it as a page and can open it in your browser. Totals, not per-capita." }
+  ],
+  "keywords": ["chicago", "open data", "city council", "socrata", "civic"],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": {
+      "python": ">=3.12"
+    }
+  },
+  "user_config": {
+    "socrata_key_id": {
+      "type": "string",
+      "title": "Socrata key id (optional)",
+      "description": "Not needed. If the Data Portal throttles you, create an API key in your account's developer settings on data.cityofchicago.org and paste its key id here.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    },
+    "socrata_key_secret": {
+      "type": "string",
+      "title": "Socrata key secret (optional)",
+      "description": "The key secret that goes with the key id above. Leave both empty to use the portal without a key.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    }
+  }
+}

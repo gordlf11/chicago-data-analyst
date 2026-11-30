@@ -19,6 +19,15 @@ def test_a_user_supplied_cache_dir_expands_the_home_tilde():
     assert load_public_settings({"CHI_CACHE_DIR": "~/chi-cache"}).cache_dir == str(Path.home() / "chi-cache")
 
 
+def test_socrata_credentials_are_unset_when_empty_or_an_unfilled_placeholder():
+    # A bundle host may pass "" for a field the user left blank, or the literal placeholder.
+    for blank in ("", "  ", "${user_config.socrata_key_id}"):
+        s = load_public_settings({"SOCRATA_KEY_ID": blank, "SOCRATA_KEY_SECRET": blank})
+        assert s.socrata_key_id is None and s.socrata_key_secret is None
+    s = load_public_settings({"SOCRATA_KEY_ID": "abc", "SOCRATA_KEY_SECRET": "def"})
+    assert (s.socrata_key_id, s.socrata_key_secret) == ("abc", "def")
+
+
 def test_seed_files_load_from_the_package():
     from chicago_data_analyst.core.services import seed_path
 

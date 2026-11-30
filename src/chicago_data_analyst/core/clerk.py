@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Callable, Iterator
 from datetime import date, datetime, timedelta
@@ -14,7 +15,15 @@ PAGE_SIZE = 50
 
 
 class ClerkError(Exception):
-    """Raised for any Clerk eLMS API failure: a 4xx (other than 429) or retries exhausted."""
+    """Raised for any Clerk eLMS API failure: a 4xx (other than 429) or retries exhausted.
+
+    `status` is the Clerk's HTTP status when it answered; `kind` is a fixed word ("http", "network",
+    "timeout", "invalid_body") for the log's `upstream error` line. Neither changes the message."""
+
+    def __init__(self, *args: object, status: int | None = None, kind: str | None = None) -> None:
+        super().__init__(*args)
+        self.status = status
+        self.kind = kind
 
 
 class ClerkNotFound(ClerkError):
@@ -26,8 +35,9 @@ class ClerkClient:
     (`https://api.chicityclerkelms.chicago.gov`).
 
     Every call is throttled to at least `min_interval` seconds apart (default 4 requests/second)
-    and retries on 429/5xx with backoff, up to `max_retries` times. `sleep` is injected so tests
-    never actually wait.
+    and retries on 429/5xx with backoff, up to `max_retries` times. `sleep` and `clock` are injected
+    so tests never actually wait. The spacing holds across threads: a public server runs tools on
+    worker threads, and they share one client.
     """
 
     def __init__(
@@ -37,13 +47,16 @@ class ClerkClient:
         sleep: Callable[[float], None] = time.sleep,
         min_interval: float = DEFAULT_MIN_INTERVAL_SECONDS,
         max_retries: int = DEFAULT_MAX_RETRIES,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._base = base.rstrip("/")
         self._session = session or requests.Session()
         self._sleep = sleep
         self._min_interval = min_interval
         self._max_retries = max_retries
+        self._clock = clock
         self._last_call: float | None = None
+        self._throttle_lock = threading.Lock()
 
     def meetings_since(self, start: datetime, body: str | None = None) -> Iterator[dict[str, Any]]:
         filter_str = f"date ge {_iso(start)}"
@@ -132,12 +145,20 @@ class ClerkClient:
         return self._get(f"/person/{person_id}", params={})
 
     def _throttle(self) -> None:
-        if self._last_call is not None:
-            elapsed = time.monotonic() - self._last_call
-            wait = self._min_interval - elapsed
-            if wait > 0:
-                self._sleep(wait)
-        self._last_call = time.monotonic()
+        """Wait until at least `min_interval` after the previous request's start, then mark this one.
+
+        The lock covers only the arithmetic: each caller reserves its start time (`_last_call`) before
+        it sleeps, so a concurrent caller spaces itself after that reservation instead of after a
+        stale one, and no thread sleeps holding the lock. After the sleep the mark moves to the actual
+        time if that is later (an oversleep), as the single-threaded version always did."""
+        with self._throttle_lock:
+            now = self._clock()
+            wait = 0.0 if self._last_call is None else self._min_interval - (now - self._last_call)
+            self._last_call = now + max(wait, 0.0)
+        if wait > 0:
+            self._sleep(wait)
+            with self._throttle_lock:
+                self._last_call = max(self._last_call, self._clock())
 
     def _get(self, path: str, params: dict[str, str]) -> dict[str, Any]:
         url = f"{self._base}{path}"
@@ -149,7 +170,8 @@ class ClerkClient:
             except requests.RequestException as exc:
                 attempt += 1
                 if attempt > self._max_retries:
-                    raise ClerkError(f"network error calling Clerk API: {exc}") from exc
+                    kind = "timeout" if isinstance(exc, requests.Timeout) else "network"
+                    raise ClerkError(f"network error calling Clerk API: {exc}", kind=kind) from exc
                 self._sleep(_backoff(attempt))
                 continue
 
@@ -157,15 +179,18 @@ class ClerkClient:
                 attempt += 1
                 if attempt > self._max_retries:
                     raise ClerkError(
-                        f"Clerk API returned {resp.status_code} for {url} after {attempt} attempts"
+                        f"Clerk API returned {resp.status_code} for {url} after {attempt} attempts",
+                        status=resp.status_code, kind="http",
                     )
                 self._sleep(_backoff(attempt))
                 continue
 
             if resp.status_code == 404:
-                raise ClerkNotFound(f"Clerk API has no such record: {url}")
+                raise ClerkNotFound(f"Clerk API has no such record: {url}", status=404, kind="http")
             if resp.status_code >= 400:
-                raise ClerkError(f"Clerk API rejected the request: {resp.status_code} {url}")
+                raise ClerkError(
+                    f"Clerk API rejected the request: {resp.status_code} {url}", status=resp.status_code, kind="http",
+                )
 
             try:
                 result = resp.json()
@@ -173,7 +198,9 @@ class ClerkClient:
                 # A 200 with a non-JSON body (an HTML error/proxy page) must surface as a
                 # ClerkError like any other API failure, not as a raw exception type the caller
                 # doesn't know to catch.
-                raise ClerkError(f"Clerk API returned a non-JSON body for {url}: {exc}") from exc
+                raise ClerkError(
+                    f"Clerk API returned a non-JSON body for {url}: {exc}", status=resp.status_code, kind="invalid_body",
+                ) from exc
             return result if isinstance(result, dict) else {}
 
 

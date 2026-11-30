@@ -3,22 +3,43 @@
 An MCP server that lets Claude (or Cursor, or any MCP client) read Chicago's open data and City
 Council roll calls, straight from the source. Ask about crime, permits, 311, grants or a vote in
 plain English; it queries the City of Chicago Data Portal and the City Clerk live, and the data
-comes back with a citation to repeat. No account, no key, no telemetry.
+comes back with a citation to repeat. Ask for a number by ward and you get a shaded map of the 50
+wards. No account and no key. Installed on your computer, it sends nothing about you or your
+questions anywhere but the two city sources. By URL, my server logs which tool ran, whether it
+worked and how long it took, and nothing you asked.
 
-Version 1.0.0. MIT licensed.
+Version 1.1.0. MIT licensed.
 
 ## Install
 
-You need Python 3.12 or newer. The quickest path uses [`uv`](https://docs.astral.sh/uv/), which
-fetches the right Python for you if you don't have it.
+**a. Add it by URL (nothing to install).** It runs on a server, so there is nothing to set up on
+your computer.
 
-**a. Claude Code.** One line:
+In Claude, go to Customize → Connectors → Add custom connector, give it a name, paste this URL,
+choose "No sign-in" and add it:
+
+```text
+https://chicago.larryfgordon.com/mcp
+```
+
+Free plans allow one custom connector. On a Team plan, an owner adds it for the organization.
+
+When you use the URL, your tool calls pass through a server I run. It logs the tool's name,
+whether it worked, how long it took and when. A failure may add a line naming the kind of error,
+the upstream's HTTP status, or where in the code it failed. It does not log what you asked. The
+host keeps ordinary request records too: the time, and the address the request came from, which is
+Claude's servers, not your computer. If you would rather not, install it and run it yourself.
+
+The other options run it on your computer. You need Python 3.12 or newer. The quickest path uses
+[`uv`](https://docs.astral.sh/uv/), which fetches the right Python for you if you don't have it.
+
+**b. Claude Code.** One line:
 
 ```bash
 claude mcp add chicago -- uvx --from git+https://github.com/gordlf11/chicago-data-analyst chicago-data-analyst mcp
 ```
 
-**b. Claude Desktop or Cursor, by config.** Add this to Claude Desktop's config
+**c. Claude Desktop or Cursor, by config.** Add this to Claude Desktop's config
 (Settings → Developer → Edit Config) or to Cursor's `~/.cursor/mcp.json`, then restart the app:
 
 ```json
@@ -37,7 +58,7 @@ claude mcp add chicago -- uvx --from git+https://github.com/gordlf11/chicago-dat
 
 If the app says it can't find `uvx`, put the full path there instead (run `which uvx` to get it).
 
-**c. Without `uv`.** Clone and install with pip (a virtual environment is a good idea):
+**d. Without `uv`.** Clone and install with pip (a virtual environment is a good idea):
 
 ```bash
 git clone https://github.com/gordlf11/chicago-data-analyst
@@ -51,22 +72,23 @@ in the config above.
 
 To install `uv`: `brew install uv` on a Mac, or `curl -LsSf https://astral.sh/uv/install.sh | sh`.
 
-**d. One-click bundle (Claude Desktop).** When a release carries a `.mcpb` file, you can download
+**e. One-click bundle (Claude Desktop).** When a release carries a `.mcpb` file, you can download
 it from this repo's [Releases page](https://github.com/gordlf11/chicago-data-analyst/releases)
-and double-click it; Claude Desktop installs it for you. Until one is posted, use (b).
+and double-click it; Claude Desktop installs it for you. Until one is posted, use (c).
 
 ## Try these
 
 1. How has reported crime moved in the 27th Ward over the last 12 months?
 2. List the TIF-funded economic development projects in the 27th Ward.
 3. Show me the roll call for O2022-883.
-4. **A ward brief.** Pick a ward. Pull its crime, building permit and 311 trends, chart one of
+4. Map building permits by ward for the last 12 months. Then: "Open that map in my browser." (local install)
+5. **A ward brief.** Pick a ward. Pull its crime, building permit and 311 trends, chart one of
    them, then look up how its alderperson voted on a named ordinance.
-5. **Follow the money.** List a ward's large Neighborhood Opportunity Fund grants. Pick one over
+6. **Follow the money.** List a ward's large Neighborhood Opportunity Fund grants. Pick one over
    $250,000 — each of those was approved by City Council — find the ordinance that approved it,
    and pull its roll call.
 
-## The ten tools
+## The twelve tools
 
 | Tool | What it does |
 |---|---|
@@ -80,6 +102,8 @@ and double-click it; Claude Desktop installs it for you. Until one is posted, us
 | `list_projects` | Lists the recipients of a grant or incentive program: who, which ward, when, how much, plus the count and dollar total. |
 | `search_legislation` | Searches City Council legislation in the Clerk's record by keyword and date. |
 | `get_roll_call` | Every recorded roll call on one matter: the tally and each member's vote, with ward. |
+| `get_by_ward` | One value per ward (all 50) for a dataset with a ward column, over a date range, with its caveats. Totals, not per-capita. |
+| `ward_map` | Draws a map of the 50 wards (SVG plus its spec), shaded by a dataset's values by ward; locally it also saves the map as a page and can open it in your browser. Totals, not per-capita. |
 
 ## The datasets
 
@@ -116,7 +140,8 @@ Fourteen datasets from the City of Chicago Data Portal.
 
 `search_dataset` reaches the rest of the portal, so you can find other datasets by name. The trend
 and chart tools work on these fourteen; `list_projects` works on the seven grant and incentive
-tables.
+tables. `get_by_ward` and `ward_map` work on the ones with a ward column: Crimes, Building Permits,
+311, Business Licenses and the seven grant and incentive tables.
 
 ## How it works
 
@@ -126,23 +151,53 @@ tables.
 - **Council tools** read the City Clerk's eLMS (api.chicityclerkelms.chicago.gov) live.
 - **Two hosts, nothing else.** Every request this tool makes goes to data.cityofchicago.org or
   api.chicityclerkelms.chicago.gov. Portal search uses the portal's own catalog, too.
-- **Citations.** `describe_dataset`, `get_trend`, `compare_datasets` (for each side) and
-  `list_projects` return a citation naming the dataset and its id. `get_roll_call` cites the Clerk's
-  record number; `search_legislation` cites the Clerk's eLMS. `chart_figure`'s spec names the dataset
-  it drew. The listing tools and `search_dataset` don't return one. Repeat the citation when you use
-  the number.
+- **Citations.** `describe_dataset`, `get_trend`, `compare_datasets` (for each side),
+  `list_projects` and `get_by_ward` return a citation naming the dataset and its id.
+  `get_roll_call` cites the Clerk's record number; `search_legislation` cites the Clerk's eLMS.
+  `chart_figure`'s spec names the dataset it drew; `ward_map` prints the citation in its caption
+  and its spec. The listing tools and `search_dataset` don't return one. Repeat the citation when
+  you use the number.
 - **Caveats.** Most datasets carry notes on where they fall short: what they count, what they leave
-  out, which geographies they have. `describe_dataset` and `list_projects` return them; read them
-  before you quote a trend. Crimes, Building Permits and Business Licenses have none.
+  out, which geographies they have. `describe_dataset`, `list_projects` and `get_by_ward` return
+  them; read them before you quote a trend. Crimes, Building Permits and Business Licenses have none.
 - **Partial periods.** `get_trend` returns `current_partial` and `last_complete`. The current month
   is usually not over yet, so comparing it with a full month a year ago makes things look like they
   dropped. When `current_partial` is true, quote `last_complete`.
+- **Ward maps.** `ward_map` shades each ward by one of up to five quantile bins (a light-to-dark
+  blue scale); a ward with no records is hatched, and the legend shows each bin's range. The ward
+  shapes are the 2023 ward map, packaged with the tool, so drawing one needs no extra request. A
+  range's end date is not included. Records before May 2023 carry the previous ward map, so a range
+  that starts earlier comes with a warning.
+- **Seeing the map.** The map comes back as an SVG of about 14 KB, small enough for Claude to show as
+  an artifact in the chat. In the local install it is also saved as a page under
+  `~/.chicago-data-analyst/maps/`, and you can ask Claude to open it in your browser. Saved maps are
+  cleared out with the rest of the cache after a week. By URL, the map comes back in the chat only:
+  nothing is saved and no browser opens.
 - **The first roll call is slow.** On a fresh install, the first `get_roll_call` takes about 15
   seconds: it looks up the ward for each of the ~50 members. Those lookups are cached for 30 days,
   so later roll calls are much faster (the matter itself is still fetched live).
 - **Searching legislation.** The Clerk's search matches any word and lists the newest first. So pass
   a date — `on`, or `since`/`until` — whenever you know one. Searching "Morton Salt" with
   `on=2022-03-23` returns O2022-883, which passed 48 Yea, 2 Absent.
+
+## What it touches on your computer
+
+By URL, nothing. It runs on the server, not on your computer. The rest of this section is about
+the local installs.
+
+Claude Desktop warns that any extension you install "will grant this extension access to everything
+on your computer." It shows that for every local extension. A local MCP server is a program that runs
+as you, and the bundle format has no way to ask for less. So judge this one by what it does, which
+is all in `src/` and short enough to read:
+
+- **Reads** only its own files: the two dataset lists and the ward shapes that ship inside it.
+- **Writes** only its cache folder, `~/.chicago-data-analyst` (or `CHI_CACHE_DIR`), including the
+  maps it saves in `maps/`. Delete it any time.
+- **Connects** only to data.cityofchicago.org and api.chicityclerkelms.chicago.gov.
+- **Runs** no other program, except, when you ask it to open a map, a short-lived helper (its own
+  Python) that starts your default browser. It sends nothing about you or your questions anywhere else.
+
+If you would rather not take that on trust, run it from a clone and read it first.
 
 ## What is not here
 
@@ -156,6 +211,8 @@ Clerk's record as published. It doesn't say what a vote meant or whose side it w
 
 - Trends and charts cover the fourteen datasets above, not the whole portal. Project lists cover
   the seven grant and incentive tables.
+- Ward values and maps are totals, not per-capita. Per-capita needs population figures, which this
+  tool doesn't carry.
 - Not every dataset has every geography. Food Inspections is by ZIP code only. Traffic Crashes is by
   police beat only. The grant tables are by ward only.
 - Some tables are stale. The portal last updated NOF Large and (TIF-Funded) Economic Development in
@@ -181,6 +238,27 @@ claude mcp add chicago -e SOCRATA_KEY_ID=your-key-id -e SOCRATA_KEY_SECRET=your-
 
 In a JSON config, add `"env": {"SOCRATA_KEY_ID": "...", "SOCRATA_KEY_SECRET": "..."}` next to
 `"args"`.
+
+## Run your own
+
+The same server also runs over HTTP, so you can host it yourself. After installing it as in (d):
+
+```bash
+chicago-data-analyst serve --allow-cidrs 203.0.113.0/24
+```
+
+The allow-list takes address ranges in CIDR form, separated by commas (or set `CHI_ALLOW_CIDRS`).
+A request from any other address is refused, except `GET /health`, which answers
+`{"ok": true, "version": "1.1.0"}`. Point Claude at `/mcp` on your host. On a private network you
+trust, use `--open` instead to admit anyone. It won't start without one or the other.
+
+Run it behind a proxy or load balancer that adds the caller's address in X-Forwarded-For; the
+allow-list trusts the last entry, so on a bare public port a caller could forge it. Claude also
+needs an https address, so put TLS in front.
+
+It listens on port 8080, or `$PORT`, or `--port N`. In this mode it saves no map pages and opens no
+browser. Each tool call leaves one log line on stdout with the tool's name, a status and a
+duration. A failure may add a line naming the kind of error. Never what you passed it.
 
 ## License
 

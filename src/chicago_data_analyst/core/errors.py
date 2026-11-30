@@ -26,8 +26,13 @@ class ToolError(Exception):
 
 
 class SocrataUnavailable(ToolError):
-    def __init__(self, message: str) -> None:
+    """The portal failed. `status` is its HTTP status when it answered; `kind` is a fixed word
+    ("http", "network", "timeout") for the log's `upstream error` line. Neither changes the message."""
+
+    def __init__(self, message: str, *, status: int | None = None, kind: str | None = None) -> None:
         super().__init__("SOCRATA_UNAVAILABLE", message)
+        self.status = status
+        self.kind = kind
 
 
 class UnknownDataset(ToolError):

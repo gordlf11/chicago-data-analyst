@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from html import escape
 from typing import Any
 
 from chicago_data_analyst.core.models import QueryResult
@@ -35,7 +36,7 @@ def _points_to_polyline(series: Sequence[dict[str, Any]]) -> str:
 def _render_line(result: QueryResult, title: str) -> str:
     points = _points_to_polyline(result.series)
     return (
-        f'<svg viewBox="{VIEWBOX}" class="ds-figure" role="img" aria-label="{title}">'
+        f'<svg viewBox="{VIEWBOX}" class="ds-figure" role="img" aria-label="{escape(title)}">'
         f'<polyline class="ds-line" points="{points}" fill="none" stroke="currentColor" />'
         f"</svg>"
     )
@@ -52,13 +53,13 @@ def _render_columns(result: QueryResult, title: str) -> str:
         x = pad + i * (bar_w + gap)
         y = pad + (height - h)
         bars.append(f'<rect class="ds-bar" x="{x:.1f}" y="{y:.1f}" width="{bar_w:.1f}" height="{h:.1f}" />')
-    return f'<svg viewBox="{VIEWBOX}" class="ds-figure" role="img" aria-label="{title}">' + "".join(bars) + "</svg>"
+    return f'<svg viewBox="{VIEWBOX}" class="ds-figure" role="img" aria-label="{escape(title)}">' + "".join(bars) + "</svg>"
 
 
 def _render_reframe(result: QueryResult, title: str) -> str:
     value = result.current
     return (
-        f'<svg viewBox="{VIEWBOX}" class="ds-figure ds-reframe" role="img" aria-label="{title}">'
+        f'<svg viewBox="{VIEWBOX}" class="ds-figure ds-reframe" role="img" aria-label="{escape(title)}">'
         f'<text class="ds-reframe-value" x="320" y="180" text-anchor="middle">{value:g}</text>'
         f"</svg>"
     )

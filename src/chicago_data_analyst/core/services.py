@@ -28,6 +28,10 @@ class Services:
     settings: PublicSettings
     clerk: ClerkClient
     council_store: Any | None = None
+    # Where `ward_map` saves its page: `<cache_dir>/maps` in the local (stdio) install with a file
+    # cache, set only by `cli.build_local_server`. None (hosted, or no writable cache) = save nothing,
+    # open nothing.
+    maps_dir: Path | None = None
 
 
 def build_services(settings: PublicSettings, store: Store) -> Services:

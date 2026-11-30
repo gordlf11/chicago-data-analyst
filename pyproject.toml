@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chicago-data-analyst"
-version = "1.0.0"
+version = "1.1.0"
 description = "Chicago open data and City Council roll calls as MCP tools for Claude"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -34,7 +34,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-chicago_data_analyst = ["seed/*.yaml"]
+chicago_data_analyst = ["seed/*.yaml", "seed/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

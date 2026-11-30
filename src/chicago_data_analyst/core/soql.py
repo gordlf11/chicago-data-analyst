@@ -10,6 +10,26 @@ def _soql_literal(value: str) -> str:
     return value.replace("'", "''")
 
 
+def geo_where(geo_grain: str, geo_value: str | None) -> str | None:
+    """The geography clause the trend query filters by; None for citywide."""
+    if geo_grain == "citywide":
+        return None
+    if geo_value is None:
+        raise ToolError("INVALID_ARGUMENT", f"geo_value is required for geo_grain={geo_grain!r}")
+    return f"{geo_grain} = '{_soql_literal(geo_value)}'"
+
+
+def build_latest_soql(notes: DatasetNotes, geo_grain: str, geo_value: str | None) -> dict[str, str]:
+    """The most recent value of the date field, for the same geography a trend query used."""
+    if notes.date_field is None:
+        raise ToolError("INVALID_ARGUMENT", f"{notes.dataset_id} has no date_field")
+    params = {"$select": f"max({notes.date_field}) AS latest"}
+    geo = geo_where(geo_grain, geo_value)
+    if geo is not None:
+        params["$where"] = geo
+    return params
+
+
 def build_soql(
     notes: DatasetNotes,
     metric: Metric,
@@ -29,10 +49,9 @@ def build_soql(
         f"{notes.date_field} >= '{window.start}T00:00:00'",
         f"{notes.date_field} < '{window.end}T00:00:00'",
     ]
-    if geo_grain != "citywide":
-        if geo_value is None:
-            raise ToolError("INVALID_ARGUMENT", f"geo_value is required for geo_grain={geo_grain!r}")
-        where_parts.append(f"{geo_grain} = '{_soql_literal(geo_value)}'")
+    geo = geo_where(geo_grain, geo_value)
+    if geo is not None:
+        where_parts.append(geo)
 
     return {
         "$select": select,

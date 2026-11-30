@@ -80,8 +80,8 @@ def ensure_budget_totals(
 
     Hosted, the daily refresh job has already stored it, so this is a read. Run locally there is no
     job, so the first dollar-sum trend pays for one fetch. Any failure returns None (the caller then
-    reports the share as unavailable); the cause goes to stderr, never stdout. `now` is accepted for
-    call-site symmetry with the refresh job and is not needed here.
+    reports the share as unavailable); the exception's class name (never its text) goes to stderr,
+    never stdout. `now` is accepted for call-site symmetry with the refresh job and is not needed here.
     """
     del now
     anchor = next((n for n in watchlist.values() if n.tier == "anchor" and n.anchor_year is not None), None)
@@ -97,6 +97,6 @@ def ensure_budget_totals(
     except Exception as exc:  # noqa: BLE001 - a missing budget share must never fail a trend
         log(
             "WARNING", "budget totals unavailable",
-            dataset_id=anchor.dataset_id, error=f"{type(exc).__name__}: {exc}", to_stderr=True,
+            dataset_id=anchor.dataset_id, error=type(exc).__name__, to_stderr=True,
         )
         return None

@@ -1,0 +1,13 @@
+# Files `mcpb pack` leaves out of the Claude Desktop bundle (it already skips .gitignore and this file).
+tests/
+Makefile
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+uv.lock
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

@@ -3,7 +3,7 @@ import threading
 from datetime import UTC, datetime, timedelta
 
 from chicago_data_analyst.core.models import DatasetNotes, Metric, WindowSpec
-from chicago_data_analyst.core.query import _run_chunked, get_by_ward, get_trend
+from chicago_data_analyst.core.query import _run_chunked, get_by_ward, get_trend, latest_date
 from chicago_data_analyst.core.store import MemoryStore
 
 NOTES = DatasetNotes(
@@ -216,3 +216,28 @@ def test_is_current_partial_depends_only_on_the_exclusive_end_date():
     assert is_current_partial(WindowSpec("2026-01-01", "2026-12-01", "month")) is False
     assert is_current_partial(WindowSpec("2025-01-01", "2026-12-31", "year")) is True
     assert is_current_partial(WindowSpec("2025-01-01", "2027-01-01", "year")) is False
+
+
+class _RecordingLatestClient:
+    def __init__(self, latest):
+        self.latest = latest
+        self.params = []
+
+    def query(self, dataset_id, params):
+        self.params.append(params)
+        return [{"latest": self.latest}]
+
+
+def test_latest_date_filters_by_the_geography_and_caches_per_geography():
+    client, store = _RecordingLatestClient("2022-05-23T00:00:00.000"), MemoryStore()
+    assert latest_date(client, store, NOTES, "ward", "27") == "2022-05-23"
+    assert latest_date(client, store, NOTES, "ward", "27") == "2022-05-23"
+    assert latest_date(client, store, NOTES) == "2022-05-23"
+    assert client.params == [
+        {"$select": "max(date) AS latest", "$where": "ward = '27'"},
+        {"$select": "max(date) AS latest"},
+    ]
+
+
+def test_latest_date_is_none_when_the_geography_has_no_dated_rows():
+    assert latest_date(_RecordingLatestClient(None), MemoryStore(), NOTES, "ward", "9") is None

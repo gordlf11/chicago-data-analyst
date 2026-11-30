@@ -9,6 +9,9 @@ This tool reads two public sources, live, at the moment you ask:
 - **Office of the City Clerk, City of Chicago — eLMS** (api.chicityclerkelms.chicago.gov). City
   Council legislation and roll calls, returned as the Clerk publishes them.
 
+The ward map's shapes (`seed/wards.json`) derive from the City of Chicago's ward boundaries (the
+2023 ward map), simplified for display.
+
 Every data result carries a citation naming its source. Repeat that citation when you use the numbers.
 
 ## Not affiliated

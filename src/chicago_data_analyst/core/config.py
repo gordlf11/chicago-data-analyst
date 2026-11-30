@@ -17,14 +17,21 @@ class PublicSettings:
     cache_dir: str
 
 
+def _credential(value: str | None) -> str | None:
+    """A credential from the environment, or None when it is blank or an unfilled `${...}` placeholder
+    (what a bundle host passes for an optional field the user left empty)."""
+    v = (value or "").strip()
+    return None if not v or (v.startswith("${") and v.endswith("}")) else v
+
+
 def load_public_settings(env: Mapping[str, str] | None = None) -> PublicSettings:
     import os
 
     e = env if env is not None else os.environ
     return PublicSettings(
         socrata_domain=e.get("SOCRATA_DOMAIN", "data.cityofchicago.org"),
-        socrata_key_id=e.get("SOCRATA_KEY_ID"),
-        socrata_key_secret=e.get("SOCRATA_KEY_SECRET"),
+        socrata_key_id=_credential(e.get("SOCRATA_KEY_ID")),
+        socrata_key_secret=_credential(e.get("SOCRATA_KEY_SECRET")),
         socrata_rate_sleep=float(e.get("SOCRATA_RATE_SLEEP", "0.2")),
         cache_ttl_seconds=int(e.get("CACHE_TTL_SECONDS", "3600")),
         cache_sweep_days=int(e.get("CACHE_SWEEP_DAYS", "7")),

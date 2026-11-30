@@ -1,3 +1,4 @@
+import itertools
 from datetime import UTC, datetime
 from urllib.parse import parse_qs, urlparse
 
@@ -251,3 +252,58 @@ def test_matter_by_record_refuses_a_quote():
     with pytest.raises(ClerkError):
         ClerkClient(BASE, sleep=sleep).matter_by_record("O2022-883' or 1 eq 1")
     assert len(responses.calls) == 0
+
+
+def test_the_throttle_keeps_its_spacing_across_threads():
+    """Several threads calling at once must still start requests at least `min_interval` apart."""
+    import threading
+
+    clock_lock = threading.Lock()
+    now = [100.0]
+    starts: list[float] = []
+
+    def clock() -> float:
+        with clock_lock:
+            return now[0]
+
+    def sleep(seconds: float) -> None:
+        # A fake sleep that advances only this thread's view: record the moment it would wake.
+        local.woke = clock() + seconds
+
+    local = threading.local()
+    client = ClerkClient(BASE, sleep=sleep, min_interval=0.25, clock=clock)
+    barrier = threading.Barrier(8)
+
+    def worker() -> None:
+        local.woke = None
+        barrier.wait()
+        client._throttle()
+        with clock_lock:
+            starts.append(local.woke if local.woke is not None else now[0])
+
+    threads = [threading.Thread(target=worker) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(10)
+    starts.sort()
+    assert len(starts) == 8
+    gaps = [b - a for a, b in itertools.pairwise(starts)]
+    assert all(gap >= 0.25 - 1e-9 for gap in gaps), gaps
+
+
+def test_the_throttle_single_threaded_waits_the_remaining_interval():
+    now = [10.0]
+    waits: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        waits.append(seconds)
+        now[0] += seconds
+
+    client = ClerkClient(BASE, sleep=sleep, min_interval=0.25, clock=lambda: now[0])
+    client._throttle()
+    now[0] += 0.1
+    client._throttle()
+    now[0] += 1.0
+    client._throttle()
+    assert waits == [pytest.approx(0.15)]

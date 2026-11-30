@@ -1,4 +1,5 @@
 import asyncio
+import json
 import re
 
 import pytest
@@ -13,11 +14,14 @@ from chicago_data_analyst.core.taxonomy import load_taxonomy
 from chicago_data_analyst.mcp_server import (
     build_mcp_server,
     by_ward_payload,
+    chart_figure_payload,
     compare_datasets_payload,
     describe_dataset_payload,
     display_title,
+    get_by_ward_payload,
     get_trend_payload,
     list_projects_payload,
+    ward_map_payload,
 )
 
 
@@ -94,13 +98,13 @@ def test_build_services_always_builds_a_clerk_client_and_never_a_council_store()
     assert services.council_store is None
 
 
-def test_mcp_server_exposes_ten_tools():
+def test_mcp_server_exposes_twelve_tools():
     server = build_mcp_server(_services())
     names = {t.name for t in asyncio.run(server.list_tools())}
     assert names == {
         "list_categories", "list_datasets", "describe_dataset", "search_dataset",
         "get_trend", "compare_datasets", "chart_figure", "list_projects",
-        "search_legislation", "get_roll_call",
+        "search_legislation", "get_roll_call", "get_by_ward", "ward_map",
     }
 
 
@@ -472,3 +476,615 @@ def test_get_roll_call_tool_accepts_an_integer_ward(monkeypatch):
     result = asyncio.run(server.call_tool("get_roll_call", {"record": "O2022-883", "ward": 27}))
     text = repr(result)
     assert "Doe, Jane" in text and "Roe, Sam" not in text and "INVALID_ARGUMENT" not in text
+
+
+# --- get_by_ward and ward_map ----------------------------------------------------------------------
+
+BY_WARD_KEYS = {
+    "dataset_id", "title", "metric", "grain", "window", "rows", "missing", "citation", "caveats", "warnings",
+    "top", "bottom",
+}
+ERA_WARNING = "Ward numbers on records before May 2023 follow the previous ward map; this range mixes the two."
+
+
+def _all_wards_rows():
+    return [{"ward": str(n), "value": str(n * 10)} for n in range(1, 51)]
+
+
+def test_get_by_ward_payload_keys_caveats_and_citation(services_with_fake_client):
+    services = services_with_fake_client([_all_wards_rows()])
+    p = get_by_ward_payload(services, "v6vf-nfxy")
+    assert set(p) == BY_WARD_KEYS
+    assert p["caveats"] == ["Counts requests opened; time to close is not measured yet."]
+    assert p["citation"] == "City of Chicago Data Portal, 311 Service Requests (v6vf-nfxy)."
+    assert len(p["rows"]) == 50 and p["missing"] == [] and p["warnings"] == []
+
+
+def test_get_by_ward_payload_adds_to_by_ward_payload_without_changing_it(services_with_fake_client):
+    rows = [{"ward": "27", "value": "3120"}]
+    new = get_by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2", since="2025-01-01", until="2025-07-01")
+    old = by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2", None, "12m", "2025-01-01", "2025-07-01")
+    assert {k: v for k, v in new.items() if k not in {"caveats", "warnings", "top", "bottom"}} == old
+
+
+def test_get_by_ward_defaults_to_the_last_twelve_months(services_with_fake_client):
+    from chicago_data_analyst.core.wizard import parse_single_window
+
+    p = get_by_ward_payload(services_with_fake_client([_all_wards_rows()]), "ijzp-q8t2")
+    expected = parse_single_window("12m")
+    assert p["window"] == {"start": expected.start, "end": expected.end}
+
+
+def test_get_by_ward_warns_on_a_range_starting_before_the_2023_map(services_with_fake_client):
+    before = get_by_ward_payload(services_with_fake_client([_all_wards_rows()]), "ijzp-q8t2",
+                                 since="2023-04-30", until="2023-06-01")
+    after = get_by_ward_payload(services_with_fake_client([_all_wards_rows()]), "ijzp-q8t2",
+                                since="2023-05-01", until="2023-06-01")
+    assert before["warnings"] == [ERA_WARNING]
+    assert after["warnings"] == []
+
+
+def test_get_by_ward_names_missing_wards_in_a_warning(services_with_fake_client):
+    rows = [r for r in _all_wards_rows() if r["ward"] not in {"4", "40"}]
+    p = get_by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2")
+    assert p["missing"] == ["4", "40"]
+    assert len(p["warnings"]) == 1 and "4, 40" in p["warnings"][0]
+
+
+def test_get_by_ward_refuses_a_dataset_without_a_ward_column(services_with_fake_client):
+    services = services_with_fake_client([])
+    for tool in (get_by_ward_payload, ward_map_payload):
+        with pytest.raises(ToolError) as exc_info:
+            tool(services, "4ijn-s7e5")  # Food Inspections: ZIP only
+        assert exc_info.value.code == "INVALID_GEO_GRAIN" and "ward" in exc_info.value.message
+    assert services.client.calls == 0
+
+
+def test_get_by_ward_wants_since_and_until_together(services_with_fake_client):
+    services = services_with_fake_client([])
+    for tool in (get_by_ward_payload, ward_map_payload):
+        with pytest.raises(ToolError) as exc_info:
+            tool(services, "ijzp-q8t2", since="2025-01-01")
+        assert exc_info.value.code == "INVALID_WINDOW"
+    with pytest.raises(ToolError) as exc_info:
+        get_by_ward_payload(services, "ijzp-q8t2", since="2025-13-01", until="2025-14-01")
+    assert exc_info.value.code == "INVALID_WINDOW"
+
+
+def test_ward_map_payload_envelope_and_warnings(services_with_fake_client):
+    rows = [r for r in _all_wards_rows() if r["ward"] != "9"]
+    out = ward_map_payload(services_with_fake_client([rows]), "ijzp-q8t2", since="2023-01-01", until="2024-01-01")
+    assert list(out) == ["display_hint", "spec", "warnings", "svg"]  # the hosted shape: no file keys
+    assert out["display_hint"] == MAP_HINT
+    assert out["svg"].startswith("<svg") and out["spec"]["kind"] == "ward_map"
+    assert out["spec"]["title"] == "Crimes: Incidents by ward"
+    assert out["spec"]["window"] == {"start": "2023-01-01", "end": "2024-01-01"}
+    assert out["spec"]["citations"][0]["citation"] == "City of Chicago Data Portal, Crimes - 2001 to Present (ijzp-q8t2)."
+    assert out["warnings"][0] == ERA_WARNING and "ward 9" in out["warnings"][1] and len(out["warnings"]) == 2
+
+
+def test_ward_map_payload_with_no_rows_draws_every_ward_as_no_data(services_with_fake_client):
+    out = ward_map_payload(services_with_fake_client([[]]), "ijzp-q8t2", title="Mine")
+    assert out["spec"]["title"] == "Mine" and len(out["spec"]["missing"]) == 50
+    assert len(out["warnings"]) == 1 and out["warnings"][0].startswith("No ward had a value for this range")
+    assert "since/until" in out["warnings"][0]
+
+
+def test_both_ward_tools_run_through_call_tool(services_with_fake_client):
+    services = services_with_fake_client([_all_wards_rows(), _all_wards_rows()])
+    server = build_mcp_server(services)
+    by_ward = asyncio.run(server.call_tool("get_by_ward", {"dataset_id": "ydr8-5enu", "metric": "Permits issued"}))
+    figure = asyncio.run(server.call_tool("ward_map", {"dataset_id": "ydr8-5enu", "metric": "Permits issued"}))
+    refused = asyncio.run(server.call_tool("ward_map", {"dataset_id": "4ijn-s7e5"}))
+    assert "'grain': 'ward'" in repr(by_ward) and "caveats" in repr(by_ward)
+    assert "ds-ward-map" in repr(figure) and "INVALID_GEO_GRAIN" in repr(refused)
+    tools = {t.name: t for t in asyncio.run(server.list_tools())}
+    for name in ("get_by_ward", "ward_map"):
+        description = " ".join((tools[name].description or "").split())
+        assert "totals, not per-capita" in description and "not included" in description
+        assert "today at the latest" in description
+
+
+# --- numeric arguments, schema descriptions, see_also, last-approval note, top and bottom ----------
+
+class _AnyQueryClient:
+    """Records every query; answers trend queries with one period row, totals with a count."""
+
+    def __init__(self):
+        self.params = []
+        self.searches = []
+
+    def get_metadata(self, dataset_id):
+        return {}
+
+    def query(self, dataset_id, params):
+        self.params.append((dataset_id, params))
+        if "count(*) AS projects" in params.get("$select", ""):
+            return [{"projects": "3", "amount": "19719828"}]
+        if "project_name" in params.get("$select", ""):
+            return []
+        return [{"period": "2025-12-01T00:00:00.000", "value": "10"}]
+
+    def paginate(self, dataset_id, params, page_size=5000):
+        return iter([])
+
+    def search(self, query, limit=10):
+        self.searches.append(limit)
+        return []
+
+
+def _server_with(client):
+    return build_mcp_server(_trend_services(client))
+
+
+def _structured(result):
+    out = result.structured_content
+    assert isinstance(out, dict), result
+    return out
+
+
+def _wheres(client):
+    return [p.get("$where", "") for _, p in client.params]
+
+
+def test_list_projects_accepts_an_integer_ward():
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool(
+        "list_projects", {"dataset_id": "iekz-rtng", "ward": 27})))
+    assert "error" not in out
+    assert out["total_projects"] == 3 and out["filters"]["ward"] == "27"
+    assert all(w == "ward = '27'" for w in _wheres(client))
+
+
+@pytest.mark.parametrize("ward", [27, "27", " 27 ", "027", 27.0])
+def test_list_projects_ward_forms_all_mean_ward_27(ward):
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool(
+        "list_projects", {"dataset_id": "iekz-rtng", "ward": ward})))
+    assert "error" not in out
+    assert _wheres(client) == ["ward = '27'", "ward = '27'"]
+
+
+@pytest.mark.parametrize("ward", [27.5, True, [27]])
+def test_list_projects_refuses_a_ward_that_is_not_a_whole_number(ward):
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool(
+        "list_projects", {"dataset_id": "iekz-rtng", "ward": ward})))
+    assert out["code"] == "INVALID_ARGUMENT"
+    assert client.params == []
+
+
+def test_list_projects_accepts_a_numeric_string_limit():
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool(
+        "list_projects", {"dataset_id": "iekz-rtng", "limit": "10"})))
+    assert "error" not in out and client.params[0][1]["$limit"] == "10"
+
+
+@pytest.mark.parametrize("limit", ["ten", True, 2.5])
+def test_a_limit_that_is_not_a_whole_number_is_refused(limit):
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool(
+        "search_dataset", {"query": "permits", "limit": limit})))
+    assert out["code"] == "INVALID_ARGUMENT" and client.searches == []
+
+
+def test_search_dataset_accepts_a_numeric_string_limit():
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool(
+        "search_dataset", {"query": "permits", "limit": "5"})))
+    assert "error" not in out and client.searches == [5]
+
+
+def test_search_legislation_accepts_a_numeric_string_limit(monkeypatch):
+    services = _services()
+    seen = {}
+
+    def _search(text, on=None, since=None, until=None, top=10):
+        seen["top"] = top
+        return []
+
+    monkeypatch.setattr(services.clerk, "matters_search", _search)
+    out = _structured(asyncio.run(build_mcp_server(services).call_tool(
+        "search_legislation", {"query": "tif", "limit": "3"})))
+    assert "error" not in out and seen["top"] == 3
+
+
+@pytest.mark.parametrize("geo_value", [27, "27", "027", 27.0])
+def test_get_trend_accepts_an_integer_ward_geo_value(geo_value):
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool(
+        "get_trend", {"dataset_id": "ijzp-q8t2", "geo_grain": "ward", "geo_value": geo_value})))
+    assert "error" not in out and out["geo_value"] == "27"
+    assert all(w.endswith(" AND ward = '27'") for w in _wheres(client))
+
+
+def test_get_trend_other_geographies_keep_their_string_and_take_an_int():
+    client = _AnyQueryClient()
+    server = _server_with(client)
+    asyncio.run(server.call_tool(
+        "get_trend", {"dataset_id": "ijzp-q8t2", "geo_grain": "beat", "geo_value": "0111"}))
+    asyncio.run(server.call_tool(
+        "get_trend", {"dataset_id": "ijzp-q8t2", "geo_grain": "community_area", "geo_value": 8}))
+    wheres = _wheres(client)
+    assert all(w.endswith(" AND beat = '0111'") for w in wheres[:2])
+    assert all(w.endswith(" AND community_area = '8'") for w in wheres[2:])
+
+
+@pytest.mark.parametrize("geo_value", [27.5, True])
+def test_get_trend_refuses_a_fractional_or_boolean_geo_value(geo_value):
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool(
+        "get_trend", {"dataset_id": "ijzp-q8t2", "geo_grain": "ward", "geo_value": geo_value})))
+    assert out["code"] == "INVALID_ARGUMENT" and client.params == []
+
+
+def test_compare_datasets_takes_a_ward_and_a_metric_per_side():
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool(
+        "compare_datasets",
+        {"dataset_a": "rym7-49n8", "dataset_b": "j7ew-b73u", "geo_grain": "ward", "geo_value": 27,
+         "metric_a": "Projects approved", "metric_b": "Grant amount"})))
+    assert "error" not in out, out
+    assert out["a"]["metric"] == "Projects approved" and out["b"]["metric"] == "Grant amount"
+    assert out["a"]["geo_value"] == "27" and out["joined"][0]["period"] == "2025-12"
+    trend_wheres = [w for w in _wheres(client) if "approval_date >=" in w]
+    assert trend_wheres and all(w.endswith(" AND ward = '27'") for w in trend_wheres)
+    selects = [p["$select"] for _, p in client.params if "approval_date >=" in p.get("$where", "")]
+    assert any("count(*)" in sel for sel in selects) and any("sum(incentive_amount)" in sel for sel in selects)
+
+
+def test_compare_datasets_without_metrics_still_needs_single_metric_datasets():
+    with pytest.raises(ToolError) as exc_info:
+        compare_datasets_payload(_services(), "ydr8-5enu", "v6vf-nfxy", "citywide", None, "12m")
+    assert exc_info.value.code == "INVALID_METRIC"
+
+
+def test_chart_figure_accepts_an_integer_ward_geo_value():
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool(
+        "chart_figure", {"dataset_id": "ijzp-q8t2", "geo_grain": "ward", "geo_value": 27})))
+    assert "error" not in out and "svg" in out
+    assert all(w.endswith(" AND ward = '27'") for w in _wheres(client))
+
+
+def test_get_roll_call_accepts_an_integral_float_ward(monkeypatch):
+    services = _services()
+    matter = {
+        "recordNumber": "O2022-883", "matterId": "AFC1", "title": "t",
+        "actions": [{"actionDate": "2022-03-23T10:00:00+00:00", "actionName": "Passed",
+                     "actionByName": "City Council",
+                     "votes": [{"voterName": "Doe, Jane", "vote": "Yea", "personId": "p27"},
+                               {"voterName": "Roe, Sam", "vote": "Nay", "personId": "p3"}]}],
+    }
+    monkeypatch.setattr(services.clerk, "matter_by_record", lambda record: matter)
+    monkeypatch.setattr(services.clerk, "person", lambda pid: {"ward": pid[1:]})
+    server = build_mcp_server(services)
+    text = repr(asyncio.run(server.call_tool("get_roll_call", {"record": "O2022-883", "ward": 27.0})))
+    assert "Doe, Jane" in text and "Roe, Sam" not in text and "INVALID_ARGUMENT" not in text
+
+
+NUMERIC_PARAMS = {
+    ("list_projects", "ward"), ("list_projects", "limit"), ("get_trend", "geo_value"),
+    ("compare_datasets", "geo_value"), ("chart_figure", "geo_value"), ("get_roll_call", "ward"),
+    ("search_dataset", "limit"), ("search_legislation", "limit"),
+}
+DATE_PARAMS = {"since", "until", "on"}
+
+
+def _types(prop):
+    if "type" in prop:
+        return {prop["type"]}
+    return {alt.get("type") for alt in prop.get("anyOf", [])}
+
+
+def test_the_emitted_schema_describes_every_parameter_and_types_numbers_and_dates():
+    tools = asyncio.run(build_mcp_server(_services()).list_tools())
+    seen_numeric = set()
+    for tool in tools:
+        for name, prop in tool.input_schema.get("properties", {}).items():
+            assert prop.get("description"), f"{tool.name}.{name} has no description"
+            if (tool.name, name) in NUMERIC_PARAMS:
+                seen_numeric.add((tool.name, name))
+                assert {"integer", "string"} <= _types(prop), (tool.name, name, prop)
+            if name in DATE_PARAMS:
+                assert _types(prop) <= {"string", "null"} and "string" in _types(prop), (tool.name, name)
+                assert "YYYY-MM-DD" in prop["description"], (tool.name, name)
+    assert seen_numeric == NUMERIC_PARAMS
+
+
+def test_get_trend_and_list_projects_docstrings_point_at_each_other():
+    tools = {t.name: " ".join((t.description or "").split()) for t in asyncio.run(build_mcp_server(_services()).list_tools())}
+    assert "list_projects" in tools["get_trend"]
+    assert "get_trend" in tools["list_projects"]
+
+
+SEE_ALSO = "For the recipients, amounts and totals, call list_projects with this dataset_id."
+
+
+def test_see_also_points_project_tables_at_list_projects():
+    assert describe_dataset_payload(_services(), "iekz-rtng")["see_also"] == SEE_ALSO
+    assert describe_dataset_payload(_services(), "ijzp-q8t2")["see_also"] is None
+    project = get_trend_payload(_services(), "iekz-rtng", "Projects approved", "citywide", None, "12m", "yoy")
+    other = get_trend_payload(_services(), "ijzp-q8t2", None, "citywide", None, "12m", "yoy")
+    assert project["see_also"] == SEE_ALSO and other["see_also"] is None
+
+
+class _EmptyProjectClient(_AnyQueryClient):
+    def __init__(self, latest="2023-03-15T00:00:00.000", fail_latest=False):
+        super().__init__()
+        self.latest = latest
+        self.fail_latest = fail_latest
+
+    def query(self, dataset_id, params):
+        self.params.append((dataset_id, params))
+        if params.get("$select", "").startswith("max("):
+            if self.fail_latest:
+                raise RuntimeError("portal down")
+            return [{"latest": self.latest}]
+        return []
+
+
+def _latest_calls(client):
+    return [p for _, p in client.params if p.get("$select", "").startswith("max(")]
+
+
+def test_an_empty_project_window_names_the_last_approval_on_file(monkeypatch):
+    import chicago_data_analyst.mcp_server as mod
+
+    monkeypatch.setattr(mod, "is_current_partial", lambda window: False)
+    client = _EmptyProjectClient()
+    services = _trend_services(client)
+    out = get_trend_payload(services, "iekz-rtng", "Projects approved", "ward", "27", "12m", "yoy")
+    assert out["note"] == (
+        "No projects in this window. The most recent approval on file for ward 27 in this table is "
+        "2023-03-15; pass an earlier range, or use list_projects."
+    )
+    assert _latest_calls(client) == [
+        {"$select": "max(ordinance_approval_date) AS latest", "$where": "ward = '27'"},
+    ]
+    get_trend_payload(services, "iekz-rtng", "Projects approved", "ward", "27", "12m", "yoy")
+    assert len(_latest_calls(client)) == 1  # cached
+    get_trend_payload(services, "iekz-rtng", "Projects approved", "ward", "3", "12m", "yoy")
+    assert len(_latest_calls(client)) == 2  # another ward is another cache entry
+
+
+def test_the_last_approval_lookup_uses_the_trend_querys_geography(monkeypatch):
+    import chicago_data_analyst.mcp_server as mod
+
+    monkeypatch.setattr(mod, "is_current_partial", lambda window: False)
+    client = _EmptyProjectClient()
+    get_trend_payload(_trend_services(client), "iekz-rtng", "Projects approved", "ward", "27", "12m", "yoy")
+    trend_where = next(p["$where"] for _, p in client.params if "ordinance_approval_date >=" in p.get("$where", ""))
+    (latest,) = _latest_calls(client)
+    assert trend_where.endswith(" AND " + latest["$where"])
+
+
+def test_the_citywide_empty_window_note_names_the_table(monkeypatch):
+    import chicago_data_analyst.mcp_server as mod
+
+    monkeypatch.setattr(mod, "is_current_partial", lambda window: False)
+    client = _EmptyProjectClient()
+    out = get_trend_payload(_trend_services(client), "iekz-rtng", "Projects approved", "citywide", None, "12m", "yoy")
+    assert out["note"] == (
+        "No projects in this window. The most recent approval on file for this table is 2023-03-15; "
+        "pass an earlier range, or use list_projects."
+    )
+    assert _latest_calls(client) == [{"$select": "max(ordinance_approval_date) AS latest"}]
+
+
+def test_a_ward_with_no_projects_at_all_says_so(monkeypatch):
+    import chicago_data_analyst.mcp_server as mod
+
+    monkeypatch.setattr(mod, "is_current_partial", lambda window: False)
+    client = _EmptyProjectClient(latest=None)
+    out = get_trend_payload(_trend_services(client), "iekz-rtng", "Projects approved", "ward", "27", "12m", "yoy")
+    assert out["note"] == (
+        "No projects on file for ward 27 in this table. Call list_projects without a ward to see the "
+        "table's projects."
+    )
+    assert "earlier range" not in out["note"]
+
+
+def test_a_latest_approval_inside_the_window_never_advises_an_earlier_range(monkeypatch):
+    import chicago_data_analyst.mcp_server as mod
+    from chicago_data_analyst.core.wizard import parse_window
+
+    monkeypatch.setattr(mod, "is_current_partial", lambda window: False)
+    inside = parse_window("12m", "yoy")[0].end
+    client = _EmptyProjectClient(latest=f"{inside}T00:00:00.000")
+    out = get_trend_payload(_trend_services(client), "iekz-rtng", "Projects approved", "ward", "27", "12m", "yoy")
+    assert out["note"] == (
+        f"No projects matched this window (the most recent approval on file for ward 27 in this table "
+        f"is {inside}). Use list_projects for the recipients and dates."
+    )
+
+
+def test_the_empty_window_note_keeps_the_partial_period_message():
+    client = _EmptyProjectClient()
+    out = get_trend_payload(_trend_services(client), "iekz-rtng", "Projects approved", "citywide", None, "12m", "yoy")
+    assert out["current_partial"] is True
+    assert out["note"].startswith("No projects in this window. The most recent approval on file")
+    assert out["note"].endswith(
+        "The current period is incomplete, and the portal can lag by several days. "
+        "No complete period is available in this window."
+    )
+
+
+def test_the_last_approval_lookup_fails_soft(monkeypatch):
+    import chicago_data_analyst.mcp_server as mod
+
+    monkeypatch.setattr(mod, "is_current_partial", lambda window: False)
+    client = _EmptyProjectClient(fail_latest=True)
+    out = get_trend_payload(_trend_services(client), "iekz-rtng", "Projects approved", "citywide", None, "12m", "yoy")
+    assert out["note"] == "No rows in this window."
+
+
+def test_no_last_approval_lookup_when_rows_exist_or_the_table_is_not_a_project_table():
+    client = _AnyQueryClient()
+    get_trend_payload(_trend_services(client), "iekz-rtng", "Projects approved", "citywide", None, "12m", "yoy")
+    empty = _EmptyProjectClient()
+    out = get_trend_payload(_trend_services(empty), "ijzp-q8t2", None, "citywide", None, "12m", "yoy")
+    assert _latest_calls(client) == [] and _latest_calls(empty) == []
+    assert "No projects" not in (out["note"] or "")
+
+
+def test_get_by_ward_ranks_the_top_and_bottom_five_with_ward_number_tie_breaks(services_with_fake_client):
+    values = {"1": 5, "2": 9, "3": 9, "10": 1, "11": 1, "12": 7, "20": 3, "30": 8, "40": 2}
+    rows = [{"ward": w, "value": str(v)} for w, v in values.items()]
+    p = get_by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2")
+    assert p["top"] == [
+        {"ward": "2", "value": 9.0}, {"ward": "3", "value": 9.0}, {"ward": "30", "value": 8.0},
+        {"ward": "12", "value": 7.0}, {"ward": "1", "value": 5.0},
+    ]
+    assert p["bottom"] == [
+        {"ward": "10", "value": 1.0}, {"ward": "11", "value": 1.0}, {"ward": "40", "value": 2.0},
+        {"ward": "20", "value": 3.0}, {"ward": "1", "value": 5.0},
+    ]
+
+
+def test_top_and_bottom_with_fewer_than_five_wards(services_with_fake_client):
+    rows = [{"ward": "4", "value": "2"}, {"ward": "9", "value": "6"}]
+    p = get_by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2")
+    assert p["top"] == [{"ward": "9", "value": 6.0}, {"ward": "4", "value": 2.0}]
+    assert p["bottom"] == [{"ward": "4", "value": 2.0}, {"ward": "9", "value": 6.0}]
+    empty = get_by_ward_payload(services_with_fake_client([[]]), "ijzp-q8t2")
+    assert empty["top"] == [] and empty["bottom"] == []
+
+
+def test_by_ward_payload_carries_no_rankings(services_with_fake_client):
+    p = by_ward_payload(services_with_fake_client([_all_wards_rows()]), "ijzp-q8t2", None, "12m")
+    assert "top" not in p and "bottom" not in p
+
+
+def test_ward_map_spec_carries_top_and_bottom(services_with_fake_client):
+    out = ward_map_payload(services_with_fake_client([_all_wards_rows()]), "ijzp-q8t2")
+    assert out["spec"]["top"][0] == {"ward": "50", "value": 500.0}
+    assert [r["ward"] for r in out["spec"]["bottom"]] == ["1", "2", "3", "4", "5"]
+
+
+# --- display hints, saved map pages, open --------------------------------------------------------
+
+MAP_HINT = "Show this map to the user: put the `svg` value, unchanged, in an SVG artifact."
+MAP_HINT_WITH_FILE = (
+    "Show this map to the user: put the `svg` value, unchanged, in an SVG artifact. If you cannot, give "
+    "them the `file_url`, or call again with open=true to open it in their browser."
+)
+CHART_HINT = "Show this chart to the user: put the `svg` value, unchanged, in an SVG artifact."
+
+
+def _local(services, maps_dir):
+    import dataclasses
+
+    return dataclasses.replace(services, maps_dir=maps_dir)
+
+
+def test_ward_map_spec_bins_partition_the_wards_with_a_value(services_with_fake_client):
+    rows = [r for r in _all_wards_rows() if r["ward"] not in {"7", "33"}]
+    spec = ward_map_payload(services_with_fake_client([rows]), "ijzp-q8t2")["spec"]
+    listed = [w for b in spec["bins"] for w in b["wards"]]
+    assert sorted(listed, key=int) == [r["ward"] for r in rows] and len(listed) == len(set(listed))
+    assert spec["missing"] == ["7", "33"]
+    assert all({"label", "lo", "hi", "wards"} <= set(b) for b in spec["bins"])
+
+
+def test_ward_map_saves_a_page_locally_and_says_where(services_with_fake_client, tmp_path):
+    from pathlib import Path
+
+    services = _local(services_with_fake_client([_all_wards_rows()]), tmp_path / "maps")
+    out = ward_map_payload(services, "ydr8-5enu", "Permits issued", since="2025-11-30", until="2026-11-30")
+    assert list(out) == ["display_hint", "spec", "warnings", "saved_to", "file_url", "opened", "svg"]
+    assert out["display_hint"] == MAP_HINT_WITH_FILE and out["opened"] is False
+    saved = Path(out["saved_to"])
+    assert saved.is_absolute() and saved.parent == tmp_path / "maps"
+    assert saved.name == "ydr8-5enu_permits-issued_2025-11-30_2026-11-30.html"
+    assert out["file_url"] == saved.as_uri() and out["file_url"].startswith("file:///")
+    page = saved.read_text(encoding="utf-8")
+    assert page.startswith("<!doctype html>") and page.rstrip().endswith("</html>")
+    assert out["svg"] in page and "<title>Building Permits: Permits issued by ward</title>" in page
+    assert [p.name for p in (tmp_path / "maps").iterdir()] == [saved.name]  # no temp file left
+
+
+def test_a_hostile_metric_or_dataset_string_cannot_leave_the_maps_folder(tmp_path):
+    from chicago_data_analyst.core.map_page import map_file_name
+
+    window = {"start": "../../x", "end": "/etc/passwd"}
+    for dataset_id, metric in (("../../evil", "a/b\\c"), ("..", ".."), ("", "\x00\n<>"), ("x" * 500, "Ü" * 300)):
+        name = map_file_name(dataset_id, metric, window)
+        assert re.fullmatch(r"[a-z0-9._-]+\.html", name) and not name.startswith(".")
+        assert "/" not in name and "\\" not in name and ".." not in name.split("_") and len(name) <= 220
+        assert (tmp_path / name).resolve().parent == tmp_path.resolve()
+
+
+def test_no_file_keys_when_the_maps_folder_cannot_be_written(services_with_fake_client, tmp_path):
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    services = _local(services_with_fake_client([_all_wards_rows()]), blocker / "maps")
+    out = ward_map_payload(services, "ijzp-q8t2", open_=True, opener=lambda url: pytest.fail("opened"))
+    assert list(out) == ["display_hint", "spec", "warnings", "svg"] and out["display_hint"] == MAP_HINT
+    assert any("could not be saved" in w for w in out["warnings"])
+    assert not any("local install" in w for w in out["warnings"])  # it is the local install
+
+
+def test_open_calls_the_opener_once_with_the_file_url(services_with_fake_client, tmp_path):
+    calls = []
+    services = _local(services_with_fake_client([_all_wards_rows()]), tmp_path / "maps")
+    out = ward_map_payload(services, "ijzp-q8t2", open_=True, opener=lambda url: calls.append(url) or True)
+    assert calls == [out["file_url"]] and out["opened"] is True
+    assert not any("opened" in w for w in out["warnings"])
+
+
+def test_open_survives_an_opener_that_raises_or_fails(services_with_fake_client, tmp_path):
+    def boom(url):
+        raise RuntimeError("no browser")
+
+    for opener in (boom, lambda url: False):
+        services = _local(services_with_fake_client([_all_wards_rows()]), tmp_path / "maps")
+        out = ward_map_payload(services, "ijzp-q8t2", open_=True, opener=opener)
+        assert out["opened"] is False and "file_url" in out
+        assert any("could not be opened" in w for w in out["warnings"])
+
+
+def test_hosted_open_opens_nothing_and_says_so(services_with_fake_client):
+    out = ward_map_payload(
+        services_with_fake_client([_all_wards_rows()]), "ijzp-q8t2", open_=True,
+        opener=lambda url: pytest.fail("opened"),
+    )
+    assert "opened" not in out and "saved_to" not in out and "file_url" not in out
+    assert any("local install" in w for w in out["warnings"])
+
+
+def test_the_ward_map_tool_takes_open_and_its_description_says_how_to_show_it(services_with_fake_client, tmp_path):
+    services = _local(services_with_fake_client([_all_wards_rows()]), tmp_path / "maps")
+    server = build_mcp_server(services)
+    out = _structured(asyncio.run(server.call_tool("ward_map", {"dataset_id": "ijzp-q8t2", "open": False})))
+    assert out["opened"] is False and next(iter(out)) == "display_hint" and list(out)[-1] == "svg"
+    tool = {t.name: t for t in asyncio.run(server.list_tools())}["ward_map"]
+    description = " ".join((tool.description or "").split())
+    assert "SVG artifact" in description and "open=true" in description
+    assert tool.input_schema["properties"]["open"]["type"] == "boolean"
+
+
+def test_the_chart_figure_tool_carries_a_display_hint_first_and_the_payload_unchanged():
+    client = _AnyQueryClient()
+    out = _structured(asyncio.run(_server_with(client).call_tool("chart_figure", {"dataset_id": "ijzp-q8t2"})))
+    assert next(iter(out)) == "display_hint" and out["display_hint"] == CHART_HINT and list(out)[-1] == "svg"
+    plain = chart_figure_payload(
+        _trend_services(_AnyQueryClient()), "ijzp-q8t2", None, None, None, "citywide", None, "12m", "auto", "", "",
+    )
+    assert "display_hint" not in plain and not plain["svg"].startswith("<svg xmlns")  # what /v1 serves
+    assert {k: v for k, v in out.items() if k not in {"display_hint", "svg"}} == {
+        k: v for k, v in json.loads(json.dumps(plain)).items() if k != "svg"
+    }
+    assert out["svg"] == plain["svg"].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
+
+
+def test_the_chart_figure_tool_svg_is_standalone_svg_with_an_escaped_title():
+    import xml.etree.ElementTree as ET
+
+    title = 'Crimes <b> & "quoted" \'too\''
+    out = _structured(asyncio.run(_server_with(_AnyQueryClient()).call_tool(
+        "chart_figure", {"dataset_id": "ijzp-q8t2", "title": title})))
+    root = ET.fromstring(out["svg"])
+    assert root.tag == "{http://www.w3.org/2000/svg}svg" and root.get("aria-label") == title
+    assert out["svg"].count("xmlns=") == 1
