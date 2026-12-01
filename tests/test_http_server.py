@@ -82,10 +82,10 @@ def test_parse_cidrs_names_the_bad_entry():
         parse_cidrs("198.51.100.0/24, 203.0.113.7/24")
 
 
-def test_an_allowed_address_reaches_mcp_and_lists_twelve_tools(client):
+def test_an_allowed_address_reaches_mcp_and_lists_thirteen_tools(client):
     r = _list_tools(client, "203.0.113.9")
     assert r.status_code == 200
-    assert len(r.json()["result"]["tools"]) == 12
+    assert len(r.json()["result"]["tools"]) == 13
 
 
 def test_the_last_forwarded_entry_decides(client):
@@ -269,7 +269,7 @@ def test_a_refused_get_on_mcp_is_still_403_first(client):
 
 
 def test_post_and_health_are_untouched_by_the_get_refusal(client):
-    assert len(_list_tools(client, "203.0.113.9").json()["result"]["tools"]) == 12
+    assert len(_list_tools(client, "203.0.113.9").json()["result"]["tools"]) == 13
     assert client.get("/health", headers={"x-forwarded-for": "203.0.113.9"}).json()["version"] == "9.9.9"
 
 

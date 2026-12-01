@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import functools
+import math
 import re as _re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextvars import ContextVar
 from typing import Annotated, Any
 
@@ -22,6 +23,15 @@ from chicago_data_analyst.core.errors import SocrataUnavailable, ToolError
 from chicago_data_analyst.core.logging_ import log
 from chicago_data_analyst.core.map_page import map_file_name, map_page, open_in_browser, save_map_page
 from chicago_data_analyst.core.models import DatasetNotes
+from chicago_data_analyst.core.population import (
+    PER_CAPITA,
+    PER_CAPITA_SUFFIX,
+    POPULATION_CITATION,
+    WARD_IDS,
+    load_ward_population,
+    parse_scale,
+    scale_values,
+)
 from chicago_data_analyst.core.query import (
     get_by_ward,
     is_current_partial,
@@ -389,6 +399,15 @@ def compare_datasets_payload(
     notes_b = _notes_or_raise(services, dataset_b)
     assert_companions(notes_a, notes_b)
 
+    validate_geo_grain(notes_a, geo_grain)
+    validate_geo_grain(notes_b, geo_grain)
+    for name, notes, metric in (("metric_a", notes_a, metric_a), ("metric_b", notes_b, metric_b)):
+        try:
+            validate_metric(notes, metric)
+        except ToolError as exc:
+            # The same refusal, said in this tool's own parameter names.
+            raise ToolError(exc.code, f"`{name}`: {exc.message}", detail=exc.detail) from exc
+
     result_a = get_trend_payload(services, dataset_a, metric_a, geo_grain, geo_value, window, "yoy")
     result_b = get_trend_payload(services, dataset_b, metric_b, geo_grain, geo_value, window, "yoy")
 
@@ -441,6 +460,7 @@ def by_ward_payload(
     window: str,
     from_: str | None = None,
     to: str | None = None,
+    scale: str = "total",
 ) -> dict[str, Any]:
     notes = _notes_or_raise(services, dataset_id)
     resolved_metric = validate_metric(notes, metric)
@@ -451,23 +471,63 @@ def by_ward_payload(
         services.client, services.store, notes, resolved_metric, spec,
         ttl_seconds=services.settings.cache_ttl_seconds,
     )
+    citation = f"City of Chicago Data Portal, {notes.title} ({notes.dataset_id})."
+    scale = parse_scale(scale)
+    if scale == PER_CAPITA:
+        scaled = scale_values({r["ward"]: r["value"] for r in result.rows}, scale, _ward_population())
+        rows = [{"ward": w, "value": scaled[w]} for w in WARD_IDS if w in scaled]
+        missing = [w for w in WARD_IDS if w not in scaled]
+        metric_label = f"{result.metric_label} {PER_CAPITA_SUFFIX}"
+        citation = f"{citation} {POPULATION_CITATION}"
+    else:
+        rows = list(result.rows)
+        missing = list(result.missing)
+        metric_label = result.metric_label
     return {
         "dataset_id": result.dataset_id,
         "title": display_title(notes.title),
-        "metric": result.metric_label,
+        "metric": metric_label,
         "grain": "ward",
         "window": {"start": spec.start, "end": spec.end},
-        "rows": list(result.rows),
-        "missing": list(result.missing),
-        "citation": f"City of Chicago Data Portal, {notes.title} ({notes.dataset_id}).",
+        "rows": rows,
+        "missing": missing,
+        "citation": citation,
     }
+
+
+TOTALS_NOTE = "Totals for each ward, not per-resident rates."
+PER_CAPITA_NOTE = "Per 1,000 residents, not ward totals."
+
+
+def scale_arg(value: Any) -> str:
+    """`scale` as a tool caller sends it: "per-capita" and "Per Capita" mean "per_capita"; anything
+    that is neither scale is refused, because answering a misspelt per-capita request with totals
+    reads as an answer to the question asked."""
+    text = str(value).strip().lower().replace("-", "_").replace(" ", "_") if value is not None else "total"
+    if text in ("", "total", "totals"):
+        return "total"
+    if text == PER_CAPITA:
+        return PER_CAPITA
+    raise ToolError("INVALID_ARGUMENT", f'`scale` must be "total" or "per_capita", not {value!r}.')
+
+
+def default_metric_warning(notes: DatasetNotes) -> str:
+    first, *others = (m.label for m in notes.metrics)
+    return (
+        f"No metric was given, so this shows {first!r}. This dataset also has "
+        f"{', '.join(repr(o) for o in others)}: pass `metric` to choose."
+    )
 
 
 def _ward_values(
     services: Services, dataset_id: str, metric: str | None, since: str | None, until: str | None,
-) -> tuple[DatasetNotes, dict[str, Any]]:
-    """The by-ward payload for the ward tools: ward datasets only, `since`/`until` together or neither
-    (neither = the last 12 months, the hosted by-ward route's default)."""
+    scale: str = "total",
+) -> tuple[DatasetNotes, dict[str, Any], list[str]]:
+    """The by-ward payload for the ward tools, and any warning about how it was chosen: ward datasets
+    only, `since`/`until` together or neither (neither = the last 12 months, the hosted by-ward
+    route's default). With no `metric` on a dataset that has several, the first one declared is used
+    and a warning says so (the hosted route still refuses, as it always has). `scale="per_capita"`
+    returns values per 1,000 residents."""
     notes = _notes_or_raise(services, dataset_id)
     if "ward" not in notes.geo_fields:
         raise ToolError(
@@ -478,7 +538,12 @@ def _ward_values(
         )
     if (since is None) != (until is None):
         raise ToolError("INVALID_WINDOW", "since and until must be given together")
-    return notes, by_ward_payload(services, dataset_id, metric, "12m", since, until)
+    scale = scale_arg(scale)
+    chosen: list[str] = []
+    if metric is None and len(notes.metrics) > 1:
+        metric = notes.metrics[0].label
+        chosen = [default_metric_warning(notes)]
+    return notes, by_ward_payload(services, dataset_id, metric, "12m", since, until, scale), chosen
 
 
 RANKED = 5
@@ -500,9 +565,10 @@ def get_by_ward_payload(
     metric: str | None = None,
     since: str | None = None,
     until: str | None = None,
+    scale: str = "total",
 ) -> dict[str, Any]:
-    notes, payload = _ward_values(services, dataset_id, metric, since, until)
-    warnings = [
+    notes, payload, chosen = _ward_values(services, dataset_id, metric, since, until, scale)
+    warnings = chosen + [
         w for w in (map_era_warning(payload["window"]["start"]), missing_wards_warning(payload["missing"]))
         if w is not None
     ]
@@ -534,6 +600,11 @@ def standalone_svg(svg: str) -> str:
 CHART_HINT = "Show this chart to the user: put the `svg` value, unchanged, in an SVG artifact."
 
 
+@functools.cache
+def _ward_population() -> dict[str, int]:
+    return load_ward_population()
+
+
 def ward_map_payload(
     services: Services,
     dataset_id: str,
@@ -541,13 +612,16 @@ def ward_map_payload(
     since: str | None = None,
     until: str | None = None,
     title: str = "",
+    scale: str = "total",
     open_: bool = False,
     opener: Callable[[str], bool] = open_in_browser,
 ) -> dict[str, Any]:
     """The map, `display_hint` first and `svg` last. In the local install (`services.maps_dir` set)
     the map is also saved as a page (`saved_to`, `file_url`) and, with `open_`, opened in the user's
     browser (`opened`); a failure there only adds a warning."""
-    _, payload = _ward_values(services, dataset_id, metric, since, until)
+    _, payload, chosen = _ward_values(services, dataset_id, metric, since, until, scale)
+    scale = scale_arg(scale)
+    caption_note = PER_CAPITA_NOTE if scale == PER_CAPITA else TOTALS_NOTE
     shown_title = title or f"{payload['title']}: {payload['metric']} by ward"
     figure = render_ward_map(
         {r["ward"]: r["value"] for r in payload["rows"]},
@@ -557,9 +631,10 @@ def ward_map_payload(
         window=payload["window"],
         dataset_id=payload["dataset_id"],
         citation=payload["citation"],
+        note=caption_note,
     )
     era = map_era_warning(payload["window"]["start"])
-    warnings = ([era] if era else []) + figure["warnings"]
+    warnings = chosen + ([era] if era else []) + figure["warnings"]
     spec = {**figure["spec"], **ward_rankings(payload["rows"])}
 
     saved: dict[str, Any] = {}
@@ -590,6 +665,44 @@ def ward_map_payload(
     }
 
 
+def paint_ward_map_payload(
+    values: Mapping[str, Any],
+    title: str,
+    metric_label: str = "",
+    caption: str = "",
+) -> dict[str, Any]:
+    """Paint the 50-ward choropleth from caller-supplied `{ward: value}` — the path for numbers you
+    filtered through the MCP yourself (grant dollars by ward, a custom blend). Validates wards 1-50
+    and finite values, then renders the same figure as `ward_map` ({svg, spec, warnings})."""
+    if not values:
+        raise ToolError("INVALID_ARGUMENT", "values is empty: pass at least one ward's value")
+    if not title.strip():
+        raise ToolError("INVALID_ARGUMENT", "`title` is empty: say what the map shows")
+    cleaned: dict[str, float] = {}
+    for ward, raw in values.items():
+        key = ward_arg(ward)  # normalises 27, "027", 27.0 -> "27" and refuses wards past 50
+        if key not in WARD_IDS:
+            raise ToolError("INVALID_ARGUMENT", f"not a Chicago ward (expected '1'..'50'): {ward!r}")
+        try:
+            num = float(raw)
+        except (TypeError, ValueError) as exc:
+            raise ToolError("INVALID_ARGUMENT", f"ward {key}: value is not a number: {raw!r}") from exc
+        if isinstance(raw, bool) or not math.isfinite(num):
+            raise ToolError("INVALID_ARGUMENT", f"ward {key}: value must be a finite number")
+        if key in cleaned:
+            raise ToolError("INVALID_ARGUMENT", f"ward {key} is given more than once")
+        cleaned[key] = num
+    return render_ward_map(
+        cleaned,
+        _ward_shapes(),
+        title=title,
+        metric_label=metric_label or title,
+        window={"start": "", "end": ""},
+        dataset_id="custom",
+        citation=caption,
+    )
+
+
 INSTRUCTIONS = (
     "Chicago open data and City Council roll calls, straight from the sources: the City of Chicago Data "
     "Portal and the Office of the City Clerk's eLMS. Repeat a result's citation, and its caveats when it "
@@ -614,7 +727,7 @@ GeoValue = Annotated[
     Any,
     _NUMBER_OR_NULL,
     _text(
-        "The place to filter to, for geo_grain: a ward number 1-50, or a community area, police district, "
+        "The place to filter to, for geo_grain: a ward number 1-50, a community area number 1-77, or a police district, "
         "beat or ZIP code. Required unless geo_grain is citywide. Other than a ward, the value must match "
         "how the dataset records it: police beats are four-digit strings such as \"0111\" (an integer "
         "cannot carry the leading zero)."
@@ -626,12 +739,21 @@ MattersLimit = Annotated[Any, _NUMBER, _text("How many matters, 1-25 (default 10
 DatasetId = Annotated[str, _text("A watchlist dataset id, e.g. ijzp-q8t2 (list_datasets has them).")]
 MetricArg = Annotated[
     str | None,
-    _text("A metric label from describe_dataset; required when the dataset has more than one."),
+    _text(
+        "A metric label from describe_dataset; required when the dataset has more than one (the ward "
+        "tools use the first one if it is left out, and say so in `warnings`)."
+    ),
 ]
 GeoGrain = Annotated[
     str, _text("citywide, or one of the dataset's geo_fields (describe_dataset), e.g. ward."),
 ]
-Window = Annotated[str, _text("How far back from today: Nm (months) or Ny (years), e.g. 12m or 5y.")]
+Window = Annotated[
+    str,
+    _text(
+        "The period: Nm or Ny back from today (12m, 5y), ytd (January 1 to today), or a calendar year "
+        "(2015)."
+    ),
+]
 SinceExclusive = Annotated[
     str | None, _text("Start date, YYYY-MM-DD, included. Give since and until together, or neither."),
 ]
@@ -640,6 +762,13 @@ UntilExclusive = Annotated[
     _text("End date, YYYY-MM-DD, not included (since <= date < until); today at the latest."),
 ]
 MapTitle = Annotated[str, _text("A title for the figure; empty for the default.")]
+Scale = Annotated[
+    str,
+    _text(
+        '"total" (the default) or "per_capita" — per-capita is each ward per 1,000 ACS residents, so '
+        "wards of different sizes compare fairly."
+    ),
+]
 
 
 def build_mcp_server(services: Services) -> MCPServer:
@@ -774,14 +903,17 @@ def build_mcp_server(services: Services) -> MCPServer:
         metric: MetricArg = None,
         since: SinceExclusive = None,
         until: UntilExclusive = None,
+        scale: Scale = "total",
     ) -> dict[str, Any]:
         """Get one value per ward (all 50) for a watchlist dataset that has a ward column, with its
         caveats and a citation. `since` and `until` are YYYY-MM-DD and go together; `until` is not
-        included (since <= date < until) and is today at the latest. Without them, the last 12 months. Values are totals, not
-        per-capita: this package carries no population figures. Wards with no records are listed in
-        `missing`; `warnings` flags a range that starts before the May 2023 ward map. `top` and
+        included (since <= date < until) and is today at the latest. Without them, the last 12 months.
+        `scale` is "total" (the default) or "per_capita": per-capita divides each ward's value by its
+        ACS population and reports it per 1,000 residents, so wards of different sizes compare fairly,
+        and a ward with no known population is listed in `missing`. Wards with no records are listed in
+        `missing` too; `warnings` flags a range that starts before the May 2023 ward map. `top` and
         `bottom` are the five highest and lowest wards, already ranked: quote them rather than re-sorting."""
-        return get_by_ward_payload(services, dataset_id, metric, since, until)
+        return get_by_ward_payload(services, dataset_id, metric, since, until, scale)
 
     def ward_map(
         dataset_id: DatasetId,
@@ -789,6 +921,7 @@ def build_mcp_server(services: Services) -> MCPServer:
         since: SinceExclusive = None,
         until: UntilExclusive = None,
         title: MapTitle = "",
+        scale: Scale = "total",
         open: Annotated[  # the tool's public parameter name (shadows the builtin only in here)
             bool,
             _text("Local install only: also open the saved map in the user's default browser."),
@@ -796,19 +929,43 @@ def build_mcp_server(services: Services) -> MCPServer:
     ) -> dict[str, Any]:
         """Draw a map of Chicago's 50 wards shaded by one watchlist dataset's values by ward
         ({svg, spec, warnings}, like chart_figure): five quantile bins, wards with no data hatched,
-        each ward labelled with its number, a legend and a caption with the range and citation.
+        each ward labelled with its number, a legend and a caption with the range, a note on the
+        scale, and the citation.
         Show it to the user by putting the `svg` value, unchanged, in an SVG artifact. In the local
         install the map is also saved as a page (`file_url`); pass open=true to open it in the user's
         browser. Same range rules as get_by_ward: `since`/`until` YYYY-MM-DD together, `until` not
-        included and today at the latest; without them, the last 12 months. Values are totals, not
-        per-capita: this package carries no population figures. `spec.bins` lists each shade's range and
-        wards; `spec.top` and `spec.bottom` rank the five highest and lowest wards."""
-        return ward_map_payload(services, dataset_id, metric, since, until, title, open_=open)
+        included and today at the latest; without them, the last 12 months. `scale` is "total" (the
+        default) or "per_capita" (per 1,000 residents, using ACS ward population) — per-capita shades
+        the map by rate so a small ward and a large one compare fairly. To map your own numbers (grant
+        dollars, a custom blend), aggregate them by ward and pass them to `paint_ward_map`. `spec.bins`
+        lists each shade's range and wards; `spec.top` and `spec.bottom` rank the five highest and lowest wards."""
+        return ward_map_payload(services, dataset_id, metric, since, until, title, scale, open_=open)
+
+    def paint_ward_map(
+        values: Annotated[
+            dict[str, float],
+            _text('A map of ward number to value, e.g. {"27": 1200000, "28": 900000}; wards "1".."50".'),
+        ],
+        title: Annotated[str, _text("A title for the figure.")],
+        metric_label: Annotated[
+            str, _text("What the numbers are (the legend and caption label); empty uses the title."),
+        ] = "",
+        caption: Annotated[
+            str, _text("A caption line under the map, e.g. where your numbers come from; optional."),
+        ] = "",
+    ) -> dict[str, Any]:
+        """Draw the 50-ward choropleth from your own numbers: `values` is a map of ward number to
+        value, e.g. {"27": 1200000, "28": 900000}. Use this to map anything you have by ward that
+        isn't a single watchlist metric — grant or incentive dollars (sum `list_projects` amounts by
+        ward first), or a blend you computed. Returns {svg, spec, warnings} like `ward_map`: five
+        quantile bins, wards you omit drawn hatched as no data, a legend and your `title`/`caption`.
+        Wards must be "1".."50" and values finite. For a single dataset's values, use `ward_map`."""
+        return paint_ward_map_payload(values, title, metric_label, caption)
 
     tools = (
         list_categories, list_datasets, describe_dataset, search_dataset,
         get_trend, compare_datasets, chart_figure, list_projects,
-        search_legislation, get_roll_call, get_by_ward, ward_map,
+        search_legislation, get_roll_call, get_by_ward, ward_map, paint_ward_map,
     )
     for fn in tools:
         server.add_tool(guarded(fn.__name__, fn), name=fn.__name__, description=fn.__doc__)

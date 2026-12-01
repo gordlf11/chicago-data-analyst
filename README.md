@@ -8,7 +8,7 @@ wards. No account and no key. Installed on your computer, it sends nothing about
 questions anywhere but the two city sources. By URL, my server logs which tool ran, whether it
 worked and how long it took, and nothing you asked.
 
-Version 1.1.0. MIT licensed.
+Version 1.2.0. MIT licensed.
 
 ## Install
 
@@ -88,7 +88,7 @@ and double-click it; Claude Desktop installs it for you. Until one is posted, us
    $250,000 — each of those was approved by City Council — find the ordinance that approved it,
    and pull its roll call.
 
-## The twelve tools
+## The thirteen tools
 
 | Tool | What it does |
 |---|---|
@@ -102,8 +102,9 @@ and double-click it; Claude Desktop installs it for you. Until one is posted, us
 | `list_projects` | Lists the recipients of a grant or incentive program: who, which ward, when, how much, plus the count and dollar total. |
 | `search_legislation` | Searches City Council legislation in the Clerk's record by keyword and date. |
 | `get_roll_call` | Every recorded roll call on one matter: the tally and each member's vote, with ward. |
-| `get_by_ward` | One value per ward (all 50) for a dataset with a ward column, over a date range, with its caveats. Totals, not per-capita. |
-| `ward_map` | Draws a map of the 50 wards (SVG plus its spec), shaded by a dataset's values by ward; locally it also saves the map as a page and can open it in your browser. Totals, not per-capita. |
+| `get_by_ward` | One value per ward (all 50) for a dataset with a ward column, over a date range, with its caveats. Totals, or per-capita (per 1,000 residents). |
+| `ward_map` | Draws a map of the 50 wards (SVG plus its spec), shaded by a dataset's values by ward; locally it also saves the map as a page and can open it in your browser. Totals, or per-capita (per 1,000 residents). |
+| `paint_ward_map` | Draws the 50-ward map from your own `{ward: value}` numbers — grant dollars by ward, a custom blend — the same SVG figure as `ward_map`. |
 
 ## The datasets
 
@@ -173,6 +174,14 @@ tables. `get_by_ward` and `ward_map` work on the ones with a ward column: Crimes
   `~/.chicago-data-analyst/maps/`, and you can ask Claude to open it in your browser. Saved maps are
   cleared out with the rest of the cache after a week. By URL, the map comes back in the chat only:
   nothing is saved and no browser opens.
+- **Per-capita.** `get_by_ward` and `ward_map` take `scale: "per_capita"` to divide each ward's
+  value by its population and report it per 1,000 residents, so a small ward and a large one compare
+  fairly. Population is the ACS 5-Year table by ward, packaged with the tool and cited in the result;
+  a ward with no known population is returned as no data.
+- **Paint your own numbers.** `paint_ward_map` draws the same 50-ward figure from a `{ward: value}`
+  map you supply. To **map funding**, call `list_projects` for a grant or incentive table, sum the
+  amounts by ward, then pass that map to `paint_ward_map` with a title and caption. Any blend you can
+  compute by ward, it can draw.
 - **The first roll call is slow.** On a fresh install, the first `get_roll_call` takes about 15
   seconds: it looks up the ward for each of the ~50 members. Those lookups are cached for 30 days,
   so later roll calls are much faster (the matter itself is still fetched live).
@@ -211,8 +220,8 @@ Clerk's record as published. It doesn't say what a vote meant or whose side it w
 
 - Trends and charts cover the fourteen datasets above, not the whole portal. Project lists cover
   the seven grant and incentive tables.
-- Ward values and maps are totals, not per-capita. Per-capita needs population figures, which this
-  tool doesn't carry.
+- Per-capita uses a packaged ACS 5-Year ward population table of a fixed vintage, reported uniformly
+  per 1,000 residents; it is not a live Census figure and is not a dollars-per-resident rate.
 - Not every dataset has every geography. Food Inspections is by ZIP code only. Traffic Crashes is by
   police beat only. The grant tables are by ward only.
 - Some tables are stale. The portal last updated NOF Large and (TIF-Funded) Economic Development in
@@ -249,7 +258,7 @@ chicago-data-analyst serve --allow-cidrs 203.0.113.0/24
 
 The allow-list takes address ranges in CIDR form, separated by commas (or set `CHI_ALLOW_CIDRS`).
 A request from any other address is refused, except `GET /health`, which answers
-`{"ok": true, "version": "1.1.0"}`. Point Claude at `/mcp` on your host. On a private network you
+`{"ok": true, "version": "1.2.0"}`. Point Claude at `/mcp` on your host. On a private network you
 trust, use `--open` instead to admit anyone. It won't start without one or the other.
 
 Run it behind a proxy or load balancer that adds the caller's address in X-Forwarded-For; the

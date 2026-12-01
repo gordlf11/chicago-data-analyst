@@ -105,7 +105,7 @@ def test_single_window_since_takes_an_iso_date():
     assert (w.start, w.end, w.grain) == ("2023-05-01", "2026-09-23", "month")
 
 
-@pytest.mark.parametrize("bad", ["", "12", "12w", "since=", "since=2023-13-01", "since=2027-01-01", "YTD "])
+@pytest.mark.parametrize("bad", ["", "12", "12w", "since=", "since=2023-13-01", "since=2027-01-01", "2027", "0000", "20155"])
 def test_single_window_refuses_everything_else(bad):
     with pytest.raises(ToolError) as e:
         parse_single_window(bad, date(2026, 9, 23))
@@ -152,3 +152,72 @@ def test_year_chunks_handles_a_span_starting_mid_year():
         ("2025-01-01", "2026-01-01"),
         ("2026-01-01", "2026-03-01"),
     ]
+
+
+# --- windows by name: ytd and a calendar year -------------------------------------------------------
+
+TODAY = date(2026, 9, 21)
+
+
+def test_parse_window_ytd_runs_from_january_first_against_the_same_days_a_year_earlier():
+    window, compare = parse_window("ytd", "yoy", today=TODAY)
+    assert (window.start, window.end, window.grain) == ("2026-01-01", "2026-09-21", "month")
+    assert (compare.start, compare.end, compare.grain) == ("2025-01-01", "2025-09-21", "month")
+
+
+def test_parse_window_takes_a_past_calendar_year_whole():
+    window, compare = parse_window("2015", "yoy", today=TODAY)
+    assert (window.start, window.end, window.grain) == ("2015-01-01", "2016-01-01", "month")
+    assert (compare.start, compare.end) == ("2014-01-01", "2015-01-01")
+
+
+def test_parse_window_takes_the_year_in_progress_up_to_today():
+    window, _ = parse_window("2026", "yoy", today=TODAY)
+    assert (window.start, window.end) == ("2026-01-01", "2026-09-21")
+
+
+@pytest.mark.parametrize("text", ["YTD", " ytd ", "Ytd"])
+def test_ytd_is_recognised_whatever_its_case_or_spacing(text):
+    assert parse_window(text, "yoy", today=TODAY)[0].start == "2026-01-01"
+    assert parse_single_window(text, TODAY).start == "2026-01-01"
+
+
+@pytest.mark.parametrize("bad", ["2027", "2099", "0000"])
+def test_a_year_with_no_days_before_today_is_refused(bad):
+    with pytest.raises(ToolError) as exc:
+        parse_window(bad, "yoy", today=TODAY)
+    assert exc.value.code == "INVALID_WINDOW" and "before today" in exc.value.message
+
+
+def test_january_first_of_the_current_year_has_no_days_yet():
+    with pytest.raises(ToolError) as exc:
+        parse_window("2026", "yoy", today=date(2026, 1, 1))
+    assert exc.value.code == "INVALID_WINDOW"
+
+
+def test_an_unrecognised_window_says_what_is_accepted():
+    with pytest.raises(ToolError) as exc:
+        parse_window("last year", "yoy", today=TODAY)
+    assert exc.value.code == "INVALID_WINDOW"
+    for form in ("12m", "5y", "ytd", "2015"):
+        assert form in exc.value.message
+
+
+def test_a_named_window_still_refuses_an_unknown_compare_mode():
+    with pytest.raises(ToolError) as exc:
+        parse_window("ytd", "mom", today=TODAY)
+    assert exc.value.code == "INVALID_WINDOW"
+
+
+def test_single_window_takes_a_calendar_year():
+    w = parse_single_window("2024", TODAY)
+    assert (w.start, w.end, w.grain) == ("2024-01-01", "2025-01-01", "month")
+
+
+def test_a_missing_metric_error_names_the_metrics_to_choose_from():
+    with pytest.raises(ToolError) as exc:
+        validate_metric(CRASHES, None)
+    assert exc.value.code == "INVALID_METRIC"
+    for metric in CRASHES.metrics:
+        assert metric.label in exc.value.message
+    assert exc.value.detail == {"allowed": [m.label for m in CRASHES.metrics]}

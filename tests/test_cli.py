@@ -22,13 +22,13 @@ def _restore_log_routing(monkeypatch):
     monkeypatch.setattr(logging_, "_force_stderr", False)
 
 
-def test_local_server_has_twelve_tools_and_needs_no_cloud(tmp_path, monkeypatch):
+def test_local_server_has_thirteen_tools_and_needs_no_cloud(tmp_path, monkeypatch):
     for mod in list(sys.modules):
         # Other tests in the run may already have imported these; clear them so we test this build only.
         if mod.startswith(("google", "chicago_data_analyst.cloud")):
             monkeypatch.delitem(sys.modules, mod)
     server = build_local_server({"CHI_CACHE_DIR": str(tmp_path)})
-    assert len(asyncio.run(server.list_tools())) == 12
+    assert len(asyncio.run(server.list_tools())) == 13
     assert not [m for m in sys.modules if m.startswith("chicago_data_analyst.cloud")]
 
 
@@ -65,7 +65,7 @@ def test_an_unwritable_cache_still_builds_a_working_server(tmp_path):
     blocker = tmp_path / "file"
     blocker.write_text("x")
     server = build_local_server({"CHI_CACHE_DIR": str(blocker / "sub")})
-    assert len(asyncio.run(server.list_tools())) == 12
+    assert len(asyncio.run(server.list_tools())) == 13
 
 
 def test_nothing_reaches_stdout_after_setup(tmp_path, capsys):
@@ -83,7 +83,7 @@ def test_log_still_goes_to_stdout_until_a_stdio_server_is_built(capsys):
 
 
 def test_version_and_usage(capsys):
-    assert main(["--version"]) == 0 and capsys.readouterr().out.strip() == "1.1.0"
+    assert main(["--version"]) == 0 and capsys.readouterr().out.strip() == "1.2.0"
     assert main([]) == 2
     captured = capsys.readouterr()
     assert captured.out == "" and "usage:" in captured.err
@@ -145,7 +145,7 @@ def test_serve_reads_the_list_from_the_environment(tmp_path):
 def test_serve_open_admits_any_address(tmp_path):
     with TestClient(build_http_server({"CHI_CACHE_DIR": str(tmp_path)}, allow_cidrs=None, open_=True)) as c:
         r = _post(c, LIST_TOOLS, "198.51.100.9")
-        assert r.status_code == 200 and len(r.json()["result"]["tools"]) == 12
+        assert r.status_code == 200 and len(r.json()["result"]["tools"]) == 13
 
 
 class _WardClient:

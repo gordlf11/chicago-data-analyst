@@ -213,12 +213,18 @@ def render_ward_map(
     window: Mapping[str, str],
     dataset_id: str,
     citation: str,
+    note: str | None = None,
 ) -> dict[str, Any]:
+    """`note` is one more caption line, drawn above the range line and included in `spec.caption`
+    (for example, that the values are totals and not rates); None draws the figure without it."""
     present = {w: float(values[w]) for w in WARD_IDS if w in values}
     missing = [w for w in WARD_IDS if w not in present]
     bins = quantile_bins(present)
-    range_text = f"{metric_label} by ward, {window['start']} to {window['end']} (end date not included)."
-    caption = f"{range_text} {citation}"
+    if window.get("start") and window.get("end"):
+        range_text = f"{metric_label} by ward, {window['start']} to {window['end']} (end date not included)."
+    else:
+        range_text = f"{metric_label} by ward."
+    caption = " ".join(part for part in (range_text, note, citation) if part)
 
     out: list[str] = [
         (
@@ -268,6 +274,11 @@ def render_ward_map(
         f'<text x="26" y="{26 + i * LEGEND_ROW}">{escape(label)}</text>' for i, (_, label) in enumerate(entries)
     ]
     out.append("</g></g>")
+    if note:
+        out.append(
+            f'<text class="ds-caption ds-note" x="24" y="{CAPTION_TOP - 18}" {_fit(note, 12, 10)}>'
+            f"{escape(note)}</text>"
+        )
     out.append(
         f'<text class="ds-caption" x="24" y="{CAPTION_TOP}" {_fit(range_text, 12, 10)}>{escape(range_text)}</text>'
     )

@@ -25,7 +25,7 @@ def _restore_log_routing(monkeypatch):
 def test_readme_lists_every_tool(tmp_path):
     readme = (ROOT / "README.md").read_text()
     names = [t.name for t in asyncio.run(build_local_server({"CHI_CACHE_DIR": str(tmp_path)}).list_tools())]
-    assert len(names) == 12
+    assert len(names) == 13
     assert [n for n in names if f"`{n}`" not in readme] == []
 
 

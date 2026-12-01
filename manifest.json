@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "chicago-data-analyst",
   "display_name": "Chicago Data Analyst",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Read Chicago's open data and City Council roll calls, straight from the source: crime, permits, 311, grants and votes, queried live and mapped by ward from the City of Chicago Data Portal and the City Clerk, with a citation to repeat.",
   "long_description": "Ask about crime, permits, 311, grants or a vote in plain English. The server queries the City of Chicago Data Portal and the City Clerk's eLMS live, and the data comes back with a citation to repeat. Ask for a metric by ward and get a shaded map of the 50 wards. No account, no key, no telemetry. The data belongs to the City of Chicago; this project is not affiliated with or endorsed by the City.",
   "author": {
@@ -39,8 +39,9 @@
     { "name": "list_projects", "description": "List the recipients of a grant or incentive table, with the filtered count and dollar total." },
     { "name": "search_legislation", "description": "Search City Council legislation in the City Clerk's eLMS by keyword and date." },
     { "name": "get_roll_call", "description": "Get every recorded roll call on one City Council matter: the full tally and each member's vote with ward." },
-    { "name": "get_by_ward", "description": "Get one value per ward (all 50) for a dataset with a ward column, over a date range. Totals, not per-capita." },
-    { "name": "ward_map", "description": "Draw a map of Chicago's 50 wards shaded by a dataset's values by ward (SVG plus its spec); saves it as a page and can open it in your browser. Totals, not per-capita." }
+    { "name": "get_by_ward", "description": "Get one value per ward (all 50) for a dataset with a ward column, over a date range. Totals or per-capita (per 1,000 residents)." },
+    { "name": "ward_map", "description": "Draw a map of Chicago's 50 wards shaded by a dataset's values by ward (SVG plus its spec); saves it as a page and can open it in your browser. Totals or per-capita (per 1,000 residents)." },
+    { "name": "paint_ward_map", "description": "Draw the 50-ward map from your own {ward: value} numbers (e.g. grant dollars by ward): same SVG figure as ward_map." }
   ],
   "keywords": ["chicago", "open data", "city council", "socrata", "civic"],
   "license": "MIT",

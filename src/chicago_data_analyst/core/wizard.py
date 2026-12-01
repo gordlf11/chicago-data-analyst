@@ -14,16 +14,21 @@ def validate_metric(notes: DatasetNotes, metric_label: str | None) -> Metric:
         if len(notes.metrics) == 1:
             return notes.metrics[0]
         raise ToolError(
-            "INVALID_METRIC", "metric is required when a dataset declares more than one",
+            "INVALID_METRIC",
+            f"metric is required when a dataset declares more than one; {notes.dataset_id} has {_labels(notes)}",
             detail={"allowed": [m.label for m in notes.metrics]},
         )
     for m in notes.metrics:
         if m.label == metric_label:
             return m
     raise ToolError(
-        "INVALID_METRIC", f"unknown metric: {metric_label}",
+        "INVALID_METRIC", f"unknown metric: {metric_label}; {notes.dataset_id} has {_labels(notes)}",
         detail={"allowed": [m.label for m in notes.metrics]},
     )
+
+
+def _labels(notes: DatasetNotes) -> str:
+    return ", ".join(repr(m.label) for m in notes.metrics)
 
 
 def validate_geo_grain(notes: DatasetNotes, geo_grain: str) -> str:
@@ -45,19 +50,45 @@ def _add_months(d: date, months: int) -> date:
     return date(y, m, day)
 
 
+_YEAR_RE = re.compile(r"^\d{4}$")
+WINDOW_FORMS = "Nm or Ny back from today (12m, 5y), ytd, or a calendar year (2015)"
+
+
+def _unrecognized(window: str) -> ToolError:
+    return ToolError("INVALID_WINDOW", f"unrecognized window: {window!r}; use {WINDOW_FORMS}")
+
+
+def _named_window(window: str, today: date) -> WindowSpec | None:
+    """`ytd` (January 1 to today) or a calendar year (`2015`: the whole year, or up to today for the
+    year in progress), month by month; None for anything else. A year that has not started is refused."""
+    text = window.strip().lower()
+    if text == "ytd":
+        return WindowSpec(start=date(today.year, 1, 1).isoformat(), end=today.isoformat(), grain="month")
+    if not _YEAR_RE.match(text):
+        return None
+    year = int(text)
+    if year < 1 or date(year, 1, 1) >= today:
+        raise ToolError("INVALID_WINDOW", f"{window!r} has no days before today; use {WINDOW_FORMS}")
+    end = min(date(year + 1, 1, 1), today)
+    return WindowSpec(start=date(year, 1, 1).isoformat(), end=end.isoformat(), grain="month")
+
+
 def parse_window(window: str, compare: str, today: date | None = None) -> tuple[WindowSpec, WindowSpec]:
     today = today or datetime.now(UTC).date()
+    if compare != "yoy":
+        raise ToolError("INVALID_WINDOW", f"unrecognized compare mode: {compare!r}")
+    named = _named_window(window, today)
+    if named is not None:
+        return named, shift_year(named)
     match = _WINDOW_RE.match(window)
     if not match:
-        raise ToolError("INVALID_WINDOW", f"unrecognized window: {window!r}")
+        raise _unrecognized(window)
     n, unit = int(match.group(1)), match.group(2)
     total_months = n * 12 if unit == "y" else n
     grain = "year" if unit == "y" else "month"
     end = today
     start = _add_months(today, -total_months)
     current = WindowSpec(start=start.isoformat(), end=end.isoformat(), grain=grain)
-    if compare != "yoy":
-        raise ToolError("INVALID_WINDOW", f"unrecognized compare mode: {compare!r}")
     compare_spec = WindowSpec(
         start=_add_months(start, -12).isoformat(),
         end=_add_months(end, -12).isoformat(),
@@ -70,14 +101,15 @@ _SINCE_RE = re.compile(r"^since=(\d{4}-\d{2}-\d{2})$")
 
 
 def parse_single_window(window: str, today: date | None = None) -> WindowSpec:
-    """One window with no compare period: `Nm`/`Ny` (as `parse_window`), `ytd`, or `since=YYYY-MM-DD`.
+    """One window with no compare period: `Nm`/`Ny`, `ytd` or a calendar year (all as
+    `parse_window`), or `since=YYYY-MM-DD`.
 
-    Used by the by-ward endpoint, where a comparison period has no meaning. `parse_window` is
-    untouched — the trend tools' contract depends on it.
+    Used by the by-ward endpoint, where a comparison period has no meaning.
     """
     today = today or datetime.now(UTC).date()
-    if window == "ytd":
-        return WindowSpec(start=date(today.year, 1, 1).isoformat(), end=today.isoformat(), grain="month")
+    named = _named_window(window, today)
+    if named is not None:
+        return named
     since = _SINCE_RE.match(window)
     if since:
         try:
@@ -89,7 +121,7 @@ def parse_single_window(window: str, today: date | None = None) -> WindowSpec:
         return WindowSpec(start=start.isoformat(), end=today.isoformat(), grain="month")
     match = _WINDOW_RE.match(window)
     if not match:
-        raise ToolError("INVALID_WINDOW", f"unrecognized window: {window!r}")
+        raise _unrecognized(window)
     n, unit = int(match.group(1)), match.group(2)
     total_months = n * 12 if unit == "y" else n
     grain = "year" if unit == "y" else "month"

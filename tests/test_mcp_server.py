@@ -8,6 +8,7 @@ from chicago_data_analyst.core.clerk import ClerkClient
 from chicago_data_analyst.core.config import load_public_settings
 from chicago_data_analyst.core.errors import ToolError
 from chicago_data_analyst.core.notes import load_watchlist
+from chicago_data_analyst.core.population import POPULATION_SOURCE, load_ward_population
 from chicago_data_analyst.core.services import Services, seed_path
 from chicago_data_analyst.core.store import MemoryStore
 from chicago_data_analyst.core.taxonomy import load_taxonomy
@@ -21,6 +22,7 @@ from chicago_data_analyst.mcp_server import (
     get_by_ward_payload,
     get_trend_payload,
     list_projects_payload,
+    paint_ward_map_payload,
     ward_map_payload,
 )
 
@@ -98,13 +100,14 @@ def test_build_services_always_builds_a_clerk_client_and_never_a_council_store()
     assert services.council_store is None
 
 
-def test_mcp_server_exposes_twelve_tools():
+def test_mcp_server_exposes_thirteen_tools():
     server = build_mcp_server(_services())
     names = {t.name for t in asyncio.run(server.list_tools())}
     assert names == {
         "list_categories", "list_datasets", "describe_dataset", "search_dataset",
         "get_trend", "compare_datasets", "chart_figure", "list_projects",
         "search_legislation", "get_roll_call", "get_by_ward", "ward_map",
+        "paint_ward_map",
     }
 
 
@@ -581,7 +584,7 @@ def test_both_ward_tools_run_through_call_tool(services_with_fake_client):
     tools = {t.name: t for t in asyncio.run(server.list_tools())}
     for name in ("get_by_ward", "ward_map"):
         description = " ".join((tools[name].description or "").split())
-        assert "totals, not per-capita" in description and "not included" in description
+        assert "per_capita" in description and "not included" in description
         assert "today at the latest" in description
 
 
@@ -900,7 +903,8 @@ def test_a_latest_approval_inside_the_window_never_advises_an_earlier_range(monk
     )
 
 
-def test_the_empty_window_note_keeps_the_partial_period_message():
+def test_the_empty_window_note_keeps_the_partial_period_message(monkeypatch):
+    _freeze_today(monkeypatch, 2026, 11, 29)  # mid-month: on the 1st the current period has not begun
     client = _EmptyProjectClient()
     out = get_trend_payload(_trend_services(client), "iekz-rtng", "Projects approved", "citywide", None, "12m", "yoy")
     assert out["current_partial"] is True
@@ -1088,3 +1092,195 @@ def test_the_chart_figure_tool_svg_is_standalone_svg_with_an_escaped_title():
     root = ET.fromstring(out["svg"])
     assert root.tag == "{http://www.w3.org/2000/svg}svg" and root.get("aria-label") == title
     assert out["svg"].count("xmlns=") == 1
+
+
+# --- v1.1.1: places that do not exist, a default metric for the ward tools, the totals note ----------
+
+PERMITS = "ydr8-5enu"  # two metrics: "Permits issued" (first) and "Reported construction cost"
+
+
+def _tool(server, name, args):
+    return repr(asyncio.run(server.call_tool(name, args)))
+
+
+@pytest.mark.parametrize("tool, args", [
+    ("get_trend", {"dataset_id": "ijzp-q8t2", "geo_grain": "ward", "geo_value": 51}),
+    ("get_trend", {"dataset_id": "ijzp-q8t2", "geo_grain": "community_area", "geo_value": "99"}),
+    ("chart_figure", {"dataset_id": "ijzp-q8t2", "geo_grain": "ward", "geo_value": 0}),
+    ("compare_datasets", {"dataset_a": "ijzp-q8t2", "dataset_b": "v6vf-nfxy", "geo_grain": "ward", "geo_value": 51}),
+    ("list_projects", {"dataset_id": "rym7-49n8", "ward": 51}),
+])
+def test_a_ward_or_community_area_that_does_not_exist_is_an_error_not_an_empty_series(
+    services_with_fake_client, tool, args,
+):
+    services = services_with_fake_client([])
+    text = _tool(build_mcp_server(services), tool, args)
+    assert "INVALID_ARGUMENT" in text and "Chicago has no" in text
+    assert services.client.calls == 0  # refused before anything is asked of the portal
+
+
+def test_ward_tools_use_the_first_metric_when_none_is_given_and_say_so(services_with_fake_client):
+    by_ward = get_by_ward_payload(services_with_fake_client([_all_wards_rows()]), PERMITS)
+    assert by_ward["metric"] == "Permits issued"
+    assert len(by_ward["warnings"]) == 1
+    assert "'Permits issued'" in by_ward["warnings"][0] and "'Reported construction cost'" in by_ward["warnings"][0]
+    assert "metric" in by_ward["warnings"][0]
+
+    drawn = ward_map_payload(services_with_fake_client([_all_wards_rows()]), PERMITS)
+    assert drawn["spec"]["series"][0]["label"] == "Permits issued"
+    assert drawn["warnings"] == by_ward["warnings"]
+
+
+def test_ward_tools_do_not_warn_when_the_metric_is_given_or_there_is_only_one(services_with_fake_client):
+    named = get_by_ward_payload(
+        services_with_fake_client([_all_wards_rows()]), PERMITS, metric="Reported construction cost",
+    )
+    assert named["metric"] == "Reported construction cost" and named["warnings"] == []
+    single = ward_map_payload(services_with_fake_client([_all_wards_rows()]), "ijzp-q8t2")
+    assert single["warnings"] == []
+
+
+def test_ward_tools_still_refuse_a_metric_that_does_not_exist(services_with_fake_client):
+    for tool in (get_by_ward_payload, ward_map_payload):
+        with pytest.raises(ToolError) as exc_info:
+            tool(services_with_fake_client([]), PERMITS, metric="Permits")
+        assert exc_info.value.code == "INVALID_METRIC"
+        assert "Permits issued" in exc_info.value.message
+
+
+def test_the_hosted_by_ward_route_still_requires_a_metric(services_with_fake_client):
+    with pytest.raises(ToolError) as exc_info:
+        by_ward_payload(services_with_fake_client([]), PERMITS, None, "12m")
+    assert exc_info.value.code == "INVALID_METRIC"
+
+
+def test_a_ward_map_caption_says_the_values_are_totals(services_with_fake_client):
+    out = ward_map_payload(services_with_fake_client([_all_wards_rows()]), "ijzp-q8t2")
+    note = "Totals for each ward, not per-resident rates."
+    assert note in out["spec"]["caption"] and note in out["svg"]
+    assert out["spec"]["caption"].endswith("City of Chicago Data Portal, Crimes - 2001 to Present (ijzp-q8t2).")
+
+
+def test_compare_datasets_names_the_metric_parameter_that_is_missing(services_with_fake_client):
+    services = services_with_fake_client([])
+    with pytest.raises(ToolError) as exc_info:
+        compare_datasets_payload(services, "v6vf-nfxy", PERMITS, "citywide", None, "12m")
+    err = exc_info.value
+    assert err.code == "INVALID_METRIC" and err.message.startswith("`metric_b`")
+    assert "Permits issued" in err.message and err.detail == {
+        "allowed": ["Permits issued", "Reported construction cost"],
+    }
+    assert services.client.calls == 0  # refused before dataset_a is fetched
+
+
+def test_get_trend_accepts_ytd_and_a_calendar_year(services_with_fake_client, monkeypatch):
+    _freeze_today(monkeypatch, 2026, 9, 21)
+    ytd = get_trend_payload(services_with_fake_client([[], []]), "ijzp-q8t2", None, "citywide", None, "ytd", "yoy")
+    assert ytd["window"] == {"start": "2026-01-01", "end": "2026-09-21"}
+    year = get_trend_payload(services_with_fake_client([[], [], [], []]), "ijzp-q8t2", None, "citywide", None, "2015", "yoy")
+    assert year["window"] == {"start": "2015-01-01", "end": "2016-01-01"}
+    assert year["current_partial"] is False
+
+
+# --- per-capita scale (scale=total|per_capita) -----------------------------------------------
+
+_WARD_DS = "ijzp-q8t2"  # Crimes — has a ward column
+_POP = load_ward_population()
+
+
+def _value_for(payload, ward):
+    return next(r["value"] for r in payload["rows"] if r["ward"] == ward)
+
+
+def test_get_by_ward_per_capita_divides_by_population(services_with_fake_client):
+    services = services_with_fake_client([[{"ward": "27", "value": "3120"}, {"ward": "1", "value": "10"}]])
+    pc = get_by_ward_payload(services, _WARD_DS, scale="per_capita")
+    assert _value_for(pc, "27") == pytest.approx(3120 / _POP["27"] * 1000)
+    assert _value_for(pc, "1") == pytest.approx(10 / _POP["1"] * 1000)
+    assert "per 1,000 residents" in pc["metric"]
+    assert POPULATION_SOURCE in pc["citation"]
+
+
+@pytest.mark.parametrize("scale", ["percapita", "per_resident", "rate", "1000"])
+def test_a_scale_that_is_neither_is_refused_not_answered_with_totals(services_with_fake_client, scale):
+    services = services_with_fake_client([[{"ward": "27", "value": "3120"}]])
+    for payload in (get_by_ward_payload, ward_map_payload):
+        with pytest.raises(ToolError) as exc:
+            payload(services, _WARD_DS, scale=scale)
+        assert exc.value.code == "INVALID_ARGUMENT"
+        assert "per_capita" in exc.value.message and "total" in exc.value.message
+
+
+@pytest.mark.parametrize("scale", ["per-capita", "Per Capita", " PER_CAPITA "])
+def test_per_capita_is_recognised_however_it_is_spelt(services_with_fake_client, scale):
+    services = services_with_fake_client([[{"ward": "27", "value": "3120"}]])
+    assert "per 1,000 residents" in get_by_ward_payload(services, _WARD_DS, scale=scale)["metric"]
+
+
+def test_total_scale_is_the_default_and_says_so(services_with_fake_client):
+    services = services_with_fake_client([[{"ward": "27", "value": "3120"}]])
+    total = get_by_ward_payload(services, _WARD_DS, scale="total")
+    assert total == get_by_ward_payload(services, _WARD_DS)
+    assert "per 1,000 residents" not in total["metric"]
+
+
+def test_paint_ward_map_refuses_a_blank_title_a_repeated_ward_and_true_false():
+    for values, title in (({"5": 1.0}, "  "), ({"27": 1.0, "027": 2.0}, "x"), ({"5": True}, "x")):
+        with pytest.raises(ToolError) as exc:
+            paint_ward_map_payload(values, title=title)
+        assert exc.value.code == "INVALID_ARGUMENT"
+
+
+def test_ward_map_per_capita_labels_and_cites_population(services_with_fake_client):
+    services = services_with_fake_client([[{"ward": "27", "value": "3120"}, {"ward": "1", "value": "10"}]])
+    fig = ward_map_payload(services, _WARD_DS, scale="per_capita")
+    assert "per 1,000 residents" in fig["spec"]["series"][0]["label"]
+    assert POPULATION_SOURCE in fig["spec"]["citations"][0]["citation"]
+
+
+def test_ward_map_total_unchanged(services_with_fake_client):
+    services = services_with_fake_client([[{"ward": "27", "value": "3120"}, {"ward": "1", "value": "10"}]])
+    assert ward_map_payload(services, _WARD_DS) == ward_map_payload(services, _WARD_DS, scale="total")
+
+
+# --- paint_ward_map: caller-supplied / funding values ----------------------------------------
+
+def test_paint_ward_map_renders_supplied_values():
+    out = paint_ward_map_payload(
+        {"27": 1_000_000.0, "28": 400_000.0}, title="Grant $ by ward", metric_label="Grant dollars"
+    )
+    assert out["svg"].startswith("<svg")
+    assert out["spec"]["kind"] == "ward_map"
+    assert {p["ward"] for p in out["spec"]["series"][0]["points"]} == {"27", "28"}
+    assert len(out["spec"]["missing"]) == 48
+    assert out["spec"]["series"][0]["label"] == "Grant dollars"
+
+
+def test_paint_ward_map_defaults_label_to_title():
+    out = paint_ward_map_payload({"5": 3.0}, title="My map")
+    assert out["spec"]["series"][0]["label"] == "My map"
+
+
+def test_paint_ward_map_rejects_bad_ward():
+    with pytest.raises(ToolError):
+        paint_ward_map_payload({"51": 1.0}, title="x")
+    with pytest.raises(ToolError):
+        paint_ward_map_payload({"loop": 1.0}, title="x")
+
+
+def test_paint_ward_map_rejects_non_finite():
+    with pytest.raises(ToolError):
+        paint_ward_map_payload({"5": float("inf")}, title="x")
+    with pytest.raises(ToolError):
+        paint_ward_map_payload({"5": float("nan")}, title="x")
+
+
+def test_paint_ward_map_rejects_empty():
+    with pytest.raises(ToolError):
+        paint_ward_map_payload({}, title="x")
+
+
+def test_paint_ward_map_runs_through_call_tool():
+    server = build_mcp_server(_services())
+    out = asyncio.run(server.call_tool("paint_ward_map", {"values": {"27": 5.0}, "title": "T"}))
+    assert "ds-ward-map" in repr(out)
