@@ -123,7 +123,15 @@ def get_trend(
         for r in compare_rows
     )
     current_value = series[-1]["value"] if series else 0.0
-    compare_value = float(compare_rows[-1]["value"]) if compare_rows else None
+    compare_value: float | None
+    if series:
+        # The same period one comparison-step earlier, matched by label: when the newest period has
+        # no rows yet (portal lag), the two series end on different periods and pairing their last
+        # rows compares one month with another.
+        by_compare = {pt["period"]: pt["value"] for pt in compare_series}
+        compare_value = by_compare.get(_shift_label(series[-1]["period"], current, compare))
+    else:
+        compare_value = float(compare_rows[-1]["value"]) if compare_rows else None
 
     direction = "flat"
     pct_change: float | None = None
@@ -177,6 +185,7 @@ def latest_date(
     return str(latest)[:10] if latest else None
 
 
+THROUGH_NOTE = "The portal's records for this table run through {latest}."
 PARTIAL_NOTE = "The current period is incomplete, and the portal can lag by several days. Quote last_complete."
 PARTIAL_NO_COMPLETE_NOTE = (
     "The current period is incomplete, and the portal can lag by several days. "
@@ -205,6 +214,42 @@ def _label(d: date, grain: str) -> str:
     return f"{d.year:04d}-{d.month:02d}" if grain == "month" else f"{d.year:04d}"
 
 
+def _window_offset_months(window: WindowSpec, compare_window: WindowSpec) -> int:
+    start, c_start = date.fromisoformat(window.start), date.fromisoformat(compare_window.start)
+    return (start.year - c_start.year) * 12 + (start.month - c_start.month)
+
+
+def _shift_label(label: str, window: WindowSpec, compare_window: WindowSpec) -> str | None:
+    """The compare window's label for the period `label` names in the current window; None when
+    `label` is not a period label, so nothing is paired with it."""
+    try:
+        period = date(int(label[:4]), int(label[5:7]) if window.grain == "month" else 1, 1)
+    except ValueError:
+        return None
+    return _label(_add_months(period, -_window_offset_months(window, compare_window)), window.grain)
+
+
+# A gap this long between a table's newest record and the window's end is publication lag; a longer
+# one means the table is sparse or has stopped, and its empty months are real.
+MAX_LAG_DAYS = 45
+
+
+def covered_window(window: WindowSpec, latest: str | None) -> WindowSpec:
+    """`window` cut back to end the day after the table's newest record, when that record falls
+    inside the window's last `MAX_LAG_DAYS` days; otherwise `window` itself. The months after the
+    newest record are not yet published, so they are not complete."""
+    if latest is None:
+        return window
+    try:
+        through = date.fromisoformat(latest) + timedelta(days=1)
+    except ValueError:
+        return window
+    end = date.fromisoformat(window.end)
+    if through >= end or (end - through).days > MAX_LAG_DAYS or through <= date.fromisoformat(window.start):
+        return window
+    return WindowSpec(start=window.start, end=through.isoformat(), grain=window.grain)
+
+
 def last_complete(
     series: tuple[dict[str, Any], ...],
     compare_series: tuple[dict[str, Any], ...],
@@ -225,9 +270,7 @@ def last_complete(
     if start > p_start:
         return None
 
-    c_start = date.fromisoformat(compare_window.start)
-    offset = (start.year - c_start.year) * 12 + (start.month - c_start.month)
-    cp_start = _add_months(p_start, -offset)
+    cp_start = _add_months(p_start, -_window_offset_months(window, compare_window))
     if grain == "year" and (cp_start.month, cp_start.day) != (1, 1):
         return None
 

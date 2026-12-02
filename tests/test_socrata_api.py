@@ -134,3 +134,39 @@ def test_every_request_goes_to_the_configured_portal_host():
     hosts = [urlsplit(c.request.url).hostname for c in responses.calls]
     assert len(hosts) == 4
     assert set(hosts) == {"data.example.org"}
+
+
+@pytest.fixture(autouse=True)
+def _no_retry_pause(monkeypatch):
+    from chicago_data_analyst.core import socrata_api
+
+    monkeypatch.setattr(socrata_api, "RETRY_PAUSE_SECONDS", 0)
+
+
+@responses.activate
+def test_a_momentary_5xx_is_retried_once_and_the_answer_returned():
+    url = "https://data.cityofchicago.org/resource/ijzp-q8t2.json"
+    responses.add(responses.GET, url, status=503)
+    responses.add(responses.GET, url, json=[{"n": "1"}], status=200)
+    assert _client().query("ijzp-q8t2", {}) == [{"n": "1"}]
+    assert len(responses.calls) == 2
+
+
+@responses.activate
+def test_a_second_5xx_is_reported_and_not_retried_again():
+    url = "https://data.cityofchicago.org/resource/ijzp-q8t2.json"
+    responses.add(responses.GET, url, status=503)
+    responses.add(responses.GET, url, status=502)
+    responses.add(responses.GET, url, json=[], status=200)
+    with pytest.raises(SocrataUnavailable) as exc:
+        _client().query("ijzp-q8t2", {})
+    assert len(responses.calls) == 2 and exc.value.status == 502
+
+
+@responses.activate
+def test_a_4xx_is_not_retried():
+    url = "https://data.cityofchicago.org/resource/ijzp-q8t2.json"
+    responses.add(responses.GET, url, status=400, body="bad query")
+    with pytest.raises(SocrataUnavailable):
+        _client().query("ijzp-q8t2", {})
+    assert len(responses.calls) == 1

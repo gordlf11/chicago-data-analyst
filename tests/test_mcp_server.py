@@ -53,14 +53,21 @@ def _services() -> Services:
 
 
 class _FakeClientWithRows:
-    def __init__(self, rows_by_call):
+    def __init__(self, rows_by_call, latest=None):
         self.rows_by_call = list(rows_by_call)
         self.calls = 0
+        self.latest = latest
+        self.latest_calls = 0
 
     def get_metadata(self, dataset_id):
         return {}
 
     def query(self, dataset_id, params):
+        if params.get("$select", "").startswith("max("):  # the newest-record lookup, not a data call
+            self.latest_calls += 1
+            if isinstance(self.latest, Exception):
+                raise self.latest
+            return [{"latest": f"{self.latest}T00:00:00.000"}] if self.latest else [{}]
         self.calls += 1
         return self.rows_by_call.pop(0)
 
@@ -73,11 +80,11 @@ class _FakeClientWithRows:
 
 @pytest.fixture
 def services_with_fake_client():
-    def _make(rows_by_call) -> Services:
+    def _make(rows_by_call, latest=None) -> Services:
         return Services(
             watchlist=load_watchlist(seed_path("watchlist.yaml")),
             taxonomy=load_taxonomy(seed_path("taxonomy.yaml")),
-            client=_FakeClientWithRows(rows_by_call),
+            client=_FakeClientWithRows(rows_by_call, latest),
             store=MemoryStore(),
             settings=load_public_settings({}),
             clerk=ClerkClient("https://clerk.invalid"),
@@ -331,9 +338,9 @@ _OCT_NOV_CURRENT = _rows(("2026-10", 818), ("2026-11", 564))
 _OCT_NOV_COMPARE = _rows(("2025-10", 900), ("2025-11", 802))
 
 
-def _trend(services_with_fake_client, current, compare, window="12m", **kw):
+def _trend(services_with_fake_client, current, compare, window="12m", latest=None, **kw):
     return get_trend_payload(
-        services_with_fake_client([current, compare]), "ijzp-q8t2", None, "citywide", None, window, "yoy", **kw
+        services_with_fake_client([current, compare], latest), "ijzp-q8t2", None, "citywide", None, window, "yoy", **kw
     )
 
 
@@ -406,6 +413,75 @@ def test_portal_lag_at_the_start_of_a_month_compares_november_with_november(serv
     assert out["last_complete"]["period"] == "2026-11"
     assert out["last_complete"]["compare_period"] == "2025-11"
     assert out["last_complete"]["compare_value"] == 802
+
+
+_LAGGED = {"from_": "2026-10-01", "to": "2026-12-02"}
+
+
+def test_a_month_the_portal_has_not_finished_publishing_is_not_complete(services_with_fake_client):
+    # 2 December: no December rows yet, and November's records stop on the 23rd.
+    current = _rows(("2026-10", 818), ("2026-11", 665))
+    compare = _rows(("2025-10", 900), ("2025-11", 849), ("2025-12", 17))
+    out = _trend(services_with_fake_client, current, compare, latest="2026-11-23", **_LAGGED)
+    assert out["data_through"] == "2026-11-23"
+    assert out["current_partial"] is True
+    assert out["last_complete"]["period"] == "2026-10" and out["last_complete"]["compare_period"] == "2025-10"
+    assert out["note"].startswith("The portal's records for this table run through 2026-11-23.")
+    assert "Quote last_complete" in out["note"]
+
+
+def test_the_headline_compares_the_newest_period_with_the_same_period_a_year_before(services_with_fake_client):
+    # Before: November 2026 (665) against the first day of December 2025 (17), +3,811.8 %.
+    current = _rows(("2026-10", 818), ("2026-11", 665))
+    compare = _rows(("2025-10", 900), ("2025-11", 849), ("2025-12", 17))
+    out = _trend(services_with_fake_client, current, compare, latest="2026-11-23", **_LAGGED)
+    assert out["current"] == 665 and out["compare_value"] == 849
+    assert out["pct_change"] == -21.7 and out["direction"] == "down"
+
+
+def test_the_headline_has_no_comparison_when_the_matching_period_is_missing(services_with_fake_client):
+    out = _trend(services_with_fake_client, _rows(("2026-11", 665)), _rows(("2025-12", 17)), **_LAGGED)
+    assert out["compare_value"] is None and out["pct_change"] is None and out["direction"] == "flat"
+
+
+def test_records_through_the_last_day_of_a_month_leave_that_month_complete(services_with_fake_client):
+    current, compare = _rows(("2026-10", 818), ("2026-11", 665)), _rows(("2025-10", 900), ("2025-11", 849))
+    out = _trend(services_with_fake_client, current, compare, latest="2026-11-30", **_LAGGED)
+    assert out["last_complete"]["period"] == "2026-11" and out["current_partial"] is True
+
+
+def test_a_window_that_looked_complete_is_partial_when_the_records_stop_short(services_with_fake_client, monkeypatch):
+    _freeze_today(monkeypatch, 2026, 12, 15)
+    out = _trend(services_with_fake_client, _OCT_NOV_CURRENT, _OCT_NOV_COMPARE, latest="2026-11-23",
+                 from_="2026-10-01", to="2026-12-01")
+    assert out["current_partial"] is True and out["last_complete"]["period"] == "2026-10"
+    assert "2026-11-23" in out["note"]
+
+
+def test_a_table_whose_newest_record_is_long_past_keeps_its_calendar_months(services_with_fake_client):
+    # More than 45 days behind the window's end: a sparse or stopped table, not publication lag.
+    current, compare = _rows(("2026-10", 818), ("2026-11", 665)), _rows(("2025-10", 900), ("2025-11", 849))
+    out = _trend(services_with_fake_client, current, compare, latest="2026-08-01", **_LAGGED)
+    assert out["data_through"] == "2026-08-01" and out["last_complete"]["period"] == "2026-11"
+    assert "run through" not in out["note"]
+
+
+def test_records_newer_than_the_window_change_nothing(services_with_fake_client):
+    out = _trend(services_with_fake_client, _OCT_NOV_CURRENT, _OCT_NOV_COMPARE, latest="2026-12-20",
+                 from_="2026-10-01", to="2026-11-20")
+    assert out["last_complete"]["period"] == "2026-10" and "run through" not in out["note"]
+
+
+def test_a_failed_newest_record_lookup_leaves_the_trend_as_it_was(services_with_fake_client):
+    current, compare = _rows(("2026-10", 818), ("2026-11", 665)), _rows(("2025-10", 900), ("2025-11", 849))
+    out = _trend(services_with_fake_client, current, compare, latest=RuntimeError("portal down"), **_LAGGED)
+    assert out["data_through"] is None and out["last_complete"]["period"] == "2026-11"
+
+
+def test_a_project_table_makes_no_newest_record_lookup_for_completeness(services_with_fake_client):
+    services = services_with_fake_client([_rows(("2026-10", 5)), _rows(("2025-10", 4))], latest="2026-11-23")
+    out = get_trend_payload(services, "etqr-sz5x", "Projects approved", "citywide", None, "12m", "yoy", **_LAGGED)
+    assert out["data_through"] is None and services.client.latest_calls == 0
 
 
 def test_a_window_starting_mid_month_does_not_report_its_stub_month(services_with_fake_client):
@@ -483,7 +559,7 @@ def test_get_roll_call_tool_accepts_an_integer_ward(monkeypatch):
 
 # --- get_by_ward and ward_map ----------------------------------------------------------------------
 
-BY_WARD_KEYS = {
+BY_WARD_KEYS = {"view_url", 
     "dataset_id", "title", "metric", "grain", "window", "rows", "missing", "citation", "caveats", "warnings",
     "top", "bottom",
 }
@@ -507,7 +583,7 @@ def test_get_by_ward_payload_adds_to_by_ward_payload_without_changing_it(service
     rows = [{"ward": "27", "value": "3120"}]
     new = get_by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2", since="2025-01-01", until="2025-07-01")
     old = by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2", None, "12m", "2025-01-01", "2025-07-01")
-    assert {k: v for k, v in new.items() if k not in {"caveats", "warnings", "top", "bottom"}} == old
+    assert {k: v for k, v in new.items() if k not in {"caveats", "warnings", "top", "bottom", "view_url"}} == old
 
 
 def test_get_by_ward_defaults_to_the_last_twelve_months(services_with_fake_client):
@@ -627,7 +703,8 @@ def _structured(result):
 
 
 def _wheres(client):
-    return [p.get("$where", "") for _, p in client.params]
+    """The `$where` of every data query (the citywide newest-record lookup has none by design)."""
+    return [p.get("$where", "") for _, p in client.params if not p.get("$select", "").startswith("max(")]
 
 
 def test_list_projects_accepts_an_integer_ward():
@@ -929,7 +1006,9 @@ def test_no_last_approval_lookup_when_rows_exist_or_the_table_is_not_a_project_t
     get_trend_payload(_trend_services(client), "iekz-rtng", "Projects approved", "citywide", None, "12m", "yoy")
     empty = _EmptyProjectClient()
     out = get_trend_payload(_trend_services(empty), "ijzp-q8t2", None, "citywide", None, "12m", "yoy")
-    assert _latest_calls(client) == [] and _latest_calls(empty) == []
+    # The project table makes no lookup at all; the crimes table makes only the citywide
+    # newest-record lookup that decides which months are complete, never the last-approval one.
+    assert _latest_calls(client) == [] and _latest_calls(empty) == [{"$select": "max(date) AS latest"}]
     assert "No projects" not in (out["note"] or "")
 
 
@@ -1284,3 +1363,57 @@ def test_paint_ward_map_runs_through_call_tool():
     server = build_mcp_server(_services())
     out = asyncio.run(server.call_tool("paint_ward_map", {"values": {"27": 5.0}, "title": "T"}))
     assert "ds-ward-map" in repr(out)
+
+
+# --- view_url: a link to a hosted page for the same by-ward values (v1.3.0) -------------------
+
+def _with_page(services, base="https://example.org/chicago"):
+    from dataclasses import replace
+
+    return replace(services, settings=replace(services.settings, view_link_base=base))
+
+
+def test_no_page_configured_means_no_link(services_with_fake_client, monkeypatch):
+    _freeze_today(monkeypatch, 2026, 11, 29)
+    services = services_with_fake_client([[{"ward": "27", "value": "3120"}]])
+    assert get_by_ward_payload(services, _WARD_DS)["view_url"] is None
+    fig = ward_map_payload(services, _WARD_DS)
+    assert "view_url" not in fig and "view_url" not in fig["display_hint"]
+
+
+def test_ward_tools_link_to_the_page_with_the_end_date_moved_back_a_day(services_with_fake_client, monkeypatch):
+    _freeze_today(monkeypatch, 2026, 11, 29)
+    services = _with_page(services_with_fake_client([[{"ward": "27", "value": "3120"}]]))
+    out = get_by_ward_payload(services, _WARD_DS, since="2025-01-01", until="2026-01-01")
+    assert out["view_url"] == (
+        "https://example.org/chicago?metric=crime&from=2025-01-01&to=2025-12-31"
+        "&utm_source=chicago-mcp&utm_medium=connector&utm_campaign=get_by_ward"
+    )
+    fig = ward_map_payload(services, _WARD_DS, since="2025-01-01", until="2026-01-01", scale="per-capita")
+    assert "metric=crime&from=2025-01-01&to=2025-12-31&scale=per_capita&" in fig["view_url"]
+    assert fig["view_url"].endswith("utm_campaign=ward_map")
+    assert fig["display_hint"].startswith("Give the user the `view_url` link")
+    assert next(iter(fig)) == "display_hint" and list(fig)[-1] == "svg"
+
+
+def test_the_default_window_links_through_yesterday(services_with_fake_client, monkeypatch):
+    _freeze_today(monkeypatch, 2026, 11, 29)
+    services = _with_page(services_with_fake_client([[{"ward": "27", "value": "3120"}]]))
+    assert "from=2025-11-29&to=2026-11-28&" in get_by_ward_payload(services, _WARD_DS)["view_url"]
+
+
+def test_no_link_before_the_current_ward_map_or_for_a_table_the_page_does_not_carry(
+    services_with_fake_client, monkeypatch,
+):
+    _freeze_today(monkeypatch, 2026, 11, 29)
+    services = _with_page(services_with_fake_client([[{"ward": "27", "value": "3120"}]] * 3))
+    assert get_by_ward_payload(services, _WARD_DS, since="2023-04-30", until="2024-01-01")["view_url"] is None
+    assert get_by_ward_payload(services, _WARD_DS, since="2024-01-01", until="2024-01-02")["view_url"] is None
+    assert get_by_ward_payload(services, "iekz-rtng", since="2024-01-01", until="2025-01-01")["view_url"] is None
+
+
+def test_the_second_metric_of_a_dataset_gets_its_own_page_key(services_with_fake_client, monkeypatch):
+    _freeze_today(monkeypatch, 2026, 11, 29)
+    services = _with_page(services_with_fake_client([[{"ward": "27", "value": "3120"}]]))
+    out = get_by_ward_payload(services, PERMITS, metric="Reported construction cost")
+    assert "metric=construction&" in out["view_url"]

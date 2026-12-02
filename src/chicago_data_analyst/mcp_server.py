@@ -33,6 +33,8 @@ from chicago_data_analyst.core.population import (
     scale_values,
 )
 from chicago_data_analyst.core.query import (
+    THROUGH_NOTE,
+    covered_window,
     get_by_ward,
     is_current_partial,
     last_complete,
@@ -44,6 +46,7 @@ from chicago_data_analyst.core.services import Services
 from chicago_data_analyst.core.soql import build_projects_soql, build_projects_total_soql
 from chicago_data_analyst.core.taxonomy import list_categories as _list_categories
 from chicago_data_analyst.core.taxonomy import list_datasets as _list_datasets
+from chicago_data_analyst.core.view_link import ward_view_url
 from chicago_data_analyst.core.ward_map import (
     HEIGHT,
     WIDTH,
@@ -243,6 +246,21 @@ def _empty_projects_note(
     )
 
 
+def _data_through(services: Services, notes: DatasetNotes) -> str | None:
+    """The date of the table's newest record, citywide (one cheap portal query, cached like a trend).
+    None for a project table, whose empty months are real, and when the lookup fails: the trend
+    itself stands either way."""
+    if notes.amount_field is not None or notes.date_field is None:
+        return None
+    try:
+        return latest_date(
+            services.client, services.store, notes, ttl_seconds=services.settings.cache_ttl_seconds,
+        )
+    except Exception as exc:  # noqa: BLE001 — a courtesy lookup; never fails the trend
+        log("WARNING", "latest record lookup failed", error=type(exc).__name__)
+        return None
+
+
 def describe_dataset_payload(services: Services, dataset_id: str) -> dict[str, Any]:
     notes = _notes_or_raise(services, dataset_id)
     return {
@@ -350,15 +368,21 @@ def get_trend_payload(
         ttl_seconds=services.settings.cache_ttl_seconds,
     )
 
-    partial = is_current_partial(current)
+    # Months after the table's newest record are not published yet, so they are not complete.
+    data_through = _data_through(services, notes)
+    covered = covered_window(current, data_through)
+    lagging = covered is not current
+    partial = is_current_partial(current) or is_current_partial(covered)
     dollar_value = (result.current or 0.0) if resolved_metric.agg == "sum" else 0.0
     totals = (
         ensure_budget_totals(services.client, services.store, services.watchlist)
         if resolved_metric.agg == "sum" and notes.budget_department
         else None
     )
-    complete = last_complete(result.series, result.compare_series, current, compare_window)
+    complete = last_complete(result.series, result.compare_series, covered, compare_window)
     note = partial_note(partial, complete)
+    if lagging and note is not None:
+        note = f"{THROUGH_NOTE.format(latest=data_through)} {note}"
     if notes.amount_field is not None and not result.series:
         empty = _empty_projects_note(services, notes, resolved_grain, geo_value, current.start)
         note = empty if note is None else f"{empty} {note}"
@@ -376,6 +400,7 @@ def get_trend_payload(
         "pct_change": result.pct_change,
         "current_partial": partial,
         "last_complete": complete,
+        "data_through": data_through,
         "note": note,
         "budget_context": budget_context(
             notes, resolved_metric, dollar_value, totals,
@@ -572,7 +597,19 @@ def get_by_ward_payload(
         w for w in (map_era_warning(payload["window"]["start"]), missing_wards_warning(payload["missing"]))
         if w is not None
     ]
-    return {**payload, "caveats": list(notes.caveats), "warnings": warnings, **ward_rankings(payload["rows"])}
+    return {
+        **payload, "caveats": list(notes.caveats), "warnings": warnings, **ward_rankings(payload["rows"]),
+        "view_url": _view_url(services, payload, scale, "get_by_ward"),
+    }
+
+
+def _view_url(services: Services, payload: dict[str, Any], scale: str, tool: str) -> str | None:
+    """A link to the hosted page showing these by-ward values, when this server has one for them."""
+    return ward_view_url(
+        services.settings.view_link_base, payload["dataset_id"],
+        payload["metric"].removesuffix(f" {PER_CAPITA_SUFFIX}"),
+        payload["window"]["start"], payload["window"]["end"], scale_arg(scale), tool,
+    )
 
 
 @functools.cache
@@ -584,6 +621,10 @@ MAP_HINT = "Show this map to the user: put the `svg` value, unchanged, in an SVG
 MAP_HINT_WITH_FILE = (
     f"{MAP_HINT} If you cannot, give them the `file_url`, or call again with open=true to open it in "
     "their browser."
+)
+MAP_HINT_WITH_LINK = (
+    "Give the user the `view_url` link: it opens this map as an interactive page. To show it in the "
+    "chat as well, put the `svg` value, unchanged, in an SVG artifact."
 )
 SVG_NS = "http://www.w3.org/2000/svg"
 
@@ -656,8 +697,10 @@ def ward_map_payload(
                     warnings.append("The map could not be opened in a browser; give the user `file_url`.")
     if open_ and services.maps_dir is None:
         warnings.append("No file was saved, so nothing was opened; open=true works only in the local install.")
+    view_url = _view_url(services, payload, scale, "ward_map")
     return {
-        "display_hint": MAP_HINT_WITH_FILE if saved else MAP_HINT,
+        "display_hint": MAP_HINT_WITH_LINK if view_url else MAP_HINT_WITH_FILE if saved else MAP_HINT,
+        **({"view_url": view_url} if view_url else {}),
         "spec": spec,
         "warnings": warnings,
         **saved,
@@ -805,7 +848,8 @@ def build_mcp_server(services: Services) -> MCPServer:
         compare: Annotated[str, _text("The comparison period; only yoy (the same window a year earlier).")] = "yoy",
     ) -> dict[str, Any]:
         """Get a time series for one watchlist dataset with a period-over-period comparison.
-        When `current_partial` is true, quote `last_complete`. For the grant and incentive tables this
+        When `current_partial` is true, quote `last_complete`; `data_through` is the date of the
+        table's newest record. For the grant and incentive tables this
         counts or sums projects; for who received them and how much, use list_projects."""
         return get_trend_payload(
             services, dataset_id, metric, geo_grain, geo_arg(geo_grain, geo_value), window, compare,
@@ -912,7 +956,8 @@ def build_mcp_server(services: Services) -> MCPServer:
         ACS population and reports it per 1,000 residents, so wards of different sizes compare fairly,
         and a ward with no known population is listed in `missing`. Wards with no records are listed in
         `missing` too; `warnings` flags a range that starts before the May 2023 ward map. `top` and
-        `bottom` are the five highest and lowest wards, already ranked: quote them rather than re-sorting."""
+        `bottom` are the five highest and lowest wards, already ranked: quote them rather than re-sorting.
+        `view_url`, when not null, is a page showing these same values on a map: give the user the link."""
         return get_by_ward_payload(services, dataset_id, metric, since, until, scale)
 
     def ward_map(
@@ -938,7 +983,8 @@ def build_mcp_server(services: Services) -> MCPServer:
         default) or "per_capita" (per 1,000 residents, using ACS ward population) — per-capita shades
         the map by rate so a small ward and a large one compare fairly. To map your own numbers (grant
         dollars, a custom blend), aggregate them by ward and pass them to `paint_ward_map`. `spec.bins`
-        lists each shade's range and wards; `spec.top` and `spec.bottom` rank the five highest and lowest wards."""
+        lists each shade's range and wards; `spec.top` and `spec.bottom` rank the five highest and lowest wards.
+        When the result has a `view_url` it is a page showing this same map, interactive: give the user that link first."""
         return ward_map_payload(services, dataset_id, metric, since, until, title, scale, open_=open)
 
     def paint_ward_map(

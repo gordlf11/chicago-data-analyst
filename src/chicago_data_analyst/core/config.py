@@ -4,6 +4,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from chicago_data_analyst.core.view_link import view_link_base
+
 
 @dataclass(frozen=True)
 class PublicSettings:
@@ -15,6 +17,8 @@ class PublicSettings:
     cache_sweep_days: int
     clerk_api_base: str
     cache_dir: str
+    # Address of a hosted page that shows by-ward values; None (the default) = tools return no link.
+    view_link_base: str | None
 
 
 def _credential(value: str | None) -> str | None:
@@ -37,4 +41,5 @@ def load_public_settings(env: Mapping[str, str] | None = None) -> PublicSettings
         cache_sweep_days=int(e.get("CACHE_SWEEP_DAYS", "7")),
         clerk_api_base=e.get("CLERK_API_BASE", "https://api.chicityclerkelms.chicago.gov"),
         cache_dir=str(Path(e.get("CHI_CACHE_DIR") or "~/.chicago-data-analyst").expanduser()),
+        view_link_base=view_link_base(e.get("CHI_VIEW_LINK_BASE")),
     )

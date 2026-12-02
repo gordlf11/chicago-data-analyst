@@ -18,6 +18,11 @@ class SocrataApi(Protocol):
     def search(self, query: str, limit: int = 10) -> list[dict[str, Any]]: ...
 
 
+# A year of citywide crime grouped by ward takes the portal over 30 seconds on a cold cache.
+TIMEOUT_SECONDS = 60
+RETRY_PAUSE_SECONDS = 1.0
+
+
 def _failure_kind(exc: requests.RequestException) -> str:
     return "timeout" if isinstance(exc, requests.Timeout) else "network"
 
@@ -81,10 +86,11 @@ class SocrataClient:
         ]
 
     def _get(self, url: str, params: dict[str, str] | None) -> Any:
-        try:
-            resp = requests.get(url, params=params, auth=self._auth, timeout=30)
-        except requests.RequestException as exc:
-            raise SocrataUnavailable(f"network error calling Socrata: {exc}", kind=_failure_kind(exc)) from exc
+        resp = self._request(url, params)
+        if resp.status_code >= 500:
+            # The portal's 5xx answers are often momentary; one more try, after a short pause.
+            time.sleep(RETRY_PAUSE_SECONDS)
+            resp = self._request(url, params)
         if resp.status_code >= 500:
             raise SocrataUnavailable(f"Socrata returned {resp.status_code}", status=resp.status_code, kind="http")
         if resp.status_code >= 400:
@@ -95,3 +101,9 @@ class SocrataClient:
         if self._rate_sleep:
             time.sleep(self._rate_sleep)
         return resp.json()
+
+    def _request(self, url: str, params: dict[str, str] | None) -> requests.Response:
+        try:
+            return requests.get(url, params=params, auth=self._auth, timeout=TIMEOUT_SECONDS)
+        except requests.RequestException as exc:
+            raise SocrataUnavailable(f"network error calling Socrata: {exc}", kind=_failure_kind(exc)) from exc

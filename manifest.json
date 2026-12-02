@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "chicago-data-analyst",
   "display_name": "Chicago Data Analyst",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Read Chicago's open data and City Council roll calls, straight from the source: crime, permits, 311, grants and votes, queried live and mapped by ward from the City of Chicago Data Portal and the City Clerk, with a citation to repeat.",
   "long_description": "Ask about crime, permits, 311, grants or a vote in plain English. The server queries the City of Chicago Data Portal and the City Clerk's eLMS live, and the data comes back with a citation to repeat. Ask for a metric by ward and get a shaded map of the 50 wards. No account, no key, no telemetry. The data belongs to the City of Chicago; this project is not affiliated with or endorsed by the City.",
   "author": {

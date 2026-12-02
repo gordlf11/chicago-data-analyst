@@ -8,7 +8,7 @@ wards. No account and no key. Installed on your computer, it sends nothing about
 questions anywhere but the two city sources. By URL, my server logs which tool ran, whether it
 worked and how long it took, and nothing you asked.
 
-Version 1.2.0. MIT licensed.
+Version 1.3.0. MIT licensed.
 
 ## Install
 
@@ -163,7 +163,9 @@ tables. `get_by_ward` and `ward_map` work on the ones with a ward column: Crimes
   them; read them before you quote a trend. Crimes, Building Permits and Business Licenses have none.
 - **Partial periods.** `get_trend` returns `current_partial` and `last_complete`. The current month
   is usually not over yet, so comparing it with a full month a year ago makes things look like they
-  dropped. When `current_partial` is true, quote `last_complete`.
+  dropped. When `current_partial` is true, quote `last_complete`. The portal also publishes late:
+  crime records trail by about a week. `data_through` is the date of the table's newest record,
+  and a month the records don't yet reach the end of is not counted as complete.
 - **Ward maps.** `ward_map` shades each ward by one of up to five quantile bins (a light-to-dark
   blue scale); a ward with no records is hatched, and the legend shows each bin's range. The ward
   shapes are the 2023 ward map, packaged with the tool, so drawing one needs no extra request. A
@@ -174,6 +176,13 @@ tables. `get_by_ward` and `ward_map` work on the ones with a ward column: Crimes
   `~/.chicago-data-analyst/maps/`, and you can ask Claude to open it in your browser. Saved maps are
   cleared out with the rest of the cache after a week. By URL, the map comes back in the chat only:
   nothing is saved and no browser opens.
+- **A link to the map.** By URL, `get_by_ward` and `ward_map` also return `view_url` for crime,
+  building permits, construction cost, 311 requests and business licenses: a link to the same
+  values as an interactive map on [larryfgordon.com/chicago](https://larryfgordon.com/chicago), for
+  ranges from May 2023 on. The tool sends nothing to that site. Opening the link is an ordinary
+  visit to it, and the link is tagged (`utm_source=chicago-mcp`) so the site can tell the visit came
+  from this tool. A local install returns no link unless you set `CHI_VIEW_LINK_BASE` to a page of
+  your own that reads `metric`, `from`, `to` (included) and `scale` from its address.
 - **Per-capita.** `get_by_ward` and `ward_map` take `scale: "per_capita"` to divide each ward's
   value by its population and report it per 1,000 residents, so a small ward and a large one compare
   fairly. Population is the ACS 5-Year table by ward, packaged with the tool and cited in the result;
@@ -258,12 +267,16 @@ chicago-data-analyst serve --allow-cidrs 203.0.113.0/24
 
 The allow-list takes address ranges in CIDR form, separated by commas (or set `CHI_ALLOW_CIDRS`).
 A request from any other address is refused, except `GET /health`, which answers
-`{"ok": true, "version": "1.2.0"}`. Point Claude at `/mcp` on your host. On a private network you
+`{"ok": true, "version": "1.3.0"}`. Point Claude at `/mcp` on your host. On a private network you
 trust, use `--open` instead to admit anyone. It won't start without one or the other.
 
 Run it behind a proxy or load balancer that adds the caller's address in X-Forwarded-For; the
 allow-list trusts the last entry, so on a bare public port a caller could forge it. Claude also
 needs an https address, so put TLS in front.
+
+Check which address your host reports for Claude before you rely on Anthropic's published ranges.
+On Google Cloud Run, calls from Claude reached our deployment with `0.0.0.0` as that last entry,
+so the list there needs `0.0.0.0/32`.
 
 It listens on port 8080, or `$PORT`, or `--port N`. In this mode it saves no map pages and opens no
 browser. Each tool call leaves one log line on stdout with the tool's name, a status and a
