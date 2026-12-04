@@ -8,7 +8,7 @@ wards. No account and no key. Installed on your computer, it sends nothing about
 questions anywhere but the two city sources. By URL, my server logs which tool ran, whether it
 worked and how long it took, and nothing you asked.
 
-Version 1.3.0. MIT licensed.
+Version 1.3.1. MIT licensed.
 
 ## Install
 
@@ -267,7 +267,7 @@ chicago-data-analyst serve --allow-cidrs 203.0.113.0/24
 
 The allow-list takes address ranges in CIDR form, separated by commas (or set `CHI_ALLOW_CIDRS`).
 A request from any other address is refused, except `GET /health`, which answers
-`{"ok": true, "version": "1.3.0"}`. Point Claude at `/mcp` on your host. On a private network you
+`{"ok": true, "version": "1.3.1"}`. Point Claude at `/mcp` on your host. On a private network you
 trust, use `--open` instead to admit anyone. It won't start without one or the other.
 
 Run it behind a proxy or load balancer that adds the caller's address in X-Forwarded-For; the

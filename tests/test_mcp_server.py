@@ -1417,3 +1417,24 @@ def test_the_second_metric_of_a_dataset_gets_its_own_page_key(services_with_fake
     services = _with_page(services_with_fake_client([[{"ward": "27", "value": "3120"}]]))
     out = get_by_ward_payload(services, PERMITS, metric="Reported construction cost")
     assert "metric=construction&" in out["view_url"]
+
+
+def test_every_tool_has_a_title_and_is_marked_read_only_on_the_hosted_server():
+    tools = asyncio.run(build_mcp_server(_services()).list_tools())
+    assert len(tools) == 13
+    for tool in tools:
+        assert tool.title and len(tool.title) <= 40, tool.name
+        assert len(tool.name) <= 64
+        assert tool.annotations is not None, tool.name
+        assert tool.annotations.read_only_hint is True, tool.name
+        assert tool.annotations.open_world_hint is not None, tool.name
+    assert len({t.title for t in tools}) == 13
+    closed = {t.name for t in tools if t.annotations.open_world_hint is False}
+    assert closed == {"list_categories", "list_datasets", "paint_ward_map"}
+
+
+def test_ward_map_is_not_marked_read_only_where_it_saves_a_file(tmp_path):
+    tools = {t.name: t for t in asyncio.run(build_mcp_server(_local(_services(), tmp_path)).list_tools())}
+    hints = tools["ward_map"].annotations
+    assert hints.read_only_hint is False and hints.destructive_hint is False
+    assert all(t.annotations.read_only_hint is True for name, t in tools.items() if name != "ward_map")

@@ -11,7 +11,7 @@ from typing import Annotated, Any
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError as SdkToolError
 from mcp.server.mcpserver.exceptions import UnexpectedToolError
-from mcp.types import CallToolResult, InputRequiredResult
+from mcp.types import CallToolResult, InputRequiredResult, ToolAnnotations
 from pydantic import Field, WithJsonSchema
 
 from chicago_data_analyst.core.arguments import count_arg, geo_arg, ward_arg
@@ -814,6 +814,38 @@ Scale = Annotated[
 ]
 
 
+# What a client shows for each tool, and the hints it reads before calling one.
+TOOL_TITLES: dict[str, str] = {
+    "list_categories": "List data categories",
+    "list_datasets": "List datasets in a category",
+    "describe_dataset": "Describe a dataset",
+    "search_dataset": "Search the Chicago Data Portal",
+    "get_trend": "Get a trend",
+    "compare_datasets": "Compare two datasets",
+    "chart_figure": "Chart a trend",
+    "list_projects": "List grant and incentive projects",
+    "search_legislation": "Search City Council legislation",
+    "get_roll_call": "Get a council roll call",
+    "get_by_ward": "Get a metric by ward",
+    "ward_map": "Map a metric by ward",
+    "paint_ward_map": "Map your own ward values",
+}
+# Answered from the packaged seed files or the caller's own numbers: these reach no outside system.
+_CLOSED_WORLD = frozenset({"list_categories", "list_datasets", "paint_ward_map"})
+
+
+def tool_annotations(name: str, *, saves_maps: bool) -> ToolAnnotations:
+    """Every tool only reads, with one exception: where the server saves maps (the local install),
+    `ward_map` writes a page to the user's disk and can open a browser, so it is not marked read-only
+    there. It adds or replaces its own file and removes nothing."""
+    open_world = name not in _CLOSED_WORLD
+    if name == "ward_map" and saves_maps:
+        return ToolAnnotations(
+            read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=open_world
+        )
+    return ToolAnnotations(read_only_hint=True, open_world_hint=open_world)
+
+
 def build_mcp_server(services: Services) -> MCPServer:
     server = _Server(name="chicago-data-analyst", instructions=INSTRUCTIONS)
 
@@ -1014,7 +1046,13 @@ def build_mcp_server(services: Services) -> MCPServer:
         search_legislation, get_roll_call, get_by_ward, ward_map, paint_ward_map,
     )
     for fn in tools:
-        server.add_tool(guarded(fn.__name__, fn), name=fn.__name__, description=fn.__doc__)
+        server.add_tool(
+            guarded(fn.__name__, fn),
+            name=fn.__name__,
+            title=TOOL_TITLES[fn.__name__],
+            description=fn.__doc__,
+            annotations=tool_annotations(fn.__name__, saves_maps=services.maps_dir is not None),
+        )
     server.tool_names = frozenset(fn.__name__ for fn in tools)
 
     return server

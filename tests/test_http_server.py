@@ -85,7 +85,12 @@ def test_parse_cidrs_names_the_bad_entry():
 def test_an_allowed_address_reaches_mcp_and_lists_thirteen_tools(client):
     r = _list_tools(client, "203.0.113.9")
     assert r.status_code == 200
-    assert len(r.json()["result"]["tools"]) == 13
+    tools = r.json()["result"]["tools"]
+    assert len(tools) == 13
+    # What a client (and Claude's connector directory) reads off the wire for each tool.
+    for tool in tools:
+        assert tool["title"], tool["name"]
+        assert tool["annotations"]["readOnlyHint"] is True, tool["name"]
 
 
 def test_the_last_forwarded_entry_decides(client):
