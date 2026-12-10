@@ -9,7 +9,7 @@ from typing import Any
 from chicago_data_analyst.core.models import ByWardResult, DatasetNotes, Metric, QueryResult, WindowSpec
 from chicago_data_analyst.core.soql import build_by_ward_soql, build_latest_soql, build_soql
 from chicago_data_analyst.core.store import Store
-from chicago_data_analyst.core.wizard import _add_months, year_chunks
+from chicago_data_analyst.core.wizard import _add_months, month_chunks, year_chunks
 
 
 def _cache_key(dataset_id: str, params: dict[str, str]) -> str:
@@ -301,6 +301,44 @@ def _ward_key(raw: Any) -> str | None:
     return str(n) if 1 <= n <= 50 else None
 
 
+BY_WARD_SPLIT_WORKERS = 6
+
+
+def _by_ward_raw(
+    client: Any, store: Store, notes: DatasetNotes, metric: Metric, window: WindowSpec,
+    ttl_seconds: int, now: datetime,
+) -> list[dict[str, Any]]:
+    params = build_by_ward_soql(notes, metric, window)
+    key = _cache_key(notes.dataset_id, params)
+    cached = store.get_cache(notes.dataset_id, key)
+    if cached is not None and (now - datetime.fromisoformat(cached["cached_at"])).total_seconds() < ttl_seconds:
+        return list(cached["rows"])
+    raw = client.query(notes.dataset_id, params)
+    store.put_cache(notes.dataset_id, key, {"rows": raw, "cached_at": now.isoformat()})
+    return list(raw)
+
+
+def _settled_ttl_seconds(chunk: WindowSpec, ttl_seconds: int, now: datetime) -> int:
+    """A month that ended more than `MAX_LAG_DAYS` ago is past the portal's publication lag and is
+    cached for at least 30 days; a later one keeps the caller's own TTL."""
+    if date.fromisoformat(chunk.end) <= now.date() - timedelta(days=MAX_LAG_DAYS):
+        return max(ttl_seconds, COMPLETED_YEAR_TTL_SECONDS)
+    return ttl_seconds
+
+
+def _ward_values(raw: list[dict[str, Any]]) -> dict[str, float]:
+    by_ward: dict[str, float] = {}
+    for row in raw:
+        ward = _ward_key(row.get("ward"))
+        if ward is None:
+            continue
+        try:
+            by_ward[ward] = float(row["value"])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return by_ward
+
+
 def get_by_ward(
     client: Any,
     store: Store,
@@ -310,24 +348,28 @@ def get_by_ward(
     ttl_seconds: int = 3600,
     now: datetime | None = None,
 ) -> ByWardResult:
+    """Every ward's total over the window. One grouped query, unless the table is marked
+    `by_ward_split: month`: then one query per calendar month, in parallel, summed by ward. Any
+    month failing fails the call, so a total never silently leaves a month out; the months that
+    did answer stay cached for the retry."""
     now = now if now is not None else datetime.now(UTC)
-    params = build_by_ward_soql(notes, metric, window)
-    key = _cache_key(notes.dataset_id, params)
-    cached = store.get_cache(notes.dataset_id, key)
-    if cached is not None and (now - datetime.fromisoformat(cached["cached_at"])).total_seconds() < ttl_seconds:
-        raw = list(cached["rows"])
+    if notes.by_ward_split == "month":
+        chunks = month_chunks(window)
+        with ThreadPoolExecutor(max_workers=BY_WARD_SPLIT_WORKERS) as executor:
+            futures = [
+                executor.submit(
+                    _by_ward_raw, client, store, notes, metric, chunk,
+                    _settled_ttl_seconds(chunk, ttl_seconds, now), now,
+                )
+                for chunk in chunks
+            ]
+            parts = [_ward_values(f.result()) for f in futures]
+        by_ward: dict[str, float] = {}
+        for part in parts:
+            for ward, value in part.items():
+                by_ward[ward] = by_ward.get(ward, 0.0) + value
     else:
-        raw = client.query(notes.dataset_id, params)
-        store.put_cache(notes.dataset_id, key, {"rows": raw, "cached_at": now.isoformat()})
-    by_ward: dict[str, float] = {}
-    for row in raw:
-        ward = _ward_key(row.get("ward"))
-        if ward is None:
-            continue
-        try:
-            by_ward[ward] = float(row.get("value"))
-        except (TypeError, ValueError):
-            continue
+        by_ward = _ward_values(_by_ward_raw(client, store, notes, metric, window, ttl_seconds, now))
     rows = tuple({"ward": w, "value": by_ward[w]} for w in WARDS if w in by_ward)
     missing = tuple(w for w in WARDS if w not in by_ward)
     return ByWardResult(notes.dataset_id, metric.label, window, rows, missing)

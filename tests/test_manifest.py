@@ -37,7 +37,7 @@ def test_manifest_matches_the_package(tmp_path):
     assert m["manifest_version"] == "0.4" and m["server"]["type"] == "uv"
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     assert m["name"] == project["name"] == "chicago-data-analyst"
-    assert m["version"] == "1.3.1" == project["version"]
+    assert m["version"] == "1.3.2" == project["version"]
     assert m["license"] == "MIT"
     assert m["author"]["name"] == "Larry Gordon" and set(m["author"]) == {"name", "url"}  # no email
     assert m["repository"]["url"] == "https://github.com/gordlf11/chicago-data-analyst"

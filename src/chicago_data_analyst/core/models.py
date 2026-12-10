@@ -27,6 +27,9 @@ class DatasetNotes:
     anchor_year: int | None = None
     # The dollar column of a project-level table (grants, incentives); enables `list_projects`.
     amount_field: str | None = None
+    # "month": the by-ward query is sent one calendar month at a time and summed, for a table too
+    # large for the portal to group a whole window by ward in one call.
+    by_ward_split: str | None = None
 
 
 @dataclass(frozen=True)

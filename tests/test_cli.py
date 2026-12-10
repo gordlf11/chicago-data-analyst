@@ -83,7 +83,7 @@ def test_log_still_goes_to_stdout_until_a_stdio_server_is_built(capsys):
 
 
 def test_version_and_usage(capsys):
-    assert main(["--version"]) == 0 and capsys.readouterr().out.strip() == "1.3.1"
+    assert main(["--version"]) == 0 and capsys.readouterr().out.strip() == "1.3.2"
     assert main([]) == 2
     captured = capsys.readouterr()
     assert captured.out == "" and "usage:" in captured.err

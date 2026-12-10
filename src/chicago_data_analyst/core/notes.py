@@ -28,5 +28,6 @@ def load_watchlist(path: Path) -> dict[str, DatasetNotes]:
             national_analog=tuple(entry.get("national_analog") or ()),
             anchor_year=entry.get("anchor_year"),
             amount_field=entry.get("amount_field"),
+            by_ward_split=entry.get("by_ward_split"),
         )
     return out

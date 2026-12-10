@@ -1,3 +1,4 @@
+import itertools
 import re
 import threading
 from datetime import UTC, datetime, timedelta
@@ -241,3 +242,84 @@ def test_latest_date_filters_by_the_geography_and_caches_per_geography():
 
 def test_latest_date_is_none_when_the_geography_has_no_dated_rows():
     assert latest_date(_RecordingLatestClient(None), MemoryStore(), NOTES, "ward", "9") is None
+
+
+SPLIT_NOTES = DatasetNotes(
+    dataset_id="v6vf-nfxy", title="311 Service Requests", tier="event", category="Service Requests",
+    date_field="created_date", geo_fields=("ward",), metrics=(Metric(None, "count", "Requests"),),
+    budget_department=None, companions=(), caveats=(), by_ward_split="month",
+)
+_WHERE_RANGE_RE = re.compile(r">= '(\d{4}-\d{2}-\d{2})T.*< '(\d{4}-\d{2}-\d{2})T")
+
+
+class WardMonthFakeClient:
+    """Two wards per call; ward 1's value is the chunk's month number, ward 2's is always 10."""
+
+    def __init__(self, fail_start=None):
+        self.ranges = []
+        self.fail_start = fail_start
+        self._lock = threading.Lock()
+
+    def query(self, dataset_id, params):
+        start, end = _WHERE_RANGE_RE.search(params["$where"]).groups()
+        with self._lock:
+            self.ranges.append((start, end))
+        if start == self.fail_start:
+            raise RuntimeError("portal timed out")
+        return [{"ward": "1", "value": str(int(start[5:7]))}, {"ward": "2", "value": "10"}]
+
+
+def test_get_by_ward_splits_a_flagged_dataset_into_calendar_months_and_sums_them():
+    client = WardMonthFakeClient()
+    window = WindowSpec(start="2025-12-10", end="2026-12-10", grain="month")
+    r = get_by_ward(client, MemoryStore(), SPLIT_NOTES, SPLIT_NOTES.metrics[0], window,
+                    now=datetime(2026, 12, 10, tzinfo=UTC))
+    ranges = sorted(client.ranges)
+    assert len(ranges) == 13
+    assert ranges[0] == ("2025-12-10", "2026-01-01") and ranges[-1] == ("2026-12-01", "2026-12-10")
+    assert ranges[1] == ("2026-01-01", "2026-02-01")
+    assert all(a[1] == b[0] for a, b in itertools.pairwise(ranges))  # consecutive, no gap or overlap
+    by_ward = {row["ward"]: row["value"] for row in r.rows}
+    assert by_ward == {"1": float(12 + sum(range(1, 13))), "2": 130.0}
+    assert r.window == window and len(r.missing) == 48
+
+
+def test_get_by_ward_keeps_one_query_for_a_dataset_that_is_not_flagged():
+    client = WardMonthFakeClient()
+    get_by_ward(client, MemoryStore(), NOTES, NOTES.metrics[0], CURRENT, now=datetime(2026, 9, 23, tzinfo=UTC))
+    assert client.ranges == [("2025-01-01", "2026-01-01")]
+
+
+def test_get_by_ward_split_requeries_only_recent_months_after_the_ttl():
+    client, store = WardMonthFakeClient(), MemoryStore()
+    t0 = datetime(2026, 12, 10, tzinfo=UTC)
+    get_by_ward(client, store, SPLIT_NOTES, SPLIT_NOTES.metrics[0],
+                WindowSpec(start="2025-12-10", end="2026-12-10", grain="month"), ttl_seconds=3600, now=t0)
+    client.ranges.clear()
+    get_by_ward(client, store, SPLIT_NOTES, SPLIT_NOTES.metrics[0],
+                WindowSpec(start="2025-12-11", end="2026-12-11", grain="month"), ttl_seconds=3600,
+                now=t0 + timedelta(days=1))
+    # Months that ended more than 45 days ago are settled and stay cached; the window's two ragged
+    # ends and the months still inside the portal's lag are asked again.
+    assert sorted(client.ranges) == [
+        ("2025-12-11", "2026-01-01"), ("2026-10-01", "2026-11-01"), ("2026-11-01", "2026-12-01"),
+        ("2026-12-01", "2026-12-11"),
+    ]
+
+
+def test_get_by_ward_split_fails_whole_when_one_month_fails():
+    import pytest
+
+    client = WardMonthFakeClient(fail_start="2026-06-01")
+    with pytest.raises(RuntimeError):
+        get_by_ward(client, MemoryStore(), SPLIT_NOTES, SPLIT_NOTES.metrics[0],
+                    WindowSpec(start="2025-12-10", end="2026-12-10", grain="month"),
+                    now=datetime(2026, 12, 10, tzinfo=UTC))
+
+
+def test_the_watchlist_splits_311_by_ward_and_nothing_else():
+    from chicago_data_analyst.core.notes import load_watchlist
+    from chicago_data_analyst.core.services import seed_path
+
+    watchlist = load_watchlist(seed_path("watchlist.yaml"))
+    assert [n.dataset_id for n in watchlist.values() if n.by_ward_split == "month"] == ["v6vf-nfxy"]

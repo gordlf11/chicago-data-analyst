@@ -572,7 +572,8 @@ def _all_wards_rows():
 
 def test_get_by_ward_payload_keys_caveats_and_citation(services_with_fake_client):
     services = services_with_fake_client([_all_wards_rows()])
-    p = get_by_ward_payload(services, "v6vf-nfxy")
+    # 311 is asked for one calendar month at a time; a one-month window keeps this to one reply.
+    p = get_by_ward_payload(services, "v6vf-nfxy", since="2026-03-01", until="2026-04-01")
     assert set(p) == BY_WARD_KEYS
     assert p["caveats"] == ["Counts requests opened; time to close is not measured yet."]
     assert p["citation"] == "City of Chicago Data Portal, 311 Service Requests (v6vf-nfxy)."

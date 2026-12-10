@@ -176,6 +176,20 @@ def year_chunks(spec: WindowSpec) -> list[WindowSpec]:
     return chunks
 
 
+def month_chunks(spec: WindowSpec) -> list[WindowSpec]:
+    """Split `[start, end)` into consecutive calendar-month slices, same grain: the first starts at
+    `start`, the last ends at `end`, and interior boundaries fall on the 1st."""
+    start = date.fromisoformat(spec.start)
+    end = date.fromisoformat(spec.end)
+    chunks: list[WindowSpec] = []
+    cursor = start
+    while cursor < end:
+        chunk_end = min(_add_months(date(cursor.year, cursor.month, 1), 1), end)
+        chunks.append(WindowSpec(start=cursor.isoformat(), end=chunk_end.isoformat(), grain=spec.grain))
+        cursor = chunk_end
+    return chunks or [spec]
+
+
 def assert_companions(a: DatasetNotes, b: DatasetNotes) -> None:
     if b.dataset_id not in a.companions or a.dataset_id not in b.companions:
         raise ToolError(

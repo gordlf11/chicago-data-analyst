@@ -36,6 +36,7 @@
   budget_department: null
   companions: [ydr8-5enu]
   caveats: ["Counts requests opened; time to close is not measured yet."]
+  by_ward_split: month
   national_analog: []
 
 - dataset_id: r5kz-chrr
