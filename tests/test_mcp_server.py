@@ -128,7 +128,7 @@ def test_search_legislation_docstring_tells_the_model_to_pass_a_date():
     server = build_mcp_server(_services())
     tool = next(t for t in asyncio.run(server.list_tools()) if t.name == "search_legislation")
     assert " ".join((tool.description or "").split()).endswith(
-        "The Clerk's search matches any word, newest first — pass `on` (the approval date) or "
+        "Results are newest first, not ranked by relevance — pass `on` (the approval date) or "
         "`since`/`until` whenever you know a date."
     )
 
@@ -561,7 +561,7 @@ def test_get_roll_call_tool_accepts_an_integer_ward(monkeypatch):
 
 BY_WARD_KEYS = {"view_url", 
     "dataset_id", "title", "metric", "grain", "window", "rows", "missing", "citation", "caveats", "warnings",
-    "top", "bottom",
+    "top", "bottom", "concentration",
 }
 ERA_WARNING = "Ward numbers on records before May 2023 follow the previous ward map; this range mixes the two."
 
@@ -575,7 +575,9 @@ def test_get_by_ward_payload_keys_caveats_and_citation(services_with_fake_client
     # 311 is asked for one calendar month at a time; a one-month window keeps this to one reply.
     p = get_by_ward_payload(services, "v6vf-nfxy", since="2026-03-01", until="2026-04-01")
     assert set(p) == BY_WARD_KEYS
-    assert p["caveats"] == ["Counts requests opened; time to close is not measured yet."]
+    assert p["caveats"][0] == "Counts requests opened; time to close is not measured yet."
+    assert "311 INFORMATION ONLY CALL" in p["caveats"][1] and "Aircraft Noise Complaint" in p["caveats"][1]
+    assert p["concentration"] == []
     assert p["citation"] == "City of Chicago Data Portal, 311 Service Requests (v6vf-nfxy)."
     assert len(p["rows"]) == 50 and p["missing"] == [] and p["warnings"] == []
 
@@ -584,7 +586,7 @@ def test_get_by_ward_payload_adds_to_by_ward_payload_without_changing_it(service
     rows = [{"ward": "27", "value": "3120"}]
     new = get_by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2", since="2025-01-01", until="2025-07-01")
     old = by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2", None, "12m", "2025-01-01", "2025-07-01")
-    assert {k: v for k, v in new.items() if k not in {"caveats", "warnings", "top", "bottom", "view_url"}} == old
+    assert {k: v for k, v in new.items() if k not in {"warnings", "top", "bottom", "view_url"}} == old
 
 
 def test_get_by_ward_defaults_to_the_last_twelve_months(services_with_fake_client):

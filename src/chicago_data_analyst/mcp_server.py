@@ -22,7 +22,7 @@ from chicago_data_analyst.core.council_tools import get_roll_call_payload, searc
 from chicago_data_analyst.core.errors import SocrataUnavailable, ToolError
 from chicago_data_analyst.core.logging_ import log
 from chicago_data_analyst.core.map_page import map_file_name, map_page, open_in_browser, save_map_page
-from chicago_data_analyst.core.models import DatasetNotes
+from chicago_data_analyst.core.models import ByWardResult, DatasetNotes, Metric, WindowSpec
 from chicago_data_analyst.core.population import (
     PER_CAPITA,
     PER_CAPITA_SUFFIX,
@@ -37,9 +37,11 @@ from chicago_data_analyst.core.query import (
     covered_window,
     get_by_ward,
     is_current_partial,
+    largest_records,
     last_complete,
     latest_date,
     partial_note,
+    undated_totals,
 )
 from chicago_data_analyst.core.query import get_trend as _get_trend
 from chicago_data_analyst.core.services import Services
@@ -246,6 +248,80 @@ def _empty_projects_note(
     )
 
 
+UNDATED_NOTE = (
+    "{records} records in this table (${amount:,.0f}) carry no date, so a dated range leaves them out."
+)
+
+
+def _undated_note(services: Services, notes: DatasetNotes) -> str | None:
+    """For a project table: how much of it has no date and so falls outside every window. A
+    courtesy: a portal failure here gives no note and never fails the result."""
+    if notes.amount_field is None or notes.date_field is None:
+        return None
+    try:
+        records, amount = undated_totals(
+            services.client, services.store, notes, ttl_seconds=services.settings.cache_ttl_seconds,
+        )
+    except Exception as exc:  # noqa: BLE001 — the note is a courtesy; the result itself stands
+        log("WARNING", "undated count failed", dataset_id=notes.dataset_id, error=type(exc).__name__)
+        return None
+    return UNDATED_NOTE.format(records=records, amount=amount) if records > 0 else None
+
+
+# One record at or above this share of a ward's total is named in `concentration`.
+CONCENTRATION_SHARE = 0.25
+CONCENTRATION_WARNING = (
+    "In ward{s} {wards} a single record is a quarter or more of the ward's total; `concentration` "
+    "names each one. Totals are as the City reported them: nothing is removed or capped."
+)
+PER_CAPITA_WARNING = (
+    "Per-resident rates divide by the people who live in a ward. Wards with few residents and many "
+    "workers or visitors (downtown, and the O'Hare ward) read high for that reason."
+)
+
+
+def _record_name(row: dict[str, Any], fields: tuple[str, ...]) -> str:
+    """`street_number street_direction street_name` run together, other columns after a comma."""
+    street = " ".join(str(row[f]).strip() for f in fields if f.startswith("street_") and row.get(f))
+    rest = [str(row[f]).strip() for f in fields if not f.startswith("street_") and row.get(f)]
+    return ", ".join([street, *rest] if street else rest)
+
+
+def _concentration(
+    services: Services, notes: DatasetNotes, metric: Metric, spec: WindowSpec, result: ByWardResult,
+) -> list[dict[str, Any]]:
+    """Wards where one record is `CONCENTRATION_SHARE` or more of the total, largest share first,
+    each with that record's amount, share and name. The name is a courtesy: if the portal does not
+    answer the lookup, `record` is null and the amounts still stand."""
+    totals = {r["ward"]: r["value"] for r in result.rows}
+    flagged = [
+        (ward, amount, amount / totals[ward])
+        for ward, amount in result.largest
+        if totals.get(ward, 0) > 0 and amount / totals[ward] >= CONCENTRATION_SHARE
+    ]
+    if not flagged:
+        return []
+    names: dict[tuple[str, float], str] = {}
+    try:
+        records = largest_records(
+            services.client, services.store, notes, metric, spec, min(a for _, a, _ in flagged),
+            ttl_seconds=services.settings.cache_ttl_seconds,
+        )
+        for row in records:
+            try:
+                key = (str(int(str(row.get("ward")).strip())), float(row["amount"]))
+            except (KeyError, TypeError, ValueError):
+                continue
+            names.setdefault(key, _record_name(row, metric.detail_fields))
+    except Exception as exc:  # noqa: BLE001 — the name is a courtesy; the figures stand without it
+        log("WARNING", "largest-record lookup failed", dataset_id=notes.dataset_id, error=type(exc).__name__)
+    flagged.sort(key=lambda f: (-f[2], int(f[0])))
+    return [
+        {"ward": ward, "amount": amount, "share": round(share, 3), "record": names.get((ward, amount)) or None}
+        for ward, amount, share in flagged
+    ]
+
+
 def _data_through(services: Services, notes: DatasetNotes) -> str | None:
     """The date of the table's newest record, citywide (one cheap portal query, cached like a trend).
     None for a project table, whose empty months are real, and when the lookup fails: the trend
@@ -386,6 +462,9 @@ def get_trend_payload(
     if notes.amount_field is not None and not result.series:
         empty = _empty_projects_note(services, notes, resolved_grain, geo_value, current.start)
         note = empty if note is None else f"{empty} {note}"
+    undated = _undated_note(services, notes)
+    if undated is not None:
+        note = undated if note is None else f"{note} {undated}"
     return {
         "dataset_id": result.dataset_id,
         "title": notes.title,
@@ -407,6 +486,7 @@ def get_trend_payload(
         ),
         "citation": f"City of Chicago Data Portal, {notes.title} ({notes.dataset_id}), retrieved via chicago-data-analyst.",
         "see_also": _see_also(notes),
+        "caveats": list(notes.caveats),
     }
 
 
@@ -466,7 +546,7 @@ def chart_figure_payload(
         )
     trend = get_trend_payload(services, dataset_id, metric, geo_grain, geo_value, window, "yoy")
 
-    from chicago_data_analyst.core.models import QueryResult, WindowSpec
+    from chicago_data_analyst.core.models import QueryResult
 
     result = QueryResult(
         dataset_id=trend["dataset_id"], metric_label=trend["metric"],
@@ -498,14 +578,23 @@ def by_ward_payload(
     )
     citation = f"City of Chicago Data Portal, {notes.title} ({notes.dataset_id})."
     scale = parse_scale(scale)
+    totals = {r["ward"]: r["value"] for r in result.rows}
+    shares = {w: round(a / totals[w], 3) for w, a in result.largest if totals.get(w, 0) > 0}
     if scale == PER_CAPITA:
-        scaled = scale_values({r["ward"]: r["value"] for r in result.rows}, scale, _ward_population())
-        rows = [{"ward": w, "value": scaled[w]} for w in WARD_IDS if w in scaled]
+        scaled = scale_values(totals, scale, _ward_population())
+        rows = [
+            {"ward": w, "value": scaled[w], **({"largest_share": shares[w]} if w in shares else {})}
+            for w in WARD_IDS if w in scaled
+        ]
         missing = [w for w in WARD_IDS if w not in scaled]
         metric_label = f"{result.metric_label} {PER_CAPITA_SUFFIX}"
         citation = f"{citation} {POPULATION_CITATION}"
     else:
-        rows = list(result.rows)
+        largest = dict(result.largest)
+        rows = [
+            {**r, **({"largest": largest[r["ward"]], "largest_share": shares[r["ward"]]} if r["ward"] in shares else {})}
+            for r in result.rows
+        ]
         missing = list(result.missing)
         metric_label = result.metric_label
     return {
@@ -517,6 +606,10 @@ def by_ward_payload(
         "rows": rows,
         "missing": missing,
         "citation": citation,
+        "caveats": list(notes.caveats),
+        "concentration": (
+            _concentration(services, notes, resolved_metric, spec, result) if result.largest else []
+        ),
     }
 
 
@@ -584,6 +677,13 @@ def ward_rankings(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]
     return {"top": by(-1), "bottom": by(1)}
 
 
+def _concentration_warning(concentration: list[dict[str, Any]]) -> str | None:
+    if not concentration:
+        return None
+    wards = sorted((c["ward"] for c in concentration), key=int)
+    return CONCENTRATION_WARNING.format(s="" if len(wards) == 1 else "s", wards=", ".join(wards))
+
+
 def get_by_ward_payload(
     services: Services,
     dataset_id: str,
@@ -594,7 +694,12 @@ def get_by_ward_payload(
 ) -> dict[str, Any]:
     notes, payload, chosen = _ward_values(services, dataset_id, metric, since, until, scale)
     warnings = chosen + [
-        w for w in (map_era_warning(payload["window"]["start"]), missing_wards_warning(payload["missing"]))
+        w for w in (
+            map_era_warning(payload["window"]["start"]), missing_wards_warning(payload["missing"]),
+            _concentration_warning(payload["concentration"]),
+            PER_CAPITA_WARNING if scale_arg(scale) == PER_CAPITA else None,
+            _undated_note(services, notes),
+        )
         if w is not None
     ]
     return {
@@ -675,8 +780,16 @@ def ward_map_payload(
         note=caption_note,
     )
     era = map_era_warning(payload["window"]["start"])
-    warnings = chosen + ([era] if era else []) + figure["warnings"]
+    warnings = chosen + ([era] if era else []) + figure["warnings"] + [
+        w for w in (
+            _concentration_warning(payload["concentration"]),
+            PER_CAPITA_WARNING if scale == PER_CAPITA else None,
+        )
+        if w is not None
+    ]
     spec = {**figure["spec"], **ward_rankings(payload["rows"])}
+    if payload["concentration"]:
+        spec["concentration"] = payload["concentration"]
 
     saved: dict[str, Any] = {}
     if services.maps_dir is not None:
@@ -959,8 +1072,10 @@ def build_mcp_server(services: Services) -> MCPServer:
         """Search City Council legislation in the City Clerk's eLMS by keyword: record number, title,
         status, sponsor, introduction and final-action dates, and a link to the Clerk's page for each
         matter (up to 25). Dates are YYYY-MM-DD; `on` is one day, `since`/`until` are inclusive.
-        Pass a record number to get_roll_call for the votes. The Clerk's search matches any word,
-        newest first — pass `on` (the approval date) or `since`/`until` whenever you know a date."""
+        Pass a record number to get_roll_call for the votes. Several plain words must all appear in
+        a matter (`match` is "all_words"); a query using the Clerk's own operators (quotes for a
+        phrase, `|` for either word) is sent as written. Results are newest first, not ranked by
+        relevance — pass `on` (the approval date) or `since`/`until` whenever you know a date."""
         return search_legislation_payload(services, query, on, since, until, count_arg(limit))
 
     def get_roll_call(
@@ -989,7 +1104,10 @@ def build_mcp_server(services: Services) -> MCPServer:
         and a ward with no known population is listed in `missing`. Wards with no records are listed in
         `missing` too; `warnings` flags a range that starts before the May 2023 ward map. `top` and
         `bottom` are the five highest and lowest wards, already ranked: quote them rather than re-sorting.
-        `view_url`, when not null, is a page showing these same values on a map: give the user the link."""
+        `view_url`, when not null, is a page showing these same values on a map: give the user the link.
+        For construction cost, each row also has `largest` (the ward's biggest single permit) and
+        `largest_share`, and `concentration` names the permit wherever one is a quarter or more of a
+        ward's total: say so when you quote such a ward."""
         return get_by_ward_payload(services, dataset_id, metric, since, until, scale)
 
     def ward_map(

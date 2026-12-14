@@ -19,10 +19,14 @@
   geo_fields: [ward, community_area]
   metrics:
     - { field: null, agg: count, label: "Permits issued" }
-    - { field: reported_cost, agg: sum, label: "Reported construction cost" }
+    - field: reported_cost
+      agg: sum
+      label: "Reported construction cost"
+      detail_fields: [street_number, street_direction, street_name, permit_type]
   budget_department: "BUILDINGS"
   companions: [r5kz-chrr, v6vf-nfxy]
-  caveats: []
+  caveats:
+    - "Reported construction cost is the figure entered on each permit. A few very large permits can make up much of a ward's total, phased permits for one project can each repeat the project's cost, and an entry error is not corrected; by-ward results name each ward's largest permit."
   national_analog: [PERMIT, HOUST]
 
 - dataset_id: v6vf-nfxy
@@ -32,10 +36,15 @@
   date_field: created_date
   geo_fields: [ward, community_area, zip_code]
   metrics:
-    - { field: null, agg: count, label: "Requests" }
+    - field: null
+      agg: count
+      label: "Requests"
+      where: "sr_type NOT IN ('311 INFORMATION ONLY CALL', 'Aircraft Noise Complaint')"
   budget_department: null
   companions: [ydr8-5enu]
-  caveats: ["Counts requests opened; time to close is not measured yet."]
+  caveats:
+    - "Counts requests opened; time to close is not measured yet."
+    - "Leaves out two record types that are not requests for a City service in a ward: '311 INFORMATION ONLY CALL' (nearly all logged at the 311 call centre's own address in ward 28) and 'Aircraft Noise Complaint' (nearly all logged at O'Hare in ward 41). Together they are about half of the table's rows, so these counts are about half the portal's raw row count."
   by_ward_split: month
   national_analog: []
 
@@ -47,9 +56,16 @@
   geo_fields: [ward, community_area, zip_code]
   metrics:
     - { field: null, agg: count, label: "Licenses issued" }
+    - field: null
+      agg: count
+      label: "New licenses issued"
+      where: "application_type = 'ISSUE'"
+      secondary: true
   budget_department: "BUSINESS AFFAIRS AND CONSUMER PROTECTION"
   companions: [ydr8-5enu]
-  caveats: []
+  caveats:
+    - "'Licenses issued' counts every license record issued in the period, and about three quarters of those are renewals of existing licenses. 'New licenses issued' counts first-time licenses only (application type ISSUE)."
+    - "About 8% of license records carry no ward and are left out of by-ward figures."
   national_analog: []
 
 - dataset_id: 4ijn-s7e5

@@ -11,8 +11,9 @@ _WINDOW_RE = re.compile(r"^(\d+)(m|y)$")
 
 def validate_metric(notes: DatasetNotes, metric_label: str | None) -> Metric:
     if metric_label is None:
-        if len(notes.metrics) == 1:
-            return notes.metrics[0]
+        primary = [m for m in notes.metrics if not m.secondary]
+        if len(primary) == 1:
+            return primary[0]
         raise ToolError(
             "INVALID_METRIC",
             f"metric is required when a dataset declares more than one; {notes.dataset_id} has {_labels(notes)}",

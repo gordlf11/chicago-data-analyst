@@ -52,6 +52,8 @@ def build_soql(
     geo = geo_where(geo_grain, geo_value)
     if geo is not None:
         where_parts.append(geo)
+    if metric.where:
+        where_parts.append(f"({metric.where})")
 
     return {
         "$select": select,
@@ -72,14 +74,49 @@ def build_by_ward_soql(notes: DatasetNotes, metric: Metric, window: WindowSpec) 
             detail={"allowed": ["citywide", *notes.geo_fields]},
         )
     value_expr = "count(*)" if metric.field is None else f"sum({metric.field})"
+    select = f"ward, {value_expr} AS value"
+    if metric.field is not None and metric.detail_fields:
+        select += f", max({metric.field}) AS largest"
     return {
-        "$select": f"ward, {value_expr} AS value",
-        "$where": (
-            f"{notes.date_field} >= '{window.start}T00:00:00' AND "
-            f"{notes.date_field} < '{window.end}T00:00:00' AND ward IS NOT NULL"
-        ),
+        "$select": select,
+        "$where": _ward_window_where(notes, metric, window),
         "$group": "ward",
         "$limit": "100",
+    }
+
+
+def _ward_window_where(notes: DatasetNotes, metric: Metric, window: WindowSpec) -> str:
+    where = (
+        f"{notes.date_field} >= '{window.start}T00:00:00' AND "
+        f"{notes.date_field} < '{window.end}T00:00:00' AND ward IS NOT NULL"
+    )
+    return f"{where} AND ({metric.where})" if metric.where else where
+
+
+LARGEST_RECORDS_LIMIT = 200
+
+
+def build_largest_records_soql(
+    notes: DatasetNotes, metric: Metric, window: WindowSpec, floor: float,
+) -> dict[str, str]:
+    """The window's records at or above `floor`, largest first, with the columns that name them."""
+    if metric.field is None or not metric.detail_fields or notes.date_field is None:
+        raise ToolError("INVALID_ARGUMENT", f"{metric.label!r} has no record detail")
+    return {
+        "$select": f"ward, {metric.field} AS amount, {', '.join(metric.detail_fields)}",
+        "$where": f"{_ward_window_where(notes, metric, window)} AND {metric.field} >= {floor!r}",
+        "$order": f"{metric.field} DESC",
+        "$limit": str(LARGEST_RECORDS_LIMIT),
+    }
+
+
+def build_undated_soql(notes: DatasetNotes) -> dict[str, str]:
+    """How many of a project table's records carry no date, and their dollars."""
+    if notes.amount_field is None or notes.date_field is None:
+        raise ToolError("INVALID_ARGUMENT", f"{notes.dataset_id} is not a project-level table")
+    return {
+        "$select": f"count(*) AS records, sum({notes.amount_field}) AS amount",
+        "$where": f"{notes.date_field} IS NULL",
     }
 
 

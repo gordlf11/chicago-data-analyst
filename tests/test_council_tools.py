@@ -400,8 +400,9 @@ def test_limit_is_clamped(svc, fake_clerk, given, sent):
 def test_search_passes_trimmed_query_and_dates(svc, fake_clerk):
     out = search_legislation_payload(svc, "  bike lanes ", None, "2022-01-01", "2022-12-31", 5)
     assert fake_clerk.search_args == {
-        "query": "bike lanes", "on": None, "since": "2022-01-01", "until": "2022-12-31", "top": 5,
+        "query": "bike + lanes", "on": None, "since": "2022-01-01", "until": "2022-12-31", "top": 5,
     }
+    assert out["query"] == "bike lanes" and out["match"] == "all_words"
     assert out["filters"] == {"on": None, "since": "2022-01-01", "until": "2022-12-31"}
 
 
@@ -435,7 +436,7 @@ ROLL_CALL_KEYS = {
     "name", "ward", "vote",
 }
 SEARCH_KEYS = {
-    "query", "filters", "on", "since", "until", "count", "matters", "citation",
+    "query", "match", "filters", "on", "since", "until", "count", "matters", "citation",
     "record", "title", "status", "sponsor", "introduced", "final_action", "clerk_url",
 }
 

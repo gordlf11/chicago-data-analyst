@@ -7,7 +7,13 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from chicago_data_analyst.core.models import ByWardResult, DatasetNotes, Metric, QueryResult, WindowSpec
-from chicago_data_analyst.core.soql import build_by_ward_soql, build_latest_soql, build_soql
+from chicago_data_analyst.core.soql import (
+    build_by_ward_soql,
+    build_largest_records_soql,
+    build_latest_soql,
+    build_soql,
+    build_undated_soql,
+)
 from chicago_data_analyst.core.store import Store
 from chicago_data_analyst.core.wizard import _add_months, month_chunks, year_chunks
 
@@ -339,6 +345,51 @@ def _ward_values(raw: list[dict[str, Any]]) -> dict[str, float]:
     return by_ward
 
 
+def _ward_largest(raw: list[dict[str, Any]]) -> dict[str, float]:
+    largest: dict[str, float] = {}
+    for row in raw:
+        ward = _ward_key(row.get("ward"))
+        if ward is None:
+            continue
+        try:
+            largest[ward] = float(row["largest"])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return largest
+
+
+def _cached_query(
+    client: Any, store: Store, dataset_id: str, params: dict[str, str], ttl_seconds: int, now: datetime,
+) -> list[dict[str, Any]]:
+    key = _cache_key(dataset_id, params)
+    cached = store.get_cache(dataset_id, key)
+    if cached is not None and (now - datetime.fromisoformat(cached["cached_at"])).total_seconds() < ttl_seconds:
+        return list(cached["rows"])
+    rows = client.query(dataset_id, params)
+    store.put_cache(dataset_id, key, {"rows": rows, "cached_at": now.isoformat()})
+    return list(rows)
+
+
+def largest_records(
+    client: Any, store: Store, notes: DatasetNotes, metric: Metric, window: WindowSpec, floor: float,
+    ttl_seconds: int = 3600, now: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """The window's records at or above `floor`, largest first, as the portal returns them."""
+    now = now if now is not None else datetime.now(UTC)
+    params = build_largest_records_soql(notes, metric, window, floor)
+    return _cached_query(client, store, notes.dataset_id, params, ttl_seconds, now)
+
+
+def undated_totals(
+    client: Any, store: Store, notes: DatasetNotes, ttl_seconds: int = 3600, now: datetime | None = None,
+) -> tuple[int, float]:
+    """(records, dollars) of a project table's rows that carry no date, so sit outside any range."""
+    now = now if now is not None else datetime.now(UTC)
+    rows = _cached_query(client, store, notes.dataset_id, build_undated_soql(notes), ttl_seconds, now)
+    row = rows[0] if rows else {}
+    return int(float(row.get("records") or 0)), float(row.get("amount") or 0.0)
+
+
 def get_by_ward(
     client: Any,
     store: Store,
@@ -363,13 +414,20 @@ def get_by_ward(
                 )
                 for chunk in chunks
             ]
-            parts = [_ward_values(f.result()) for f in futures]
+            raws = [f.result() for f in futures]
         by_ward: dict[str, float] = {}
-        for part in parts:
-            for ward, value in part.items():
+        largest: dict[str, float] = {}
+        for raw in raws:
+            for ward, value in _ward_values(raw).items():
                 by_ward[ward] = by_ward.get(ward, 0.0) + value
+            for ward, value in _ward_largest(raw).items():
+                largest[ward] = max(largest.get(ward, value), value)
     else:
-        by_ward = _ward_values(_by_ward_raw(client, store, notes, metric, window, ttl_seconds, now))
+        raw = _by_ward_raw(client, store, notes, metric, window, ttl_seconds, now)
+        by_ward, largest = _ward_values(raw), _ward_largest(raw)
     rows = tuple({"ward": w, "value": by_ward[w]} for w in WARDS if w in by_ward)
     missing = tuple(w for w in WARDS if w not in by_ward)
-    return ByWardResult(notes.dataset_id, metric.label, window, rows, missing)
+    return ByWardResult(
+        notes.dataset_id, metric.label, window, rows, missing,
+        largest=tuple((w, largest[w]) for w in WARDS if w in largest and w in by_ward),
+    )

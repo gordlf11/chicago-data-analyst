@@ -9,6 +9,14 @@ class Metric:
     field: str | None
     agg: str
     label: str
+    # An extra SoQL condition every query for this metric carries (record types the metric leaves
+    # out, or the one it is about). The dataset's caveats say what it does.
+    where: str | None = None
+    # Columns that name one record (an address, a permit type). Set on a dollar metric whose ward
+    # totals a few records can dominate: by-ward results then carry each ward's largest record.
+    detail_fields: tuple[str, ...] = ()
+    # Never the metric used when a caller names none.
+    secondary: bool = False
 
 
 @dataclass(frozen=True)
@@ -69,3 +77,5 @@ class ByWardResult:
     window: WindowSpec
     rows: tuple[dict[str, Any], ...]
     missing: tuple[str, ...]
+    # (ward, largest single record) pairs, for a metric with `detail_fields`; empty otherwise.
+    largest: tuple[tuple[str, float], ...] = ()

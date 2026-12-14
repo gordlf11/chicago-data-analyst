@@ -152,6 +152,21 @@ def _matter_row(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+_SEARCH_OPERATORS = frozenset('"+|-*()')
+
+
+def all_words(text: str) -> str:
+    """The query as sent to the Clerk. The Clerk's search matches a matter holding ANY word of a
+    plain query and lists the newest first, so several words return unrelated recent matters. A
+    plain query of several words is sent with `+` between them, which the Clerk reads as "all of
+    these". A query that already uses the Clerk's operators (quotes, `+`, `|`, `-`, `*`,
+    brackets) is sent as written."""
+    words = text.split()
+    if len(words) < 2 or _SEARCH_OPERATORS & set(text):
+        return text
+    return " + ".join(words)
+
+
 def search_legislation_payload(
     services: Services,
     query: str,
@@ -169,13 +184,14 @@ def search_legislation_payload(
     top = _clamp_limit(limit)
 
     try:
-        rows = services.clerk.matters_search(text, on=on, since=since, until=until, top=top)
+        rows = services.clerk.matters_search(all_words(text), on=on, since=since, until=until, top=top)
     except ClerkError:
         raise ToolError("CLERK_UNAVAILABLE", CLERK_DOWN_MESSAGE) from None
 
     matters = [_matter_row(row) for row in _dicts(rows)][:top]
     return {
         "query": text,
+        "match": "all_words" if all_words(text) != text else "as_written",
         "filters": {"on": on, "since": since, "until": until},
         "count": len(matters),
         "matters": matters,
