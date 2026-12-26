@@ -78,15 +78,57 @@ and double-click it; Claude Desktop installs it for you. Until one is posted, us
 
 ## Try these
 
-1. How has reported crime moved in the 27th Ward over the last 12 months?
-2. List the TIF-funded economic development projects in the 27th Ward.
-3. Show me the roll call for O2022-883.
-4. Map building permits by ward for the last 12 months. Then: "Open that map in my browser." (local install)
-5. **A ward brief.** Pick a ward. Pull its crime, building permit and 311 trends, chart one of
-   them, then look up how its alderperson voted on a named ordinance.
-6. **Follow the money.** List a ward's large Neighborhood Opportunity Fund grants. Pick one over
-   $250,000 — each of those was approved by City Council — find the ordinance that approved it,
-   and pull its roll call.
+Copy one and paste it into Claude. Each is written in plain English and steers around the tool's
+rough edges: the council search needs a word to look for, so "the most recent vote" is asked as
+"ordinances acted on in the last 30 days"; the first 311 question on a quiet server can be slow;
+and the grant tables are thin in any one year, so grant dollars are asked for since 2020.
+
+**Three to start with**
+
+1. **What did City Council just vote on?** Help me understand what City Council voted on at its
+   most recent meeting. Search for ordinances acted on in the last 30 days, pick the items that
+   matter most, and tell me what each one does and how the vote split. Is there a data point that
+   shows what their core agenda is?
+2. **Where is the economic momentum?** Give me a highlighted map of the wards with the most
+   economic momentum. Judge it by building permits and reported construction cost over the last
+   12 months, plus city grant dollars (Small Business Improvement Fund and Neighborhood
+   Opportunity Fund) since 2020. Score each ward, paint the map, and tell me the top five and what
+   is driving each one.
+3. **A brief on my ward.** My ZIP code is 60622. Write me a short brief on my part of Chicago.
+   Start with 311 requests, new business licenses and food inspections for my ZIP code over the
+   last 12 months, compared with the year before. Then tell me which ward covers my ZIP code (ask
+   me to confirm if it is split between wards) and add that ward's crime and building permit
+   trends, and how my alderperson voted at the most recent City Council meeting.
+   (Put your own ZIP code in place of 60622.)
+
+**One for each kind of data**
+
+4. **Crime.** Which five wards had the most reported crime per 1,000 residents over the last 12
+   months, and which five had the least? Map it. Then show how the highest ward's monthly numbers
+   have moved over the last three years.
+5. **Building permits.** Compare building permits issued with reported construction cost across
+   the city over the last five years. Which wards saw the most construction dollars in the last
+   12 months, and is any ward's total mostly one big project?
+6. **311.** How have 311 service requests moved across the city over the last 12 months, compared
+   with the year before? Then map requests per 1,000 residents by ward and tell me which wards
+   stand out. The 311 table is large, so the map may take a moment.
+7. **Business licenses.** Where are new businesses opening? Map new business licenses per 1,000
+   residents by ward for the last 12 months, name the top five wards, and show the citywide
+   monthly trend against the year before.
+8. **Grants.** Who received the largest Small Business Improvement Fund grants since 2020? List
+   the top ten with their ward and amount. Then total the grant dollars by ward, map it, and tell
+   me which wards got the most and the least.
+9. **Council votes.** Search City Council legislation for "ChiBlockBuilder" since January. List
+   what passed, then pull the roll call on the most recent one and tell me who voted no or was
+   absent.
+10. **Food inspections.** How many food inspections has the City done in ZIP code 60608 each
+    month over the last two years? Is the last full month up or down from the same month a year
+    earlier?
+11. **Traffic crashes.** Show traffic crashes and total injuries across Chicago for the last five
+    years. Compare the last full year with the one before it, and tell me how this year is
+    tracking so far.
+
+With a local install, follow any map with: "Open that map in my browser."
 
 ## The thirteen tools
 
