@@ -1,0 +1,6243 @@
+{
+ "built": "2026-12-27",
+ "source": "City of Chicago Data Portal",
+ "years": {
+  "2011": {
+   "dataset_id": "drv3-jzqp",
+   "title": "Budget - 2011 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2011-08-21",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "LOCAL",
+     "amount": 6134538.0
+    },
+    {
+     "department_number": "15",
+     "department": "CITY COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 25802352.0
+    },
+    {
+     "department_number": "23",
+     "department": "CULTURAL AFFAIRS SPECIAL EVENT",
+     "fund_type": "GRANTS",
+     "amount": 5447000.0
+    },
+    {
+     "department_number": "23",
+     "department": "CULTURAL AFFAIRS SPECIAL EVENT",
+     "fund_type": "LOCAL",
+     "amount": 32282134.0
+    },
+    {
+     "department_number": "25",
+     "department": "CITY CLERK",
+     "fund_type": "LOCAL",
+     "amount": 9063387.0
+    },
+    {
+     "department_number": "27",
+     "department": "DEPARTMENT OF FINANCE",
+     "fund_type": "CDBG",
+     "amount": 1432900.0
+    },
+    {
+     "department_number": "27",
+     "department": "DEPARTMENT OF FINANCE",
+     "fund_type": "GRANTS",
+     "amount": 372857.0
+    },
+    {
+     "department_number": "27",
+     "department": "DEPARTMENT OF FINANCE",
+     "fund_type": "LOCAL",
+     "amount": 14716488.0
+    },
+    {
+     "department_number": "28",
+     "department": "CITY TREASURER",
+     "fund_type": "LOCAL",
+     "amount": 2181879.0
+    },
+    {
+     "department_number": "29",
+     "department": "DEPARTMENT OF REVENUE",
+     "fund_type": "LOCAL",
+     "amount": 53458487.0
+    },
+    {
+     "department_number": "3",
+     "department": "INSPECTOR GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 5886143.0
+    },
+    {
+     "department_number": "30",
+     "department": "DEPT OF ADMINISTRATIVE HEARING",
+     "fund_type": "LOCAL",
+     "amount": 7279375.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "CDBG",
+     "amount": 1658148.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "GRANTS",
+     "amount": 136775.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "LOCAL",
+     "amount": 33361146.0
+    },
+    {
+     "department_number": "32",
+     "department": "OFFICE OF COMPLIANCE",
+     "fund_type": "CDBG",
+     "amount": 221816.0
+    },
+    {
+     "department_number": "32",
+     "department": "OFFICE OF COMPLIANCE",
+     "fund_type": "LOCAL",
+     "amount": 3462362.0
+    },
+    {
+     "department_number": "33",
+     "department": "DEPARTMENT OF HUMAN RESOURCES",
+     "fund_type": "LOCAL",
+     "amount": 5914900.0
+    },
+    {
+     "department_number": "35",
+     "department": "DEPARTMENT OF PROCUREMENT SERV",
+     "fund_type": "LOCAL",
+     "amount": 5728203.0
+    },
+    {
+     "department_number": "38",
+     "department": "GENERAL SERVICES",
+     "fund_type": "GRANTS",
+     "amount": 8785000.0
+    },
+    {
+     "department_number": "38",
+     "department": "GENERAL SERVICES",
+     "fund_type": "LOCAL",
+     "amount": 195964515.0
+    },
+    {
+     "department_number": "39",
+     "department": "BOARD OF ELECTION COMMISSIONER",
+     "fund_type": "LOCAL",
+     "amount": 19222276.0
+    },
+    {
+     "department_number": "40",
+     "department": "DEPARTMENT OF FLEET MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 117520546.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "CDBG",
+     "amount": 10975887.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "GRANTS",
+     "amount": 142650000.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "LOCAL",
+     "amount": 33731306.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "CDBG",
+     "amount": 1286559.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "LOCAL",
+     "amount": 1905381.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "CDBG",
+     "amount": 2869594.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "GRANTS",
+     "amount": 983000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "LOCAL",
+     "amount": 1051915.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "CDBG",
+     "amount": 3526733.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 2439000.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 2079692.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "CDBG",
+     "amount": 30810029.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "GRANTS",
+     "amount": 388887000.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "LOCAL",
+     "amount": 17378757.0
+    },
+    {
+     "department_number": "54",
+     "department": "HOUSING AND ECONOMIC DEVELOPMT",
+     "fund_type": "CDBG",
+     "amount": 37857028.0
+    },
+    {
+     "department_number": "54",
+     "department": "HOUSING AND ECONOMIC DEVELOPMT",
+     "fund_type": "GRANTS",
+     "amount": 265151000.0
+    },
+    {
+     "department_number": "54",
+     "department": "HOUSING AND ECONOMIC DEVELOPMT",
+     "fund_type": "LOCAL",
+     "amount": 30065812.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 422633.0
+    },
+    {
+     "department_number": "56",
+     "department": "INDEPENDENT POLICE REVIEW AUTHORITY",
+     "fund_type": "LOCAL",
+     "amount": 7498962.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "GRANTS",
+     "amount": 95696000.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "LOCAL",
+     "amount": 1316115712.0
+    },
+    {
+     "department_number": "58",
+     "department": "OFFICE OF EMERGENCY MANAGEMENT & COMMUNICATIONS",
+     "fund_type": "GRANTS",
+     "amount": 184240000.0
+    },
+    {
+     "department_number": "58",
+     "department": "OFFICE OF EMERGENCY MANAGEMENT & COMMUNICATIONS",
+     "fund_type": "LOCAL",
+     "amount": 95824868.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "GRANTS",
+     "amount": 17381000.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "LOCAL",
+     "amount": 509105463.0
+    },
+    {
+     "department_number": "6",
+     "department": "DEPARTMENT OF INNOVATION AND TECHNOLOGY",
+     "fund_type": "GRANTS",
+     "amount": 105570865.0
+    },
+    {
+     "department_number": "6",
+     "department": "DEPARTMENT OF INNOVATION AND TECHNOLOGY",
+     "fund_type": "LOCAL",
+     "amount": 25444529.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "CDBG",
+     "amount": 7654306.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "LOCAL",
+     "amount": 26740519.0
+    },
+    {
+     "department_number": "70",
+     "department": "BUS AFFAIRS AND CONSUMER PROT",
+     "fund_type": "GRANTS",
+     "amount": 1008000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BUS AFFAIRS AND CONSUMER PROT",
+     "fund_type": "LOCAL",
+     "amount": 14296028.0
+    },
+    {
+     "department_number": "72",
+     "department": "DEPARTMENT OF ENVIRONMENT",
+     "fund_type": "GRANTS",
+     "amount": 49365140.0
+    },
+    {
+     "department_number": "72",
+     "department": "DEPARTMENT OF ENVIRONMENT",
+     "fund_type": "LOCAL",
+     "amount": 3479935.0
+    },
+    {
+     "department_number": "73",
+     "department": "COMM ANIMAL CARE AND CONTROL",
+     "fund_type": "GRANTS",
+     "amount": 265000.0
+    },
+    {
+     "department_number": "73",
+     "department": "COMM ANIMAL CARE AND CONTROL",
+     "fund_type": "LOCAL",
+     "amount": 3919304.0
+    },
+    {
+     "department_number": "77",
+     "department": "LICENSE APPEAL COMMISSION",
+     "fund_type": "LOCAL",
+     "amount": 186747.0
+    },
+    {
+     "department_number": "78",
+     "department": "BOARD OF ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 598894.0
+    },
+    {
+     "department_number": "81",
+     "department": "DEPT STREETS AND SANITATION",
+     "fund_type": "LOCAL",
+     "amount": 240870361.0
+    },
+    {
+     "department_number": "84",
+     "department": "CHICAGO DEPT OF TRANSPORTATION",
+     "fund_type": "GRANTS",
+     "amount": 511315000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CHICAGO DEPT OF TRANSPORTATION",
+     "fund_type": "LOCAL",
+     "amount": 126510658.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "GRANTS",
+     "amount": 235528000.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "LOCAL",
+     "amount": 363450417.0
+    },
+    {
+     "department_number": "88",
+     "department": "DEPT OF WATER MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 147000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DEPT OF WATER MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 252561376.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "GRANTS",
+     "amount": 19150000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "LOCAL",
+     "amount": 55185971.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 2901120029.0
+    }
+   ]
+  },
+  "2012": {
+   "dataset_id": "8ix6-nb7q",
+   "title": "Budget - 2012 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2011-11-17",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "GRANTS",
+     "amount": 7401996.0
+    },
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "LOCAL",
+     "amount": 5960511.0
+    },
+    {
+     "department_number": "15",
+     "department": "CITY COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 26406275.0
+    },
+    {
+     "department_number": "23",
+     "department": "CULTURAL AFFAIRS SPECIAL EVENT",
+     "fund_type": "GRANTS",
+     "amount": 689000.0
+    },
+    {
+     "department_number": "23",
+     "department": "CULTURAL AFFAIRS SPECIAL EVENT",
+     "fund_type": "LOCAL",
+     "amount": 29229856.0
+    },
+    {
+     "department_number": "25",
+     "department": "CITY CLERK",
+     "fund_type": "LOCAL",
+     "amount": 9021630.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "CDBG",
+     "amount": 1926701.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "GRANTS",
+     "amount": 400061.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "LOCAL",
+     "amount": 66018165.0
+    },
+    {
+     "department_number": "28",
+     "department": "CITY TREASURER",
+     "fund_type": "LOCAL",
+     "amount": 2377149.0
+    },
+    {
+     "department_number": "3",
+     "department": "IG",
+     "fund_type": "LOCAL",
+     "amount": 5879430.0
+    },
+    {
+     "department_number": "30",
+     "department": "DEPT OF ADMINISTRATIVE HEARING",
+     "fund_type": "LOCAL",
+     "amount": 7279375.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "CDBG",
+     "amount": 1879599.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "LOCAL",
+     "amount": 35120155.0
+    },
+    {
+     "department_number": "33",
+     "department": "DEPARTMENT OF HUMAN RESOURCES",
+     "fund_type": "LOCAL",
+     "amount": 6002579.0
+    },
+    {
+     "department_number": "35",
+     "department": "DEPARTMENT OF PROCUREMENT SERV",
+     "fund_type": "LOCAL",
+     "amount": 7152161.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MANAGEMENT",
+     "fund_type": "CDBG",
+     "amount": 136777.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 15326536.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 299162791.0
+    },
+    {
+     "department_number": "39",
+     "department": "BOARD OF ELECTION COMMISSIONER",
+     "fund_type": "LOCAL",
+     "amount": 14322733.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "CDBG",
+     "amount": 10027326.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "GRANTS",
+     "amount": 133810528.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "LOCAL",
+     "amount": 25406836.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "CDBG",
+     "amount": 1303061.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "LOCAL",
+     "amount": 1248971.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "CDBG",
+     "amount": 2693098.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "GRANTS",
+     "amount": 1015000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "LOCAL",
+     "amount": 1140194.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "CDBG",
+     "amount": 3520676.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 9866468.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 1918335.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "CDBG",
+     "amount": 25396711.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "GRANTS",
+     "amount": 324198939.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "LOCAL",
+     "amount": 15702531.0
+    },
+    {
+     "department_number": "54",
+     "department": "HOUSING AND ECONOMIC DEVELOPMT",
+     "fund_type": "CDBG",
+     "amount": 30019373.0
+    },
+    {
+     "department_number": "54",
+     "department": "HOUSING AND ECONOMIC DEVELOPMT",
+     "fund_type": "GRANTS",
+     "amount": 254315000.0
+    },
+    {
+     "department_number": "54",
+     "department": "HOUSING AND ECONOMIC DEVELOPMT",
+     "fund_type": "LOCAL",
+     "amount": 32412922.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 396939.0
+    },
+    {
+     "department_number": "56",
+     "department": "IPRA",
+     "fund_type": "LOCAL",
+     "amount": 7869091.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "GRANTS",
+     "amount": 78311000.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "LOCAL",
+     "amount": 1258306449.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 184724000.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 84761119.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "GRANTS",
+     "amount": 16974000.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "LOCAL",
+     "amount": 550222259.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "GRANTS",
+     "amount": 16326472.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "LOCAL",
+     "amount": 23711682.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "CDBG",
+     "amount": 6835678.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "LOCAL",
+     "amount": 24191566.0
+    },
+    {
+     "department_number": "70",
+     "department": "BUS AFFAIRS AND CONSUMER PROT",
+     "fund_type": "GRANTS",
+     "amount": 956000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BUS AFFAIRS AND CONSUMER PROT",
+     "fund_type": "LOCAL",
+     "amount": 13990776.0
+    },
+    {
+     "department_number": "73",
+     "department": "COMM ANIMAL CARE AND CONTROL",
+     "fund_type": "GRANTS",
+     "amount": 79000.0
+    },
+    {
+     "department_number": "73",
+     "department": "COMM ANIMAL CARE AND CONTROL",
+     "fund_type": "LOCAL",
+     "amount": 4150272.0
+    },
+    {
+     "department_number": "77",
+     "department": "LICENSE APPEAL COMMISSION",
+     "fund_type": "LOCAL",
+     "amount": 169341.0
+    },
+    {
+     "department_number": "78",
+     "department": "BOARD OF ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 791164.0
+    },
+    {
+     "department_number": "81",
+     "department": "DEPT STREETS AND SANITATION",
+     "fund_type": "LOCAL",
+     "amount": 240674676.0
+    },
+    {
+     "department_number": "84",
+     "department": "CHICAGO DEPT OF TRANSPORTATION",
+     "fund_type": "GRANTS",
+     "amount": 512506000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CHICAGO DEPT OF TRANSPORTATION",
+     "fund_type": "LOCAL",
+     "amount": 124104958.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "GRANTS",
+     "amount": 262052000.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "LOCAL",
+     "amount": 377517023.0
+    },
+    {
+     "department_number": "88",
+     "department": "DEPT OF WATER MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 692000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DEPT OF WATER MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 254954096.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "GRANTS",
+     "amount": 18197000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "LOCAL",
+     "amount": 49798789.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 3085912201.0
+    }
+   ]
+  },
+  "2013": {
+   "dataset_id": "b24i-nwag",
+   "title": "Budget - 2013 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2012-11-29",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "GRANTS",
+     "amount": 2823515.0
+    },
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "LOCAL",
+     "amount": 6173950.0
+    },
+    {
+     "department_number": "15",
+     "department": "CITY COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 26722154.0
+    },
+    {
+     "department_number": "23",
+     "department": "CULTURAL AFFAIRS SPECIAL EVENT",
+     "fund_type": "GRANTS",
+     "amount": 1584000.0
+    },
+    {
+     "department_number": "23",
+     "department": "CULTURAL AFFAIRS SPECIAL EVENT",
+     "fund_type": "LOCAL",
+     "amount": 31981927.0
+    },
+    {
+     "department_number": "25",
+     "department": "CITY CLERK",
+     "fund_type": "LOCAL",
+     "amount": 8978015.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "CDBG",
+     "amount": 1482256.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "GRANTS",
+     "amount": 430168.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "LOCAL",
+     "amount": 75966833.0
+    },
+    {
+     "department_number": "28",
+     "department": "CITY TREASURER",
+     "fund_type": "LOCAL",
+     "amount": 2414890.0
+    },
+    {
+     "department_number": "3",
+     "department": "IG",
+     "fund_type": "LOCAL",
+     "amount": 5769239.0
+    },
+    {
+     "department_number": "30",
+     "department": "DEPT OF ADMINISTRATIVE HEARING",
+     "fund_type": "LOCAL",
+     "amount": 7335668.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "CDBG",
+     "amount": 1816789.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "LOCAL",
+     "amount": 34735217.0
+    },
+    {
+     "department_number": "33",
+     "department": "DEPARTMENT OF HUMAN RESOURCES",
+     "fund_type": "LOCAL",
+     "amount": 6060229.0
+    },
+    {
+     "department_number": "35",
+     "department": "DEPARTMENT OF PROCUREMENT SERV",
+     "fund_type": "LOCAL",
+     "amount": 7762551.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MGMT",
+     "fund_type": "CDBG",
+     "amount": 137285.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MGMT",
+     "fund_type": "GRANTS",
+     "amount": 12723078.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MGMT",
+     "fund_type": "LOCAL",
+     "amount": 308502709.0
+    },
+    {
+     "department_number": "39",
+     "department": "BOARD OF ELECTION COMMISSIONER",
+     "fund_type": "LOCAL",
+     "amount": 8722360.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "CDBG",
+     "amount": 9136284.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "GRANTS",
+     "amount": 121695153.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "LOCAL",
+     "amount": 29317363.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "CDBG",
+     "amount": 1229562.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "LOCAL",
+     "amount": 1126567.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "CDBG",
+     "amount": 2687050.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "GRANTS",
+     "amount": 1120000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "LOCAL",
+     "amount": 1124981.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "CDBG",
+     "amount": 3320537.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 11741752.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 1926539.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "CDBG",
+     "amount": 24864960.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "GRANTS",
+     "amount": 256477832.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "LOCAL",
+     "amount": 16912015.0
+    },
+    {
+     "department_number": "54",
+     "department": "HOUSING AND ECONOMIC DEVELOPMT",
+     "fund_type": "CDBG",
+     "amount": 30347917.0
+    },
+    {
+     "department_number": "54",
+     "department": "HOUSING AND ECONOMIC DEVELOPMT",
+     "fund_type": "GRANTS",
+     "amount": 132666000.0
+    },
+    {
+     "department_number": "54",
+     "department": "HOUSING AND ECONOMIC DEVELOPMT",
+     "fund_type": "LOCAL",
+     "amount": 28744259.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 434130.0
+    },
+    {
+     "department_number": "56",
+     "department": "IPRA",
+     "fund_type": "LOCAL",
+     "amount": 8293094.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "GRANTS",
+     "amount": 72219000.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "LOCAL",
+     "amount": 1271147935.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 147031655.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 84185313.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "GRANTS",
+     "amount": 9315000.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "LOCAL",
+     "amount": 554855992.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "GRANTS",
+     "amount": 3537847.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "LOCAL",
+     "amount": 30912045.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "CDBG",
+     "amount": 6568360.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "LOCAL",
+     "amount": 25622542.0
+    },
+    {
+     "department_number": "70",
+     "department": "BUS AFFAIRS AND CONSUMER PROT",
+     "fund_type": "GRANTS",
+     "amount": 957000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BUS AFFAIRS AND CONSUMER PROT",
+     "fund_type": "LOCAL",
+     "amount": 17843661.0
+    },
+    {
+     "department_number": "73",
+     "department": "COMM ANIMAL CARE AND CONTROL",
+     "fund_type": "LOCAL",
+     "amount": 4992064.0
+    },
+    {
+     "department_number": "77",
+     "department": "LICENSE APPEAL COMMISSION",
+     "fund_type": "LOCAL",
+     "amount": 168295.0
+    },
+    {
+     "department_number": "78",
+     "department": "BOARD OF ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 770177.0
+    },
+    {
+     "department_number": "81",
+     "department": "DEPT STREETS AND SANITATION",
+     "fund_type": "LOCAL",
+     "amount": 260795393.0
+    },
+    {
+     "department_number": "84",
+     "department": "CHICAGO DEPT OF TRANSPORTATION",
+     "fund_type": "GRANTS",
+     "amount": 515597000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CHICAGO DEPT OF TRANSPORTATION",
+     "fund_type": "LOCAL",
+     "amount": 127202621.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "GRANTS",
+     "amount": 418163000.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "LOCAL",
+     "amount": 394965973.0
+    },
+    {
+     "department_number": "88",
+     "department": "DEPT OF WATER MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 263158827.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "GRANTS",
+     "amount": 17159000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "LOCAL",
+     "amount": 50987594.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 3231890878.0
+    }
+   ]
+  },
+  "2014": {
+   "dataset_id": "ub6s-xy6e",
+   "title": "Budget - 2014 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2013-12-03",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "GRANTS",
+     "amount": 2620115.0
+    },
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "LOCAL",
+     "amount": 6641477.0
+    },
+    {
+     "department_number": "15",
+     "department": "CITY COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 26834029.0
+    },
+    {
+     "department_number": "23",
+     "department": "CULTURAL AFFAIRS SPECIAL EVENT",
+     "fund_type": "GRANTS",
+     "amount": 2509000.0
+    },
+    {
+     "department_number": "23",
+     "department": "CULTURAL AFFAIRS SPECIAL EVENT",
+     "fund_type": "LOCAL",
+     "amount": 31569133.0
+    },
+    {
+     "department_number": "25",
+     "department": "CITY CLERK",
+     "fund_type": "LOCAL",
+     "amount": 10000843.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "CDBG",
+     "amount": 1451025.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "GRANTS",
+     "amount": 431483.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "LOCAL",
+     "amount": 76971965.0
+    },
+    {
+     "department_number": "28",
+     "department": "CITY TREASURER",
+     "fund_type": "LOCAL",
+     "amount": 2497474.0
+    },
+    {
+     "department_number": "3",
+     "department": "IG",
+     "fund_type": "LOCAL",
+     "amount": 5769239.0
+    },
+    {
+     "department_number": "30",
+     "department": "DEPT OF ADMINISTRATIVE HEARING",
+     "fund_type": "LOCAL",
+     "amount": 7835668.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "CDBG",
+     "amount": 1799052.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "LOCAL",
+     "amount": 34665575.0
+    },
+    {
+     "department_number": "33",
+     "department": "DEPARTMENT OF HUMAN RESOURCES",
+     "fund_type": "LOCAL",
+     "amount": 5847162.0
+    },
+    {
+     "department_number": "35",
+     "department": "DEPARTMENT OF PROCUREMENT SERV",
+     "fund_type": "LOCAL",
+     "amount": 7861107.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MGMT",
+     "fund_type": "CDBG",
+     "amount": 134595.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MGMT",
+     "fund_type": "GRANTS",
+     "amount": 5219773.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MGMT",
+     "fund_type": "LOCAL",
+     "amount": 326928180.0
+    },
+    {
+     "department_number": "39",
+     "department": "BOARD OF ELECTION COMMISSIONER",
+     "fund_type": "LOCAL",
+     "amount": 11875547.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "CDBG",
+     "amount": 12138637.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "GRANTS",
+     "amount": 111878506.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "LOCAL",
+     "amount": 28127328.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "CDBG",
+     "amount": 1059809.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "LOCAL",
+     "amount": 1114956.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "CDBG",
+     "amount": 2926048.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "GRANTS",
+     "amount": 1216000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "LOCAL",
+     "amount": 1186729.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "CDBG",
+     "amount": 3630231.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 3177329.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 2255882.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "CDBG",
+     "amount": 26430407.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "GRANTS",
+     "amount": 244506517.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "LOCAL",
+     "amount": 53753119.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "CDBG",
+     "amount": 32841023.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "GRANTS",
+     "amount": 89926000.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "LOCAL",
+     "amount": 31035629.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 434083.0
+    },
+    {
+     "department_number": "56",
+     "department": "IPRA",
+     "fund_type": "LOCAL",
+     "amount": 8293507.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "CDBG",
+     "amount": 2265108.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "GRANTS",
+     "amount": 56257000.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "LOCAL",
+     "amount": 1312988941.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 116544783.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 85975856.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "GRANTS",
+     "amount": 9607000.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "LOCAL",
+     "amount": 568396265.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "GRANTS",
+     "amount": 2891494.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "LOCAL",
+     "amount": 33141080.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "CDBG",
+     "amount": 6546065.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "LOCAL",
+     "amount": 25854087.0
+    },
+    {
+     "department_number": "70",
+     "department": "BUS AFFAIRS AND CONSUMER PROT",
+     "fund_type": "GRANTS",
+     "amount": 985000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BUS AFFAIRS AND CONSUMER PROT",
+     "fund_type": "LOCAL",
+     "amount": 18686485.0
+    },
+    {
+     "department_number": "73",
+     "department": "COMM ANIMAL CARE AND CONTROL",
+     "fund_type": "GRANTS",
+     "amount": 2028000.0
+    },
+    {
+     "department_number": "73",
+     "department": "COMM ANIMAL CARE AND CONTROL",
+     "fund_type": "LOCAL",
+     "amount": 5350749.0
+    },
+    {
+     "department_number": "77",
+     "department": "LICENSE APPEAL COMMISSION",
+     "fund_type": "LOCAL",
+     "amount": 168295.0
+    },
+    {
+     "department_number": "78",
+     "department": "BOARD OF ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 775383.0
+    },
+    {
+     "department_number": "81",
+     "department": "DEPT STREETS AND SANITATION",
+     "fund_type": "CDBG",
+     "amount": 6000000.0
+    },
+    {
+     "department_number": "81",
+     "department": "DEPT STREETS AND SANITATION",
+     "fund_type": "LOCAL",
+     "amount": 252155839.0
+    },
+    {
+     "department_number": "84",
+     "department": "CHICAGO DEPT OF TRANSPORTATION",
+     "fund_type": "GRANTS",
+     "amount": 544441000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CHICAGO DEPT OF TRANSPORTATION",
+     "fund_type": "LOCAL",
+     "amount": 128804833.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "GRANTS",
+     "amount": 396463000.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "LOCAL",
+     "amount": 422106128.0
+    },
+    {
+     "department_number": "88",
+     "department": "DEPT OF WATER MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 7000000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DEPT OF WATER MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 265763920.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "GRANTS",
+     "amount": 17232000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "LOCAL",
+     "amount": 51317837.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 3549570670.0
+    }
+   ]
+  },
+  "2015": {
+   "dataset_id": "qnek-cfpp",
+   "title": "Budget - 2015 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2014-11-19",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "GRANTS",
+     "amount": 2858580.0
+    },
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "LOCAL",
+     "amount": 6675600.0
+    },
+    {
+     "department_number": "15",
+     "department": "CITY COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 26922907.0
+    },
+    {
+     "department_number": "23",
+     "department": "CULTURAL AFFAIRS SPECIAL EVENT",
+     "fund_type": "GRANTS",
+     "amount": 2409000.0
+    },
+    {
+     "department_number": "23",
+     "department": "CULTURAL AFFAIRS SPECIAL EVENT",
+     "fund_type": "LOCAL",
+     "amount": 30169499.0
+    },
+    {
+     "department_number": "25",
+     "department": "CITY CLERK",
+     "fund_type": "LOCAL",
+     "amount": 9985202.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "CDBG",
+     "amount": 1445750.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "GRANTS",
+     "amount": 2944392.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "LOCAL",
+     "amount": 81413360.0
+    },
+    {
+     "department_number": "28",
+     "department": "CITY TREASURER",
+     "fund_type": "LOCAL",
+     "amount": 2528177.0
+    },
+    {
+     "department_number": "3",
+     "department": "IG",
+     "fund_type": "LOCAL",
+     "amount": 5956603.0
+    },
+    {
+     "department_number": "30",
+     "department": "DEPT OF ADMINISTRATIVE HEARING",
+     "fund_type": "LOCAL",
+     "amount": 7965375.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "CDBG",
+     "amount": 1774938.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "LOCAL",
+     "amount": 34853355.0
+    },
+    {
+     "department_number": "33",
+     "department": "DEPARTMENT OF HUMAN RESOURCES",
+     "fund_type": "LOCAL",
+     "amount": 5921979.0
+    },
+    {
+     "department_number": "35",
+     "department": "DEPARTMENT OF PROCUREMENT SERV",
+     "fund_type": "LOCAL",
+     "amount": 7974704.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MGMT",
+     "fund_type": "CDBG",
+     "amount": 140357.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MGMT",
+     "fund_type": "GRANTS",
+     "amount": 5263307.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MGMT",
+     "fund_type": "LOCAL",
+     "amount": 336253240.0
+    },
+    {
+     "department_number": "39",
+     "department": "BOARD OF ELECTION COMMISSIONER",
+     "fund_type": "LOCAL",
+     "amount": 25555957.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "CDBG",
+     "amount": 11926768.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "GRANTS",
+     "amount": 108476627.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "LOCAL",
+     "amount": 29507430.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "CDBG",
+     "amount": 1148357.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "LOCAL",
+     "amount": 1117832.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "CDBG",
+     "amount": 3096915.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "GRANTS",
+     "amount": 885000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MAYORS OFFICE-DISABILITIES",
+     "fund_type": "LOCAL",
+     "amount": 1147191.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "CDBG",
+     "amount": 3509182.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 22742315.0
+    },
+    {
+     "department_number": "5",
+     "department": "OFFICE OF BUDGET & MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 2264908.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "CDBG",
+     "amount": 25672715.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "GRANTS",
+     "amount": 244949976.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "LOCAL",
+     "amount": 61709968.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "CDBG",
+     "amount": 31544388.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "GRANTS",
+     "amount": 81671000.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "LOCAL",
+     "amount": 40642605.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 428955.0
+    },
+    {
+     "department_number": "56",
+     "department": "IPRA",
+     "fund_type": "LOCAL",
+     "amount": 8452010.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "GRANTS",
+     "amount": 53924000.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "LOCAL",
+     "amount": 1398129309.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 116425105.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 86067796.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "GRANTS",
+     "amount": 7491000.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "LOCAL",
+     "amount": 589419021.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "GRANTS",
+     "amount": 3229698.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "LOCAL",
+     "amount": 35169594.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "CDBG",
+     "amount": 6640630.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "GRANTS",
+     "amount": 3546000.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPT OF BUILDINGS",
+     "fund_type": "LOCAL",
+     "amount": 26674227.0
+    },
+    {
+     "department_number": "70",
+     "department": "BUS AFFAIRS AND CONSUMER PROT",
+     "fund_type": "GRANTS",
+     "amount": 918000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BUS AFFAIRS AND CONSUMER PROT",
+     "fund_type": "LOCAL",
+     "amount": 18404701.0
+    },
+    {
+     "department_number": "73",
+     "department": "COMM ANIMAL CARE AND CONTROL",
+     "fund_type": "LOCAL",
+     "amount": 5596839.0
+    },
+    {
+     "department_number": "77",
+     "department": "LICENSE APPEAL COMMISSION",
+     "fund_type": "LOCAL",
+     "amount": 169617.0
+    },
+    {
+     "department_number": "78",
+     "department": "BOARD OF ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 845937.0
+    },
+    {
+     "department_number": "81",
+     "department": "DEPT STREETS AND SANITATION",
+     "fund_type": "CDBG",
+     "amount": 7600000.0
+    },
+    {
+     "department_number": "81",
+     "department": "DEPT STREETS AND SANITATION",
+     "fund_type": "LOCAL",
+     "amount": 251515234.0
+    },
+    {
+     "department_number": "84",
+     "department": "CHICAGO DEPT OF TRANSPORTATION",
+     "fund_type": "GRANTS",
+     "amount": 451063000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CHICAGO DEPT OF TRANSPORTATION",
+     "fund_type": "LOCAL",
+     "amount": 147223083.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "GRANTS",
+     "amount": 301054000.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "LOCAL",
+     "amount": 437272816.0
+    },
+    {
+     "department_number": "88",
+     "department": "DEPT OF WATER MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 44509000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DEPT OF WATER MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 268307922.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "GRANTS",
+     "amount": 19207000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "LOCAL",
+     "amount": 54087670.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 3940708377.0
+    }
+   ]
+  },
+  "2016": {
+   "dataset_id": "36y7-5nnf",
+   "title": "Budget - 2016 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2015-10-29",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "GRANTS",
+     "amount": 2692887.0
+    },
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "LOCAL",
+     "amount": 6827353.0
+    },
+    {
+     "department_number": "15",
+     "department": "CITY COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 27324660.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "GRANTS",
+     "amount": 2777000.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "LOCAL",
+     "amount": 29904902.0
+    },
+    {
+     "department_number": "25",
+     "department": "CITY CLERK",
+     "fund_type": "LOCAL",
+     "amount": 10047352.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "CDBG",
+     "amount": 1217152.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "GRANTS",
+     "amount": 1475796.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "LOCAL",
+     "amount": 80255096.0
+    },
+    {
+     "department_number": "28",
+     "department": "CITY TREASURER",
+     "fund_type": "LOCAL",
+     "amount": 4188955.0
+    },
+    {
+     "department_number": "3",
+     "department": "OIG",
+     "fund_type": "LOCAL",
+     "amount": 6010913.0
+    },
+    {
+     "department_number": "30",
+     "department": "ADMINISTRATIVE HEARINGS",
+     "fund_type": "LOCAL",
+     "amount": 8188136.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "CDBG",
+     "amount": 1798883.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "LOCAL",
+     "amount": 35246510.0
+    },
+    {
+     "department_number": "33",
+     "department": "DEPARTMENT OF HUMAN RESOURCES",
+     "fund_type": "LOCAL",
+     "amount": 6603819.0
+    },
+    {
+     "department_number": "35",
+     "department": "PROCUREMENT SERVICES",
+     "fund_type": "LOCAL",
+     "amount": 7859038.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MANAGEMENT",
+     "fund_type": "CDBG",
+     "amount": 151963.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 3703000.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 329466004.0
+    },
+    {
+     "department_number": "39",
+     "department": "BOARD OF ELECTION COMMISSIONER",
+     "fund_type": "LOCAL",
+     "amount": 14763549.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "CDBG",
+     "amount": 11455346.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "GRANTS",
+     "amount": 110599214.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "LOCAL",
+     "amount": 30426427.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "CDBG",
+     "amount": 1157531.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "LOCAL",
+     "amount": 1155877.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "CDBG",
+     "amount": 3089231.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "GRANTS",
+     "amount": 986000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "LOCAL",
+     "amount": 1449869.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "CDBG",
+     "amount": 3561863.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "GRANTS",
+     "amount": 10634260.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "LOCAL",
+     "amount": 2621599.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "CDBG",
+     "amount": 24659854.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "GRANTS",
+     "amount": 260734610.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "LOCAL",
+     "amount": 64014154.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "CDBG",
+     "amount": 28809776.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "GRANTS",
+     "amount": 70255000.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "LOCAL",
+     "amount": 42150510.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 396841.0
+    },
+    {
+     "department_number": "56",
+     "department": "IPRA",
+     "fund_type": "LOCAL",
+     "amount": 8460483.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "GRANTS",
+     "amount": 42469000.0
+    },
+    {
+     "department_number": "57",
+     "department": "DEPARTMENT OF POLICE",
+     "fund_type": "LOCAL",
+     "amount": 1410030521.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 128518853.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 101430024.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "GRANTS",
+     "amount": 7713000.0
+    },
+    {
+     "department_number": "59",
+     "department": "FIRE DEPARTMENT",
+     "fund_type": "LOCAL",
+     "amount": 613354818.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "GRANTS",
+     "amount": 2972380.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "LOCAL",
+     "amount": 25508641.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPARTMENT OF BUILDINGS",
+     "fund_type": "CDBG",
+     "amount": 6738401.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPARTMENT OF BUILDINGS",
+     "fund_type": "LOCAL",
+     "amount": 31688388.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "GRANTS",
+     "amount": 980000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "LOCAL",
+     "amount": 18548793.0
+    },
+    {
+     "department_number": "73",
+     "department": "ANIMAL CARE AND CONTROL",
+     "fund_type": "LOCAL",
+     "amount": 5703307.0
+    },
+    {
+     "department_number": "77",
+     "department": "LICENSE APPEAL COMMISSION",
+     "fund_type": "LOCAL",
+     "amount": 176640.0
+    },
+    {
+     "department_number": "78",
+     "department": "BOARD OF ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 857827.0
+    },
+    {
+     "department_number": "81",
+     "department": "STREETS AND SANITATION",
+     "fund_type": "LOCAL",
+     "amount": 256230409.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "GRANTS",
+     "amount": 430088000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "LOCAL",
+     "amount": 151268067.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "GRANTS",
+     "amount": 273300000.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "LOCAL",
+     "amount": 452273121.0
+    },
+    {
+     "department_number": "88",
+     "department": "WATER MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 49475000.0
+    },
+    {
+     "department_number": "88",
+     "department": "WATER MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 269387487.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "GRANTS",
+     "amount": 19780000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "LOCAL",
+     "amount": 56009291.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 4444730619.0
+    }
+   ]
+  },
+  "2017": {
+   "dataset_id": "7jem-9wyw",
+   "title": "Budget - 2017 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2016-11-15",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "GRANTS",
+     "amount": 840591.0
+    },
+    {
+     "department_number": "1",
+     "department": "OFFICE OF THE MAYOR",
+     "fund_type": "LOCAL",
+     "amount": 6948969.0
+    },
+    {
+     "department_number": "15",
+     "department": "CITY COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 27263008.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "GRANTS",
+     "amount": 2026000.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "LOCAL",
+     "amount": 31292551.0
+    },
+    {
+     "department_number": "25",
+     "department": "CITY CLERK",
+     "fund_type": "LOCAL",
+     "amount": 10021699.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "CDBG",
+     "amount": 1229158.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "GRANTS",
+     "amount": 1295543.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "LOCAL",
+     "amount": 83400192.0
+    },
+    {
+     "department_number": "28",
+     "department": "CITY TREASURER",
+     "fund_type": "LOCAL",
+     "amount": 4071831.0
+    },
+    {
+     "department_number": "3",
+     "department": "OIG",
+     "fund_type": "LOCAL",
+     "amount": 8641428.0
+    },
+    {
+     "department_number": "30",
+     "department": "ADMINISTRATIVE HEARINGS",
+     "fund_type": "LOCAL",
+     "amount": 8591069.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "CDBG",
+     "amount": 1784885.0
+    },
+    {
+     "department_number": "31",
+     "department": "DEPARTMENT OF LAW",
+     "fund_type": "LOCAL",
+     "amount": 36354634.0
+    },
+    {
+     "department_number": "33",
+     "department": "DEPARTMENT OF HUMAN RESOURCES",
+     "fund_type": "LOCAL",
+     "amount": 7258896.0
+    },
+    {
+     "department_number": "35",
+     "department": "PROCUREMENT SERVICES",
+     "fund_type": "LOCAL",
+     "amount": 8698219.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MANAGEMENT",
+     "fund_type": "CDBG",
+     "amount": 156929.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 4952000.0
+    },
+    {
+     "department_number": "38",
+     "department": "FLEET AND FACILITY MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 338839980.0
+    },
+    {
+     "department_number": "39",
+     "department": "BOARD OF ELECTION COMMISSIONER",
+     "fund_type": "LOCAL",
+     "amount": 11624299.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "CDBG",
+     "amount": 11731412.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "GRANTS",
+     "amount": 108253681.0
+    },
+    {
+     "department_number": "41",
+     "department": "DEPARTMENT OF PUBLIC HEALTH",
+     "fund_type": "LOCAL",
+     "amount": 31990357.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "CDBG",
+     "amount": 1268746.0
+    },
+    {
+     "department_number": "45",
+     "department": "COMMISSION ON HUMAN RELATIONS",
+     "fund_type": "LOCAL",
+     "amount": 1165519.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "CDBG",
+     "amount": 2974252.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "GRANTS",
+     "amount": 960000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "LOCAL",
+     "amount": 1414445.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "CDBG",
+     "amount": 3684180.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "GRANTS",
+     "amount": 4449409.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "LOCAL",
+     "amount": 3197098.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "CDBG",
+     "amount": 24071686.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "GRANTS",
+     "amount": 303252023.0
+    },
+    {
+     "department_number": "50",
+     "department": "FAMILY AND SUPPORT SERVICES",
+     "fund_type": "LOCAL",
+     "amount": 76435254.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "CDBG",
+     "amount": 27232478.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "GRANTS",
+     "amount": 86648000.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "LOCAL",
+     "amount": 62176967.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 473644.0
+    },
+    {
+     "department_number": "56",
+     "department": "IPRA",
+     "fund_type": "LOCAL",
+     "amount": 2896323.0
+    },
+    {
+     "department_number": "57",
+     "department": "CHICAGO POLICE DEPARTMENT",
+     "fund_type": "GRANTS",
+     "amount": 34177000.0
+    },
+    {
+     "department_number": "57",
+     "department": "CHICAGO POLICE DEPARTMENT",
+     "fund_type": "LOCAL",
+     "amount": 1459951777.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 125675000.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 116826348.0
+    },
+    {
+     "department_number": "59",
+     "department": "CHICAGO FIRE DEPARTMENT",
+     "fund_type": "GRANTS",
+     "amount": 14779000.0
+    },
+    {
+     "department_number": "59",
+     "department": "CHICAGO FIRE DEPARTMENT",
+     "fund_type": "LOCAL",
+     "amount": 621906110.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "GRANTS",
+     "amount": 2492753.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "LOCAL",
+     "amount": 27598214.0
+    },
+    {
+     "department_number": "60",
+     "department": "COPA",
+     "fund_type": "LOCAL",
+     "amount": 7317232.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPARTMENT OF BUILDINGS",
+     "fund_type": "CDBG",
+     "amount": 6981274.0
+    },
+    {
+     "department_number": "67",
+     "department": "DEPARTMENT OF BUILDINGS",
+     "fund_type": "LOCAL",
+     "amount": 31313748.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "GRANTS",
+     "amount": 940000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "LOCAL",
+     "amount": 18736601.0
+    },
+    {
+     "department_number": "73",
+     "department": "ANIMAL CARE AND CONTROL",
+     "fund_type": "LOCAL",
+     "amount": 6340736.0
+    },
+    {
+     "department_number": "77",
+     "department": "LICENSE APPEAL COMMISSION",
+     "fund_type": "LOCAL",
+     "amount": 179427.0
+    },
+    {
+     "department_number": "78",
+     "department": "BOARD OF ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 825807.0
+    },
+    {
+     "department_number": "81",
+     "department": "STREETS AND SANITATION",
+     "fund_type": "LOCAL",
+     "amount": 256950967.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "GRANTS",
+     "amount": 455509000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "LOCAL",
+     "amount": 165868879.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "GRANTS",
+     "amount": 348251000.0
+    },
+    {
+     "department_number": "85",
+     "department": "DEPARTMENT OF AVIATION",
+     "fund_type": "LOCAL",
+     "amount": 484075662.0
+    },
+    {
+     "department_number": "88",
+     "department": "WATER MANAGEMENT",
+     "fund_type": "GRANTS",
+     "amount": 34594000.0
+    },
+    {
+     "department_number": "88",
+     "department": "WATER MANAGEMENT",
+     "fund_type": "LOCAL",
+     "amount": 280124034.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "GRANTS",
+     "amount": 18946000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CHICAGO PUBLIC LIBRARY",
+     "fund_type": "LOCAL",
+     "amount": 56653810.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 4750898266.0
+    }
+   ]
+  },
+  "2018": {
+   "dataset_id": "6g7p-xnsy",
+   "title": "Budget - 2018 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2017-11-22",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "MAYOR",
+     "fund_type": "GRANTS",
+     "amount": 478000.0
+    },
+    {
+     "department_number": "1",
+     "department": "MAYOR",
+     "fund_type": "LOCAL",
+     "amount": 7226181.0
+    },
+    {
+     "department_number": "15",
+     "department": "CITY COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 27427115.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "GRANTS",
+     "amount": 1842000.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "LOCAL",
+     "amount": 31305199.0
+    },
+    {
+     "department_number": "25",
+     "department": "CITY CLERK",
+     "fund_type": "LOCAL",
+     "amount": 10696620.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "CDBG",
+     "amount": 1229158.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "GRANTS",
+     "amount": 311546.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "LOCAL",
+     "amount": 84141420.0
+    },
+    {
+     "department_number": "28",
+     "department": "TREASURER",
+     "fund_type": "LOCAL",
+     "amount": 4161578.0
+    },
+    {
+     "department_number": "3",
+     "department": "OIG",
+     "fund_type": "LOCAL",
+     "amount": 8889857.0
+    },
+    {
+     "department_number": "30",
+     "department": "ADMINISTRATIVE HEARINGS",
+     "fund_type": "LOCAL",
+     "amount": 8532654.0
+    },
+    {
+     "department_number": "31",
+     "department": "LAW",
+     "fund_type": "CDBG",
+     "amount": 1688869.0
+    },
+    {
+     "department_number": "31",
+     "department": "LAW",
+     "fund_type": "LOCAL",
+     "amount": 37028108.0
+    },
+    {
+     "department_number": "33",
+     "department": "DHR",
+     "fund_type": "LOCAL",
+     "amount": 7403234.0
+    },
+    {
+     "department_number": "35",
+     "department": "DPS",
+     "fund_type": "GRANTS",
+     "amount": 50000.0
+    },
+    {
+     "department_number": "35",
+     "department": "DPS",
+     "fund_type": "LOCAL",
+     "amount": 8858659.0
+    },
+    {
+     "department_number": "38",
+     "department": "FFM",
+     "fund_type": "CDBG",
+     "amount": 155994.0
+    },
+    {
+     "department_number": "38",
+     "department": "FFM",
+     "fund_type": "GRANTS",
+     "amount": 6446000.0
+    },
+    {
+     "department_number": "38",
+     "department": "FFM",
+     "fund_type": "LOCAL",
+     "amount": 344919700.0
+    },
+    {
+     "department_number": "39",
+     "department": "ELECTIONS",
+     "fund_type": "LOCAL",
+     "amount": 15606377.0
+    },
+    {
+     "department_number": "41",
+     "department": "HEALTH",
+     "fund_type": "CDBG",
+     "amount": 11575619.0
+    },
+    {
+     "department_number": "41",
+     "department": "HEALTH",
+     "fund_type": "GRANTS",
+     "amount": 114416000.0
+    },
+    {
+     "department_number": "41",
+     "department": "HEALTH",
+     "fund_type": "LOCAL",
+     "amount": 32916359.0
+    },
+    {
+     "department_number": "45",
+     "department": "HUMAN RELATIONS",
+     "fund_type": "CDBG",
+     "amount": 1207130.0
+    },
+    {
+     "department_number": "45",
+     "department": "HUMAN RELATIONS",
+     "fund_type": "LOCAL",
+     "amount": 1231493.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "CDBG",
+     "amount": 2997473.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "GRANTS",
+     "amount": 782000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "LOCAL",
+     "amount": 1627801.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "CDBG",
+     "amount": 3684180.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "GRANTS",
+     "amount": 2627000.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "LOCAL",
+     "amount": 3250648.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "CDBG",
+     "amount": 24036740.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "GRANTS",
+     "amount": 292244454.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "LOCAL",
+     "amount": 82036890.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "CDBG",
+     "amount": 27671161.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "GRANTS",
+     "amount": 81139000.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "LOCAL",
+     "amount": 80458334.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 473519.0
+    },
+    {
+     "department_number": "57",
+     "department": "CPD",
+     "fund_type": "GRANTS",
+     "amount": 39949000.0
+    },
+    {
+     "department_number": "57",
+     "department": "CPD",
+     "fund_type": "LOCAL",
+     "amount": 1535639780.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 153934000.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 142887019.0
+    },
+    {
+     "department_number": "59",
+     "department": "CFD",
+     "fund_type": "GRANTS",
+     "amount": 16863000.0
+    },
+    {
+     "department_number": "59",
+     "department": "CFD",
+     "fund_type": "LOCAL",
+     "amount": 625757615.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "GRANTS",
+     "amount": 459000.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "LOCAL",
+     "amount": 30356532.0
+    },
+    {
+     "department_number": "60",
+     "department": "COPA",
+     "fund_type": "LOCAL",
+     "amount": 13289393.0
+    },
+    {
+     "department_number": "67",
+     "department": "BUILDINGS",
+     "fund_type": "CDBG",
+     "amount": 6965676.0
+    },
+    {
+     "department_number": "67",
+     "department": "BUILDINGS",
+     "fund_type": "LOCAL",
+     "amount": 30451573.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "GRANTS",
+     "amount": 1259000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "LOCAL",
+     "amount": 19047192.0
+    },
+    {
+     "department_number": "73",
+     "department": "ANIMAL CARE / CONTROL",
+     "fund_type": "LOCAL",
+     "amount": 6479324.0
+    },
+    {
+     "department_number": "77",
+     "department": "LICENSE APPEAL",
+     "fund_type": "LOCAL",
+     "amount": 186667.0
+    },
+    {
+     "department_number": "78",
+     "department": "ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 833803.0
+    },
+    {
+     "department_number": "81",
+     "department": "DSS",
+     "fund_type": "LOCAL",
+     "amount": 263418415.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "GRANTS",
+     "amount": 295295000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "LOCAL",
+     "amount": 163834158.0
+    },
+    {
+     "department_number": "85",
+     "department": "AVIATION",
+     "fund_type": "GRANTS",
+     "amount": 317525000.0
+    },
+    {
+     "department_number": "85",
+     "department": "AVIATION",
+     "fund_type": "LOCAL",
+     "amount": 505565246.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "GRANTS",
+     "amount": 14300000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "LOCAL",
+     "amount": 280595925.0
+    },
+    {
+     "department_number": "91",
+     "department": "CPL",
+     "fund_type": "GRANTS",
+     "amount": 20070000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CPL",
+     "fund_type": "LOCAL",
+     "amount": 57383977.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 4836883635.0
+    }
+   ]
+  },
+  "2019": {
+   "dataset_id": "h9rt-tsn7",
+   "title": "Budget - 2019 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2018-11-15",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "MAYOR",
+     "fund_type": "GRANTS",
+     "amount": 1305000.0
+    },
+    {
+     "department_number": "1",
+     "department": "MAYOR",
+     "fund_type": "LOCAL",
+     "amount": 7719863.0
+    },
+    {
+     "department_number": "15",
+     "department": "CITY COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 28019677.0
+    },
+    {
+     "department_number": "21",
+     "department": "HOUSING",
+     "fund_type": "CDBG",
+     "amount": 29586524.0
+    },
+    {
+     "department_number": "21",
+     "department": "HOUSING",
+     "fund_type": "GRANTS",
+     "amount": 86753000.0
+    },
+    {
+     "department_number": "21",
+     "department": "HOUSING",
+     "fund_type": "LOCAL",
+     "amount": 32086428.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "GRANTS",
+     "amount": 1962000.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "LOCAL",
+     "amount": 34365399.0
+    },
+    {
+     "department_number": "25",
+     "department": "CITY CLERK",
+     "fund_type": "LOCAL",
+     "amount": 10756887.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "CDBG",
+     "amount": 1232660.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "GRANTS",
+     "amount": 345000.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "LOCAL",
+     "amount": 83741051.0
+    },
+    {
+     "department_number": "28",
+     "department": "TREASURER",
+     "fund_type": "LOCAL",
+     "amount": 4134722.0
+    },
+    {
+     "department_number": "3",
+     "department": "OIG",
+     "fund_type": "LOCAL",
+     "amount": 9563464.0
+    },
+    {
+     "department_number": "30",
+     "department": "ADMINISTRATIVE HEARINGS",
+     "fund_type": "LOCAL",
+     "amount": 8412662.0
+    },
+    {
+     "department_number": "31",
+     "department": "LAW",
+     "fund_type": "CDBG",
+     "amount": 1845892.0
+    },
+    {
+     "department_number": "31",
+     "department": "LAW",
+     "fund_type": "LOCAL",
+     "amount": 38460885.0
+    },
+    {
+     "department_number": "33",
+     "department": "DHR",
+     "fund_type": "LOCAL",
+     "amount": 7546282.0
+    },
+    {
+     "department_number": "35",
+     "department": "DPS",
+     "fund_type": "LOCAL",
+     "amount": 9422624.0
+    },
+    {
+     "department_number": "38",
+     "department": "FFM",
+     "fund_type": "CDBG",
+     "amount": 268943.0
+    },
+    {
+     "department_number": "38",
+     "department": "FFM",
+     "fund_type": "GRANTS",
+     "amount": 47015000.0
+    },
+    {
+     "department_number": "38",
+     "department": "FFM",
+     "fund_type": "LOCAL",
+     "amount": 349487315.0
+    },
+    {
+     "department_number": "39",
+     "department": "ELECTIONS",
+     "fund_type": "LOCAL",
+     "amount": 34186369.0
+    },
+    {
+     "department_number": "41",
+     "department": "HEALTH",
+     "fund_type": "CDBG",
+     "amount": 12614619.0
+    },
+    {
+     "department_number": "41",
+     "department": "HEALTH",
+     "fund_type": "GRANTS",
+     "amount": 128647000.0
+    },
+    {
+     "department_number": "41",
+     "department": "HEALTH",
+     "fund_type": "LOCAL",
+     "amount": 36003214.0
+    },
+    {
+     "department_number": "45",
+     "department": "HUMAN RELATIONS",
+     "fund_type": "CDBG",
+     "amount": 1314216.0
+    },
+    {
+     "department_number": "45",
+     "department": "HUMAN RELATIONS",
+     "fund_type": "LOCAL",
+     "amount": 1155982.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "CDBG",
+     "amount": 3096927.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "GRANTS",
+     "amount": 1148000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "LOCAL",
+     "amount": 1595158.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "CDBG",
+     "amount": 3106011.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "GRANTS",
+     "amount": 2344000.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "LOCAL",
+     "amount": 3377371.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "CDBG",
+     "amount": 24452889.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "GRANTS",
+     "amount": 515040000.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "LOCAL",
+     "amount": 94078855.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "CDBG",
+     "amount": 4028991.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "GRANTS",
+     "amount": 3869000.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "LOCAL",
+     "amount": 27184327.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 465978.0
+    },
+    {
+     "department_number": "57",
+     "department": "CPD",
+     "fund_type": "GRANTS",
+     "amount": 64323000.0
+    },
+    {
+     "department_number": "57",
+     "department": "CPD",
+     "fund_type": "LOCAL",
+     "amount": 1591679057.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 90061000.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 143799841.0
+    },
+    {
+     "department_number": "59",
+     "department": "CFD",
+     "fund_type": "GRANTS",
+     "amount": 27853000.0
+    },
+    {
+     "department_number": "59",
+     "department": "CFD",
+     "fund_type": "LOCAL",
+     "amount": 624429316.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "GRANTS",
+     "amount": 689000.0
+    },
+    {
+     "department_number": "6",
+     "department": "DOIT",
+     "fund_type": "LOCAL",
+     "amount": 31480541.0
+    },
+    {
+     "department_number": "60",
+     "department": "COPA",
+     "fund_type": "LOCAL",
+     "amount": 13851285.0
+    },
+    {
+     "department_number": "67",
+     "department": "BUILDINGS",
+     "fund_type": "CDBG",
+     "amount": 7119229.0
+    },
+    {
+     "department_number": "67",
+     "department": "BUILDINGS",
+     "fund_type": "LOCAL",
+     "amount": 30999850.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "GRANTS",
+     "amount": 2069000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "LOCAL",
+     "amount": 20130674.0
+    },
+    {
+     "department_number": "73",
+     "department": "ANIMAL CARE / CONTROL",
+     "fund_type": "LOCAL",
+     "amount": 6843307.0
+    },
+    {
+     "department_number": "77",
+     "department": "LICENSE APPEAL",
+     "fund_type": "LOCAL",
+     "amount": 185067.0
+    },
+    {
+     "department_number": "78",
+     "department": "ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 866882.0
+    },
+    {
+     "department_number": "81",
+     "department": "DSS",
+     "fund_type": "LOCAL",
+     "amount": 268026340.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "CDBG",
+     "amount": 3320099.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "GRANTS",
+     "amount": 366396000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "LOCAL",
+     "amount": 173344388.0
+    },
+    {
+     "department_number": "85",
+     "department": "AVIATION",
+     "fund_type": "GRANTS",
+     "amount": 356347000.0
+    },
+    {
+     "department_number": "85",
+     "department": "AVIATION",
+     "fund_type": "LOCAL",
+     "amount": 554942787.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "GRANTS",
+     "amount": 13861000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "LOCAL",
+     "amount": 296589401.0
+    },
+    {
+     "department_number": "91",
+     "department": "CPL",
+     "fund_type": "GRANTS",
+     "amount": 8924000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CPL",
+     "fund_type": "LOCAL",
+     "amount": 62496108.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 4947717643.0
+    }
+   ]
+  },
+  "2020": {
+   "dataset_id": "fyin-2vyd",
+   "title": "Budget - 2020 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2019-11-26",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "MAYOR",
+     "fund_type": "GRANTS",
+     "amount": 904000.0
+    },
+    {
+     "department_number": "1",
+     "department": "MAYOR",
+     "fund_type": "LOCAL",
+     "amount": 10899914.0
+    },
+    {
+     "department_number": "15",
+     "department": "CITY COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 28533636.0
+    },
+    {
+     "department_number": "21",
+     "department": "HOUSING",
+     "fund_type": "CDBG",
+     "amount": 33904441.0
+    },
+    {
+     "department_number": "21",
+     "department": "HOUSING",
+     "fund_type": "GRANTS",
+     "amount": 103745000.0
+    },
+    {
+     "department_number": "21",
+     "department": "HOUSING",
+     "fund_type": "LOCAL",
+     "amount": 61247315.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "GRANTS",
+     "amount": 3491000.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "LOCAL",
+     "amount": 40206506.0
+    },
+    {
+     "department_number": "25",
+     "department": "CITY CLERK",
+     "fund_type": "LOCAL",
+     "amount": 11262733.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "CDBG",
+     "amount": 1088325.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "GRANTS",
+     "amount": 290000.0
+    },
+    {
+     "department_number": "27",
+     "department": "FINANCE",
+     "fund_type": "LOCAL",
+     "amount": 96155706.0
+    },
+    {
+     "department_number": "28",
+     "department": "TREASURER",
+     "fund_type": "LOCAL",
+     "amount": 4124036.0
+    },
+    {
+     "department_number": "3",
+     "department": "OIG",
+     "fund_type": "LOCAL",
+     "amount": 9807374.0
+    },
+    {
+     "department_number": "30",
+     "department": "ADMINISTRATIVE HEARINGS",
+     "fund_type": "LOCAL",
+     "amount": 8259831.0
+    },
+    {
+     "department_number": "31",
+     "department": "LAW",
+     "fund_type": "CDBG",
+     "amount": 2968492.0
+    },
+    {
+     "department_number": "31",
+     "department": "LAW",
+     "fund_type": "LOCAL",
+     "amount": 38396817.0
+    },
+    {
+     "department_number": "33",
+     "department": "DHR",
+     "fund_type": "LOCAL",
+     "amount": 7365140.0
+    },
+    {
+     "department_number": "35",
+     "department": "DPS",
+     "fund_type": "LOCAL",
+     "amount": 9132947.0
+    },
+    {
+     "department_number": "38",
+     "department": "DAIS",
+     "fund_type": "CDBG",
+     "amount": 286665.0
+    },
+    {
+     "department_number": "38",
+     "department": "DAIS",
+     "fund_type": "GRANTS",
+     "amount": 45286000.0
+    },
+    {
+     "department_number": "38",
+     "department": "DAIS",
+     "fund_type": "LOCAL",
+     "amount": 390226680.0
+    },
+    {
+     "department_number": "39",
+     "department": "ELECTIONS",
+     "fund_type": "LOCAL",
+     "amount": 18377300.0
+    },
+    {
+     "department_number": "41",
+     "department": "HEALTH",
+     "fund_type": "CDBG",
+     "amount": 14118659.0
+    },
+    {
+     "department_number": "41",
+     "department": "HEALTH",
+     "fund_type": "GRANTS",
+     "amount": 152575000.0
+    },
+    {
+     "department_number": "41",
+     "department": "HEALTH",
+     "fund_type": "LOCAL",
+     "amount": 54960346.0
+    },
+    {
+     "department_number": "45",
+     "department": "HUMAN RELATIONS",
+     "fund_type": "CDBG",
+     "amount": 1864707.0
+    },
+    {
+     "department_number": "45",
+     "department": "HUMAN RELATIONS",
+     "fund_type": "LOCAL",
+     "amount": 1091268.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "CDBG",
+     "amount": 4220815.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "GRANTS",
+     "amount": 1496000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "LOCAL",
+     "amount": 1915294.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "CDBG",
+     "amount": 1811746.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "GRANTS",
+     "amount": 2254000.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "LOCAL",
+     "amount": 3342844.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "CDBG",
+     "amount": 25386296.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "GRANTS",
+     "amount": 557748000.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "LOCAL",
+     "amount": 103258106.0
+    },
+    {
+     "department_number": "51",
+     "department": "PUBLIC SAFETY ADMINISTRATION",
+     "fund_type": "GRANTS",
+     "amount": 2885000.0
+    },
+    {
+     "department_number": "51",
+     "department": "PUBLIC SAFETY ADMINISTRATION",
+     "fund_type": "LOCAL",
+     "amount": 30560047.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "CDBG",
+     "amount": 3807683.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "GRANTS",
+     "amount": 1787000.0
+    },
+    {
+     "department_number": "54",
+     "department": "PLANNING AND DEVELOPMENT",
+     "fund_type": "LOCAL",
+     "amount": 59440276.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 1101910.0
+    },
+    {
+     "department_number": "57",
+     "department": "CPD",
+     "fund_type": "GRANTS",
+     "amount": 81301000.0
+    },
+    {
+     "department_number": "57",
+     "department": "CPD",
+     "fund_type": "LOCAL",
+     "amount": 1680777349.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 68396000.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 136351050.0
+    },
+    {
+     "department_number": "59",
+     "department": "CFD",
+     "fund_type": "GRANTS",
+     "amount": 36505000.0
+    },
+    {
+     "department_number": "59",
+     "department": "CFD",
+     "fund_type": "LOCAL",
+     "amount": 637723297.0
+    },
+    {
+     "department_number": "60",
+     "department": "COPA",
+     "fund_type": "LOCAL",
+     "amount": 13753178.0
+    },
+    {
+     "department_number": "67",
+     "department": "BUILDINGS",
+     "fund_type": "CDBG",
+     "amount": 7142171.0
+    },
+    {
+     "department_number": "67",
+     "department": "BUILDINGS",
+     "fund_type": "LOCAL",
+     "amount": 29985062.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "GRANTS",
+     "amount": 7523000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "LOCAL",
+     "amount": 21018142.0
+    },
+    {
+     "department_number": "73",
+     "department": "ANIMAL CARE / CONTROL",
+     "fund_type": "LOCAL",
+     "amount": 7006449.0
+    },
+    {
+     "department_number": "77",
+     "department": "LICENSE APPEAL",
+     "fund_type": "LOCAL",
+     "amount": 188346.0
+    },
+    {
+     "department_number": "78",
+     "department": "ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 873629.0
+    },
+    {
+     "department_number": "81",
+     "department": "DSS",
+     "fund_type": "LOCAL",
+     "amount": 273635333.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "CDBG",
+     "amount": 5000000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "GRANTS",
+     "amount": 280193000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "LOCAL",
+     "amount": 182778706.0
+    },
+    {
+     "department_number": "85",
+     "department": "AVIATION",
+     "fund_type": "GRANTS",
+     "amount": 281237000.0
+    },
+    {
+     "department_number": "85",
+     "department": "AVIATION",
+     "fund_type": "LOCAL",
+     "amount": 589982092.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "CDBG",
+     "amount": 5000000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "GRANTS",
+     "amount": 11642000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "LOCAL",
+     "amount": 298429281.0
+    },
+    {
+     "department_number": "91",
+     "department": "CPL",
+     "fund_type": "GRANTS",
+     "amount": 12800000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CPL",
+     "fund_type": "LOCAL",
+     "amount": 71721915.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 5914554145.0
+    }
+   ]
+  },
+  "2021": {
+   "dataset_id": "6tbx-h7y2",
+   "title": "Budget - 2021 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2021-01-07",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "MO",
+     "fund_type": "GRANTS",
+     "amount": 1045000.0
+    },
+    {
+     "department_number": "1",
+     "department": "MO",
+     "fund_type": "LOCAL",
+     "amount": 10286422.0
+    },
+    {
+     "department_number": "15",
+     "department": "COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 28519751.0
+    },
+    {
+     "department_number": "21",
+     "department": "DOH",
+     "fund_type": "CDBG",
+     "amount": 35136034.0
+    },
+    {
+     "department_number": "21",
+     "department": "DOH",
+     "fund_type": "GRANTS",
+     "amount": 116051000.0
+    },
+    {
+     "department_number": "21",
+     "department": "DOH",
+     "fund_type": "LOCAL",
+     "amount": 39582053.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "GRANTS",
+     "amount": 5047000.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "LOCAL",
+     "amount": 20463269.0
+    },
+    {
+     "department_number": "25",
+     "department": "CLERK",
+     "fund_type": "LOCAL",
+     "amount": 10519042.0
+    },
+    {
+     "department_number": "27",
+     "department": "DOF",
+     "fund_type": "CDBG",
+     "amount": 910209.0
+    },
+    {
+     "department_number": "27",
+     "department": "DOF",
+     "fund_type": "GRANTS",
+     "amount": 1203000.0
+    },
+    {
+     "department_number": "27",
+     "department": "DOF",
+     "fund_type": "LOCAL",
+     "amount": 82504313.0
+    },
+    {
+     "department_number": "28",
+     "department": "CTO",
+     "fund_type": "LOCAL",
+     "amount": 4040902.0
+    },
+    {
+     "department_number": "3",
+     "department": "OIG",
+     "fund_type": "LOCAL",
+     "amount": 10962647.0
+    },
+    {
+     "department_number": "30",
+     "department": "DOAH",
+     "fund_type": "LOCAL",
+     "amount": 7766362.0
+    },
+    {
+     "department_number": "31",
+     "department": "LAW",
+     "fund_type": "CDBG",
+     "amount": 2939661.0
+    },
+    {
+     "department_number": "31",
+     "department": "LAW",
+     "fund_type": "LOCAL",
+     "amount": 37620600.0
+    },
+    {
+     "department_number": "33",
+     "department": "DHR",
+     "fund_type": "LOCAL",
+     "amount": 6810130.0
+    },
+    {
+     "department_number": "35",
+     "department": "DPS",
+     "fund_type": "LOCAL",
+     "amount": 8470855.0
+    },
+    {
+     "department_number": "38",
+     "department": "AIS",
+     "fund_type": "CDBG",
+     "amount": 294001.0
+    },
+    {
+     "department_number": "38",
+     "department": "AIS",
+     "fund_type": "GRANTS",
+     "amount": 63882000.0
+    },
+    {
+     "department_number": "38",
+     "department": "AIS",
+     "fund_type": "LOCAL",
+     "amount": 377318204.0
+    },
+    {
+     "department_number": "39",
+     "department": "ELECTIONS",
+     "fund_type": "GRANTS",
+     "amount": 5270000.0
+    },
+    {
+     "department_number": "39",
+     "department": "ELECTIONS",
+     "fund_type": "LOCAL",
+     "amount": 13905482.0
+    },
+    {
+     "department_number": "41",
+     "department": "CDPH",
+     "fund_type": "CDBG",
+     "amount": 14193921.0
+    },
+    {
+     "department_number": "41",
+     "department": "CDPH",
+     "fund_type": "GRANTS",
+     "amount": 447068000.0
+    },
+    {
+     "department_number": "41",
+     "department": "CDPH",
+     "fund_type": "LOCAL",
+     "amount": 57344506.0
+    },
+    {
+     "department_number": "45",
+     "department": "CCHR",
+     "fund_type": "CDBG",
+     "amount": 1730169.0
+    },
+    {
+     "department_number": "45",
+     "department": "CCHR",
+     "fund_type": "LOCAL",
+     "amount": 1065905.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "CDBG",
+     "amount": 4335095.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "GRANTS",
+     "amount": 1552000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "LOCAL",
+     "amount": 1873653.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "CDBG",
+     "amount": 1536776.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "GRANTS",
+     "amount": 122320000.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "LOCAL",
+     "amount": 3151653.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "CDBG",
+     "amount": 25507478.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "GRANTS",
+     "amount": 649160000.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "LOCAL",
+     "amount": 105822336.0
+    },
+    {
+     "department_number": "51",
+     "department": "PSA",
+     "fund_type": "GRANTS",
+     "amount": 36415000.0
+    },
+    {
+     "department_number": "51",
+     "department": "PSA",
+     "fund_type": "LOCAL",
+     "amount": 99176779.0
+    },
+    {
+     "department_number": "54",
+     "department": "DPD",
+     "fund_type": "CDBG",
+     "amount": 4042672.0
+    },
+    {
+     "department_number": "54",
+     "department": "DPD",
+     "fund_type": "GRANTS",
+     "amount": 12411000.0
+    },
+    {
+     "department_number": "54",
+     "department": "DPD",
+     "fund_type": "LOCAL",
+     "amount": 81078336.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 564945.0
+    },
+    {
+     "department_number": "57",
+     "department": "CPD",
+     "fund_type": "GRANTS",
+     "amount": 98489000.0
+    },
+    {
+     "department_number": "57",
+     "department": "CPD",
+     "fund_type": "LOCAL",
+     "amount": 1600246503.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 53939000.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 80008766.0
+    },
+    {
+     "department_number": "59",
+     "department": "CFD",
+     "fund_type": "GRANTS",
+     "amount": 54752000.0
+    },
+    {
+     "department_number": "59",
+     "department": "CFD",
+     "fund_type": "LOCAL",
+     "amount": 683605735.0
+    },
+    {
+     "department_number": "60",
+     "department": "COPA",
+     "fund_type": "LOCAL",
+     "amount": 13314826.0
+    },
+    {
+     "department_number": "67",
+     "department": "DOB",
+     "fund_type": "CDBG",
+     "amount": 7045984.0
+    },
+    {
+     "department_number": "67",
+     "department": "DOB",
+     "fund_type": "LOCAL",
+     "amount": 26358403.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "GRANTS",
+     "amount": 7523000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "LOCAL",
+     "amount": 19829831.0
+    },
+    {
+     "department_number": "73",
+     "department": "CACC",
+     "fund_type": "LOCAL",
+     "amount": 7022025.0
+    },
+    {
+     "department_number": "77",
+     "department": "LAC",
+     "fund_type": "LOCAL",
+     "amount": 191115.0
+    },
+    {
+     "department_number": "78",
+     "department": "ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 869535.0
+    },
+    {
+     "department_number": "81",
+     "department": "DSS",
+     "fund_type": "LOCAL",
+     "amount": 283104001.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "CDBG",
+     "amount": 5000000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "GRANTS",
+     "amount": 586818000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "LOCAL",
+     "amount": 178538074.0
+    },
+    {
+     "department_number": "85",
+     "department": "CDA",
+     "fund_type": "GRANTS",
+     "amount": 556416000.0
+    },
+    {
+     "department_number": "85",
+     "department": "CDA",
+     "fund_type": "LOCAL",
+     "amount": 584738450.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "CDBG",
+     "amount": 15000000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "GRANTS",
+     "amount": 14447000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "LOCAL",
+     "amount": 292076152.0
+    },
+    {
+     "department_number": "91",
+     "department": "CPL",
+     "fund_type": "GRANTS",
+     "amount": 38786000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CPL",
+     "fund_type": "LOCAL",
+     "amount": 72185841.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 5681317598.0
+    }
+   ]
+  },
+  "2022": {
+   "dataset_id": "2cr6-8u6w",
+   "title": "Budget - 2022 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2021-11-02",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "MO",
+     "fund_type": "GRANTS",
+     "amount": 433000.0
+    },
+    {
+     "department_number": "1",
+     "department": "MO",
+     "fund_type": "LOCAL",
+     "amount": 11576266.0
+    },
+    {
+     "department_number": "15",
+     "department": "COUNCIL",
+     "fund_type": "LOCAL",
+     "amount": 34607399.0
+    },
+    {
+     "department_number": "21",
+     "department": "DOH",
+     "fund_type": "CDBG",
+     "amount": 66272676.0
+    },
+    {
+     "department_number": "21",
+     "department": "DOH",
+     "fund_type": "GRANTS",
+     "amount": 279746000.0
+    },
+    {
+     "department_number": "21",
+     "department": "DOH",
+     "fund_type": "LOCAL",
+     "amount": 34099243.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "GRANTS",
+     "amount": 42054000.0
+    },
+    {
+     "department_number": "23",
+     "department": "DCASE",
+     "fund_type": "LOCAL",
+     "amount": 29179120.0
+    },
+    {
+     "department_number": "25",
+     "department": "CLERK",
+     "fund_type": "LOCAL",
+     "amount": 11872734.0
+    },
+    {
+     "department_number": "27",
+     "department": "DOF",
+     "fund_type": "CDBG",
+     "amount": 910209.0
+    },
+    {
+     "department_number": "27",
+     "department": "DOF",
+     "fund_type": "GRANTS",
+     "amount": 1203000.0
+    },
+    {
+     "department_number": "27",
+     "department": "DOF",
+     "fund_type": "LOCAL",
+     "amount": 94062318.0
+    },
+    {
+     "department_number": "28",
+     "department": "CTO",
+     "fund_type": "LOCAL",
+     "amount": 4806567.0
+    },
+    {
+     "department_number": "3",
+     "department": "OIG",
+     "fund_type": "LOCAL",
+     "amount": 14999561.0
+    },
+    {
+     "department_number": "30",
+     "department": "DOAH",
+     "fund_type": "LOCAL",
+     "amount": 8233681.0
+    },
+    {
+     "department_number": "31",
+     "department": "LAW",
+     "fund_type": "CDBG",
+     "amount": 3127404.0
+    },
+    {
+     "department_number": "31",
+     "department": "LAW",
+     "fund_type": "LOCAL",
+     "amount": 40096840.0
+    },
+    {
+     "department_number": "33",
+     "department": "DHR",
+     "fund_type": "LOCAL",
+     "amount": 7811507.0
+    },
+    {
+     "department_number": "35",
+     "department": "DPS",
+     "fund_type": "LOCAL",
+     "amount": 10284041.0
+    },
+    {
+     "department_number": "38",
+     "department": "AIS",
+     "fund_type": "CDBG",
+     "amount": 473449.0
+    },
+    {
+     "department_number": "38",
+     "department": "AIS",
+     "fund_type": "GRANTS",
+     "amount": 81451000.0
+    },
+    {
+     "department_number": "38",
+     "department": "AIS",
+     "fund_type": "LOCAL",
+     "amount": 432201282.0
+    },
+    {
+     "department_number": "39",
+     "department": "ELECTIONS",
+     "fund_type": "LOCAL",
+     "amount": 25828604.0
+    },
+    {
+     "department_number": "41",
+     "department": "CDPH",
+     "fund_type": "CDBG",
+     "amount": 16268597.0
+    },
+    {
+     "department_number": "41",
+     "department": "CDPH",
+     "fund_type": "GRANTS",
+     "amount": 921309000.0
+    },
+    {
+     "department_number": "41",
+     "department": "CDPH",
+     "fund_type": "LOCAL",
+     "amount": 64069691.0
+    },
+    {
+     "department_number": "45",
+     "department": "CCHR",
+     "fund_type": "CDBG",
+     "amount": 1795624.0
+    },
+    {
+     "department_number": "45",
+     "department": "CCHR",
+     "fund_type": "LOCAL",
+     "amount": 1153518.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "CDBG",
+     "amount": 4389796.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "GRANTS",
+     "amount": 1014000.0
+    },
+    {
+     "department_number": "48",
+     "department": "MOPD",
+     "fund_type": "LOCAL",
+     "amount": 2473477.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "CDBG",
+     "amount": 1506776.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "GRANTS",
+     "amount": 1640148000.0
+    },
+    {
+     "department_number": "5",
+     "department": "OBM",
+     "fund_type": "LOCAL",
+     "amount": 3579512.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "CDBG",
+     "amount": 26846004.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "GRANTS",
+     "amount": 775630000.0
+    },
+    {
+     "department_number": "50",
+     "department": "DFSS",
+     "fund_type": "LOCAL",
+     "amount": 108140637.0
+    },
+    {
+     "department_number": "51",
+     "department": "PSA",
+     "fund_type": "GRANTS",
+     "amount": 55604752.0
+    },
+    {
+     "department_number": "51",
+     "department": "PSA",
+     "fund_type": "LOCAL",
+     "amount": 117289982.0
+    },
+    {
+     "department_number": "54",
+     "department": "DPD",
+     "fund_type": "CDBG",
+     "amount": 3522025.0
+    },
+    {
+     "department_number": "54",
+     "department": "DPD",
+     "fund_type": "GRANTS",
+     "amount": 88053000.0
+    },
+    {
+     "department_number": "54",
+     "department": "DPD",
+     "fund_type": "LOCAL",
+     "amount": 71043838.0
+    },
+    {
+     "department_number": "55",
+     "department": "POLICE BOARD",
+     "fund_type": "LOCAL",
+     "amount": 579608.0
+    },
+    {
+     "department_number": "57",
+     "department": "CPD",
+     "fund_type": "GRANTS",
+     "amount": 151747298.0
+    },
+    {
+     "department_number": "57",
+     "department": "CPD",
+     "fund_type": "LOCAL",
+     "amount": 1747492239.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "GRANTS",
+     "amount": 43878800.0
+    },
+    {
+     "department_number": "58",
+     "department": "OEMC",
+     "fund_type": "LOCAL",
+     "amount": 77408547.0
+    },
+    {
+     "department_number": "59",
+     "department": "CFD",
+     "fund_type": "GRANTS",
+     "amount": 63708150.0
+    },
+    {
+     "department_number": "59",
+     "department": "CFD",
+     "fund_type": "LOCAL",
+     "amount": 715310326.0
+    },
+    {
+     "department_number": "60",
+     "department": "COPA",
+     "fund_type": "LOCAL",
+     "amount": 14728193.0
+    },
+    {
+     "department_number": "62",
+     "department": "CCPSA",
+     "fund_type": "LOCAL",
+     "amount": 3433907.0
+    },
+    {
+     "department_number": "67",
+     "department": "DOB",
+     "fund_type": "CDBG",
+     "amount": 7065440.0
+    },
+    {
+     "department_number": "67",
+     "department": "DOB",
+     "fund_type": "LOCAL",
+     "amount": 27810295.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "GRANTS",
+     "amount": 54902000.0
+    },
+    {
+     "department_number": "70",
+     "department": "BACP",
+     "fund_type": "LOCAL",
+     "amount": 21357143.0
+    },
+    {
+     "department_number": "73",
+     "department": "CACC",
+     "fund_type": "LOCAL",
+     "amount": 7173854.0
+    },
+    {
+     "department_number": "77",
+     "department": "LAC",
+     "fund_type": "LOCAL",
+     "amount": 197804.0
+    },
+    {
+     "department_number": "78",
+     "department": "ETHICS",
+     "fund_type": "LOCAL",
+     "amount": 919914.0
+    },
+    {
+     "department_number": "81",
+     "department": "DSS",
+     "fund_type": "GRANTS",
+     "amount": 50000.0
+    },
+    {
+     "department_number": "81",
+     "department": "DSS",
+     "fund_type": "LOCAL",
+     "amount": 307971905.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "CDBG",
+     "amount": 5000000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "GRANTS",
+     "amount": 1070077000.0
+    },
+    {
+     "department_number": "84",
+     "department": "CDOT",
+     "fund_type": "LOCAL",
+     "amount": 201420782.0
+    },
+    {
+     "department_number": "85",
+     "department": "CDA",
+     "fund_type": "GRANTS",
+     "amount": 542787000.0
+    },
+    {
+     "department_number": "85",
+     "department": "CDA",
+     "fund_type": "LOCAL",
+     "amount": 608473371.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "CDBG",
+     "amount": 30000000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "GRANTS",
+     "amount": 4553000.0
+    },
+    {
+     "department_number": "88",
+     "department": "DWM",
+     "fund_type": "LOCAL",
+     "amount": 312257100.0
+    },
+    {
+     "department_number": "91",
+     "department": "CPL",
+     "fund_type": "GRANTS",
+     "amount": 47385000.0
+    },
+    {
+     "department_number": "91",
+     "department": "CPL",
+     "fund_type": "LOCAL",
+     "amount": 82237327.0
+    },
+    {
+     "department_number": "99",
+     "department": "FINANCE GENERAL",
+     "fund_type": "LOCAL",
+     "amount": 6826778867.0
+    }
+   ]
+  },
+  "2023": {
+   "dataset_id": "xbjh-7zvh",
+   "title": "Budget - 2023 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2022-11-16",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "Office of the Mayor",
+     "fund_type": "GRANTS",
+     "amount": 3415357.0
+    },
+    {
+     "department_number": "1",
+     "department": "Office of the Mayor",
+     "fund_type": "LOCAL",
+     "amount": 11869996.0
+    },
+    {
+     "department_number": "15",
+     "department": "City Council",
+     "fund_type": "GRANTS",
+     "amount": 45000.0
+    },
+    {
+     "department_number": "15",
+     "department": "City Council",
+     "fund_type": "LOCAL",
+     "amount": 35511215.0
+    },
+    {
+     "department_number": "21",
+     "department": "Department of Housing",
+     "fund_type": "CDBG",
+     "amount": 86027492.0
+    },
+    {
+     "department_number": "21",
+     "department": "Department of Housing",
+     "fund_type": "GRANTS",
+     "amount": 201238000.0
+    },
+    {
+     "department_number": "21",
+     "department": "Department of Housing",
+     "fund_type": "LOCAL",
+     "amount": 44828676.0
+    },
+    {
+     "department_number": "23",
+     "department": "Department of Cultural Affairs and Special Events",
+     "fund_type": "GRANTS",
+     "amount": 40913000.0
+    },
+    {
+     "department_number": "23",
+     "department": "Department of Cultural Affairs and Special Events",
+     "fund_type": "LOCAL",
+     "amount": 30486885.0
+    },
+    {
+     "department_number": "25",
+     "department": "Office of City Clerk",
+     "fund_type": "LOCAL",
+     "amount": 12319291.0
+    },
+    {
+     "department_number": "27",
+     "department": "Department of Finance",
+     "fund_type": "CDBG",
+     "amount": 725270.0
+    },
+    {
+     "department_number": "27",
+     "department": "Department of Finance",
+     "fund_type": "GRANTS",
+     "amount": 2494000.0
+    },
+    {
+     "department_number": "27",
+     "department": "Department of Finance",
+     "fund_type": "LOCAL",
+     "amount": 96008728.0
+    },
+    {
+     "department_number": "28",
+     "department": "City Treasurer's Office",
+     "fund_type": "LOCAL",
+     "amount": 5712960.0
+    },
+    {
+     "department_number": "3",
+     "department": "Office of Inspector General",
+     "fund_type": "LOCAL",
+     "amount": 13036466.0
+    },
+    {
+     "department_number": "30",
+     "department": "Department of Administrative Hearings",
+     "fund_type": "LOCAL",
+     "amount": 8447480.0
+    },
+    {
+     "department_number": "31",
+     "department": "Department of Law",
+     "fund_type": "CDBG",
+     "amount": 3699892.0
+    },
+    {
+     "department_number": "31",
+     "department": "Department of Law",
+     "fund_type": "LOCAL",
+     "amount": 41941804.0
+    },
+    {
+     "department_number": "33",
+     "department": "Department of Human Resources",
+     "fund_type": "GRANTS",
+     "amount": 1710264.0
+    },
+    {
+     "department_number": "33",
+     "department": "Department of Human Resources",
+     "fund_type": "LOCAL",
+     "amount": 10340934.0
+    },
+    {
+     "department_number": "35",
+     "department": "Department of Procurement Services",
+     "fund_type": "LOCAL",
+     "amount": 12560485.0
+    },
+    {
+     "department_number": "38",
+     "department": "Department of Assets  Information  and Services",
+     "fund_type": "CDBG",
+     "amount": 520265.0
+    },
+    {
+     "department_number": "38",
+     "department": "Department of Assets  Information  and Services",
+     "fund_type": "GRANTS",
+     "amount": 74099000.0
+    },
+    {
+     "department_number": "38",
+     "department": "Department of Assets  Information  and Services",
+     "fund_type": "LOCAL",
+     "amount": 485296110.0
+    },
+    {
+     "department_number": "39",
+     "department": "Board of Election Commissioners",
+     "fund_type": "LOCAL",
+     "amount": 56602820.0
+    },
+    {
+     "department_number": "41",
+     "department": "Chicago Department of Public Health",
+     "fund_type": "CDBG",
+     "amount": 17467663.0
+    },
+    {
+     "department_number": "41",
+     "department": "Chicago Department of Public Health",
+     "fund_type": "GRANTS",
+     "amount": 884660000.0
+    },
+    {
+     "department_number": "41",
+     "department": "Chicago Department of Public Health",
+     "fund_type": "LOCAL",
+     "amount": 70270345.0
+    },
+    {
+     "department_number": "45",
+     "department": "Chicago Commission on Human Relations",
+     "fund_type": "CDBG",
+     "amount": 1951431.0
+    },
+    {
+     "department_number": "45",
+     "department": "Chicago Commission on Human Relations",
+     "fund_type": "LOCAL",
+     "amount": 1217572.0
+    },
+    {
+     "department_number": "48",
+     "department": "Mayor's Office for People with Disabilities",
+     "fund_type": "CDBG",
+     "amount": 5136590.0
+    },
+    {
+     "department_number": "48",
+     "department": "Mayor's Office for People with Disabilities",
+     "fund_type": "GRANTS",
+     "amount": 1779000.0
+    },
+    {
+     "department_number": "48",
+     "department": "Mayor's Office for People with Disabilities",
+     "fund_type": "LOCAL",
+     "amount": 2929125.0
+    },
+    {
+     "department_number": "5",
+     "department": "Office of Budget and Management",
+     "fund_type": "CDBG",
+     "amount": 326367.0
+    },
+    {
+     "department_number": "5",
+     "department": "Office of Budget and Management",
+     "fund_type": "GRANTS",
+     "amount": 242498379.0
+    },
+    {
+     "department_number": "5",
+     "department": "Office of Budget and Management",
+     "fund_type": "LOCAL",
+     "amount": 3753947.0
+    },
+    {
+     "department_number": "50",
+     "department": "Department of Family and Support Services",
+     "fund_type": "CDBG",
+     "amount": 26853106.0
+    },
+    {
+     "department_number": "50",
+     "department": "Department of Family and Support Services",
+     "fund_type": "GRANTS",
+     "amount": 766156000.0
+    },
+    {
+     "department_number": "50",
+     "department": "Department of Family and Support Services",
+     "fund_type": "LOCAL",
+     "amount": 133771246.0
+    },
+    {
+     "department_number": "51",
+     "department": "Office of Public Safety Administration",
+     "fund_type": "GRANTS",
+     "amount": 45676000.0
+    },
+    {
+     "department_number": "51",
+     "department": "Office of Public Safety Administration",
+     "fund_type": "LOCAL",
+     "amount": 134340152.0
+    },
+    {
+     "department_number": "54",
+     "department": "Department of Planning and Development",
+     "fund_type": "CDBG",
+     "amount": 3317757.0
+    },
+    {
+     "department_number": "54",
+     "department": "Department of Planning and Development",
+     "fund_type": "GRANTS",
+     "amount": 105604000.0
+    },
+    {
+     "department_number": "54",
+     "department": "Department of Planning and Development",
+     "fund_type": "LOCAL",
+     "amount": 99450444.0
+    },
+    {
+     "department_number": "55",
+     "department": "Chicago Police Board",
+     "fund_type": "LOCAL",
+     "amount": 588184.0
+    },
+    {
+     "department_number": "57",
+     "department": "Chicago Police Department",
+     "fund_type": "GRANTS",
+     "amount": 167728000.0
+    },
+    {
+     "department_number": "57",
+     "department": "Chicago Police Department",
+     "fund_type": "LOCAL",
+     "amount": 1775514055.0
+    },
+    {
+     "department_number": "58",
+     "department": "Office of Emergency Management and Communications",
+     "fund_type": "GRANTS",
+     "amount": 31281000.0
+    },
+    {
+     "department_number": "58",
+     "department": "Office of Emergency Management and Communications",
+     "fund_type": "LOCAL",
+     "amount": 77848306.0
+    },
+    {
+     "department_number": "59",
+     "department": "Chicago Fire Department",
+     "fund_type": "GRANTS",
+     "amount": 66301000.0
+    },
+    {
+     "department_number": "59",
+     "department": "Chicago Fire Department",
+     "fund_type": "LOCAL",
+     "amount": 704740777.0
+    },
+    {
+     "department_number": "60",
+     "department": "Civilian Office of Police Accountability",
+     "fund_type": "LOCAL",
+     "amount": 15036021.0
+    },
+    {
+     "department_number": "62",
+     "department": "Community Commission for Public Safety and Accountability",
+     "fund_type": "LOCAL",
+     "amount": 3184119.0
+    },
+    {
+     "department_number": "67",
+     "department": "Department of Buildings",
+     "fund_type": "CDBG",
+     "amount": 7959167.0
+    },
+    {
+     "department_number": "67",
+     "department": "Department of Buildings",
+     "fund_type": "GRANTS",
+     "amount": 229000.0
+    },
+    {
+     "department_number": "67",
+     "department": "Department of Buildings",
+     "fund_type": "LOCAL",
+     "amount": 30418294.0
+    },
+    {
+     "department_number": "70",
+     "department": "Department of Business Affairs and Consumer Protection",
+     "fund_type": "GRANTS",
+     "amount": 64232000.0
+    },
+    {
+     "department_number": "70",
+     "department": "Department of Business Affairs and Consumer Protection",
+     "fund_type": "LOCAL",
+     "amount": 22237596.0
+    },
+    {
+     "department_number": "72",
+     "department": "Office of Climate and Environmental Equity",
+     "fund_type": "LOCAL",
+     "amount": 676942.0
+    },
+    {
+     "department_number": "73",
+     "department": "Chicago Animal Care and Control",
+     "fund_type": "LOCAL",
+     "amount": 7025418.0
+    },
+    {
+     "department_number": "77",
+     "department": "License Appeal Commission",
+     "fund_type": "LOCAL",
+     "amount": 198042.0
+    },
+    {
+     "department_number": "78",
+     "department": "Board of Ethics",
+     "fund_type": "LOCAL",
+     "amount": 916559.0
+    },
+    {
+     "department_number": "81",
+     "department": "Department of Streets and Sanitation",
+     "fund_type": "GRANTS",
+     "amount": 50000.0
+    },
+    {
+     "department_number": "81",
+     "department": "Department of Streets and Sanitation",
+     "fund_type": "LOCAL",
+     "amount": 311465608.0
+    },
+    {
+     "department_number": "84",
+     "department": "Chicago Department of Transportation",
+     "fund_type": "CDBG",
+     "amount": 5543000.0
+    },
+    {
+     "department_number": "84",
+     "department": "Chicago Department of Transportation",
+     "fund_type": "GRANTS",
+     "amount": 1181257000.0
+    },
+    {
+     "department_number": "84",
+     "department": "Chicago Department of Transportation",
+     "fund_type": "LOCAL",
+     "amount": 212444996.0
+    },
+    {
+     "department_number": "85",
+     "department": "Chicago Department of Aviation",
+     "fund_type": "GRANTS",
+     "amount": 538482000.0
+    },
+    {
+     "department_number": "85",
+     "department": "Chicago Department of Aviation",
+     "fund_type": "LOCAL",
+     "amount": 663362333.0
+    },
+    {
+     "department_number": "88",
+     "department": "Department of Water Management",
+     "fund_type": "CDBG",
+     "amount": 26662000.0
+    },
+    {
+     "department_number": "88",
+     "department": "Department of Water Management",
+     "fund_type": "GRANTS",
+     "amount": 320000.0
+    },
+    {
+     "department_number": "88",
+     "department": "Department of Water Management",
+     "fund_type": "LOCAL",
+     "amount": 357368460.0
+    },
+    {
+     "department_number": "91",
+     "department": "Chicago Public Library",
+     "fund_type": "GRANTS",
+     "amount": 27602000.0
+    },
+    {
+     "department_number": "91",
+     "department": "Chicago Public Library",
+     "fund_type": "LOCAL",
+     "amount": 85769472.0
+    },
+    {
+     "department_number": "99",
+     "department": "Finance General",
+     "fund_type": "LOCAL",
+     "amount": 7761542137.0
+    }
+   ]
+  },
+  "2024": {
+   "dataset_id": "x394-e874",
+   "title": "Budget - 2024 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2023-11-21",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "Office of the Mayor",
+     "fund_type": "GRANTS",
+     "amount": 3192813.0
+    },
+    {
+     "department_number": "1",
+     "department": "Office of the Mayor",
+     "fund_type": "LOCAL",
+     "amount": 17864199.0
+    },
+    {
+     "department_number": "15",
+     "department": "City Council",
+     "fund_type": "LOCAL",
+     "amount": 36785846.0
+    },
+    {
+     "department_number": "21",
+     "department": "Department of Housing",
+     "fund_type": "CDBG",
+     "amount": 46531709.0
+    },
+    {
+     "department_number": "21",
+     "department": "Department of Housing",
+     "fund_type": "GRANTS",
+     "amount": 210696585.0
+    },
+    {
+     "department_number": "21",
+     "department": "Department of Housing",
+     "fund_type": "LOCAL",
+     "amount": 22615381.0
+    },
+    {
+     "department_number": "23",
+     "department": "Department of Cultural Affairs and Special Events",
+     "fund_type": "GRANTS",
+     "amount": 47579677.0
+    },
+    {
+     "department_number": "23",
+     "department": "Department of Cultural Affairs and Special Events",
+     "fund_type": "LOCAL",
+     "amount": 39784716.0
+    },
+    {
+     "department_number": "25",
+     "department": "Office of City Clerk",
+     "fund_type": "LOCAL",
+     "amount": 15341039.0
+    },
+    {
+     "department_number": "27",
+     "department": "Department of Finance",
+     "fund_type": "GRANTS",
+     "amount": 3103107.0
+    },
+    {
+     "department_number": "27",
+     "department": "Department of Finance",
+     "fund_type": "LOCAL",
+     "amount": 101805764.0
+    },
+    {
+     "department_number": "28",
+     "department": "City Treasurer's Office",
+     "fund_type": "LOCAL",
+     "amount": 6272699.0
+    },
+    {
+     "department_number": "3",
+     "department": "Office of Inspector General",
+     "fund_type": "LOCAL",
+     "amount": 14216049.0
+    },
+    {
+     "department_number": "30",
+     "department": "Department of Administrative Hearings",
+     "fund_type": "LOCAL",
+     "amount": 8769092.0
+    },
+    {
+     "department_number": "31",
+     "department": "Department of Law",
+     "fund_type": "LOCAL",
+     "amount": 46229759.0
+    },
+    {
+     "department_number": "33",
+     "department": "Department of Human Resources",
+     "fund_type": "GRANTS",
+     "amount": 1390801.0
+    },
+    {
+     "department_number": "33",
+     "department": "Department of Human Resources",
+     "fund_type": "LOCAL",
+     "amount": 12401508.0
+    },
+    {
+     "department_number": "35",
+     "department": "Department of Procurement Services",
+     "fund_type": "LOCAL",
+     "amount": 14605398.0
+    },
+    {
+     "department_number": "38",
+     "department": "Department of Fleet and Facility Management",
+     "fund_type": "CDBG",
+     "amount": 520265.0
+    },
+    {
+     "department_number": "38",
+     "department": "Department of Fleet and Facility Management",
+     "fund_type": "GRANTS",
+     "amount": 45970000.0
+    },
+    {
+     "department_number": "38",
+     "department": "Department of Fleet and Facility Management",
+     "fund_type": "LOCAL",
+     "amount": 484149614.0
+    },
+    {
+     "department_number": "39",
+     "department": "Board of Election Commissioners",
+     "fund_type": "LOCAL",
+     "amount": 34482421.0
+    },
+    {
+     "department_number": "41",
+     "department": "Chicago Department of Public Health",
+     "fund_type": "CDBG",
+     "amount": 17111826.0
+    },
+    {
+     "department_number": "41",
+     "department": "Chicago Department of Public Health",
+     "fund_type": "GRANTS",
+     "amount": 789697434.0
+    },
+    {
+     "department_number": "41",
+     "department": "Chicago Department of Public Health",
+     "fund_type": "LOCAL",
+     "amount": 95217506.0
+    },
+    {
+     "department_number": "45",
+     "department": "Chicago Commission on Human Relations",
+     "fund_type": "CDBG",
+     "amount": 1951431.0
+    },
+    {
+     "department_number": "45",
+     "department": "Chicago Commission on Human Relations",
+     "fund_type": "LOCAL",
+     "amount": 1378992.0
+    },
+    {
+     "department_number": "48",
+     "department": "Mayor's Office for People with Disabilities",
+     "fund_type": "CDBG",
+     "amount": 6126982.0
+    },
+    {
+     "department_number": "48",
+     "department": "Mayor's Office for People with Disabilities",
+     "fund_type": "GRANTS",
+     "amount": 6661032.0
+    },
+    {
+     "department_number": "48",
+     "department": "Mayor's Office for People with Disabilities",
+     "fund_type": "LOCAL",
+     "amount": 3496309.0
+    },
+    {
+     "department_number": "5",
+     "department": "Office of Budget and Management",
+     "fund_type": "CDBG",
+     "amount": 326367.0
+    },
+    {
+     "department_number": "5",
+     "department": "Office of Budget and Management",
+     "fund_type": "GRANTS",
+     "amount": 26327015.0
+    },
+    {
+     "department_number": "5",
+     "department": "Office of Budget and Management",
+     "fund_type": "LOCAL",
+     "amount": 4529652.0
+    },
+    {
+     "department_number": "50",
+     "department": "Department of Family and Support Services",
+     "fund_type": "CDBG",
+     "amount": 26853106.0
+    },
+    {
+     "department_number": "50",
+     "department": "Department of Family and Support Services",
+     "fund_type": "GRANTS",
+     "amount": 744867251.0
+    },
+    {
+     "department_number": "50",
+     "department": "Department of Family and Support Services",
+     "fund_type": "LOCAL",
+     "amount": 144135716.0
+    },
+    {
+     "department_number": "51",
+     "department": "Office of Public Safety Administration",
+     "fund_type": "GRANTS",
+     "amount": 43891840.0
+    },
+    {
+     "department_number": "51",
+     "department": "Office of Public Safety Administration",
+     "fund_type": "LOCAL",
+     "amount": 139098269.0
+    },
+    {
+     "department_number": "54",
+     "department": "Department of Planning and Development",
+     "fund_type": "CDBG",
+     "amount": 2325314.0
+    },
+    {
+     "department_number": "54",
+     "department": "Department of Planning and Development",
+     "fund_type": "GRANTS",
+     "amount": 89401157.0
+    },
+    {
+     "department_number": "54",
+     "department": "Department of Planning and Development",
+     "fund_type": "LOCAL",
+     "amount": 110437183.0
+    },
+    {
+     "department_number": "55",
+     "department": "Chicago Police Board",
+     "fund_type": "LOCAL",
+     "amount": 601188.0
+    },
+    {
+     "department_number": "57",
+     "department": "Chicago Police Department",
+     "fund_type": "GRANTS",
+     "amount": 208260310.0
+    },
+    {
+     "department_number": "57",
+     "department": "Chicago Police Department",
+     "fund_type": "LOCAL",
+     "amount": 1803264317.0
+    },
+    {
+     "department_number": "58",
+     "department": "Office of Emergency Management and Communications",
+     "fund_type": "GRANTS",
+     "amount": 26957000.0
+    },
+    {
+     "department_number": "58",
+     "department": "Office of Emergency Management and Communications",
+     "fund_type": "LOCAL",
+     "amount": 83197371.0
+    },
+    {
+     "department_number": "59",
+     "department": "Chicago Fire Department",
+     "fund_type": "GRANTS",
+     "amount": 79435000.0
+    },
+    {
+     "department_number": "59",
+     "department": "Chicago Fire Department",
+     "fund_type": "LOCAL",
+     "amount": 705330013.0
+    },
+    {
+     "department_number": "6",
+     "department": "Department of Technology and Innovation",
+     "fund_type": "GRANTS",
+     "amount": 26234761.0
+    },
+    {
+     "department_number": "6",
+     "department": "Department of Technology and Innovation",
+     "fund_type": "LOCAL",
+     "amount": 53784975.0
+    },
+    {
+     "department_number": "60",
+     "department": "Civilian Office of Police Accountability",
+     "fund_type": "LOCAL",
+     "amount": 16756984.0
+    },
+    {
+     "department_number": "62",
+     "department": "Community Commission for Public Safety and Accountability",
+     "fund_type": "LOCAL",
+     "amount": 4003410.0
+    },
+    {
+     "department_number": "67",
+     "department": "Department of Buildings",
+     "fund_type": "GRANTS",
+     "amount": 225000.0
+    },
+    {
+     "department_number": "67",
+     "department": "Department of Buildings",
+     "fund_type": "LOCAL",
+     "amount": 39917876.0
+    },
+    {
+     "department_number": "70",
+     "department": "Department of Business Affairs and Consumer Protection",
+     "fund_type": "GRANTS",
+     "amount": 58436374.0
+    },
+    {
+     "department_number": "70",
+     "department": "Department of Business Affairs and Consumer Protection",
+     "fund_type": "LOCAL",
+     "amount": 24184071.0
+    },
+    {
+     "department_number": "72",
+     "department": "Department of Environment",
+     "fund_type": "LOCAL",
+     "amount": 1801802.0
+    },
+    {
+     "department_number": "73",
+     "department": "Chicago Animal Care and Control",
+     "fund_type": "LOCAL",
+     "amount": 7698109.0
+    },
+    {
+     "department_number": "77",
+     "department": "License Appeal Commission",
+     "fund_type": "LOCAL",
+     "amount": 206653.0
+    },
+    {
+     "department_number": "78",
+     "department": "Board of Ethics",
+     "fund_type": "LOCAL",
+     "amount": 1019825.0
+    },
+    {
+     "department_number": "81",
+     "department": "Department of Streets and Sanitation",
+     "fund_type": "LOCAL",
+     "amount": 350228010.0
+    },
+    {
+     "department_number": "84",
+     "department": "Chicago Department of Transportation",
+     "fund_type": "GRANTS",
+     "amount": 1248415788.0
+    },
+    {
+     "department_number": "84",
+     "department": "Chicago Department of Transportation",
+     "fund_type": "LOCAL",
+     "amount": 236137055.0
+    },
+    {
+     "department_number": "85",
+     "department": "Chicago Department of Aviation",
+     "fund_type": "GRANTS",
+     "amount": 687719055.0
+    },
+    {
+     "department_number": "85",
+     "department": "Chicago Department of Aviation",
+     "fund_type": "LOCAL",
+     "amount": 736105704.0
+    },
+    {
+     "department_number": "88",
+     "department": "Department of Water Management",
+     "fund_type": "CDBG",
+     "amount": 23000000.0
+    },
+    {
+     "department_number": "88",
+     "department": "Department of Water Management",
+     "fund_type": "LOCAL",
+     "amount": 374830838.0
+    },
+    {
+     "department_number": "91",
+     "department": "Chicago Public Library",
+     "fund_type": "GRANTS",
+     "amount": 27096000.0
+    },
+    {
+     "department_number": "91",
+     "department": "Chicago Public Library",
+     "fund_type": "LOCAL",
+     "amount": 89880333.0
+    },
+    {
+     "department_number": "99",
+     "department": "Finance General",
+     "fund_type": "LOCAL",
+     "amount": 7958234354.0
+    }
+   ]
+  },
+  "2025": {
+   "dataset_id": "t59y-fr3k",
+   "title": "Budget - 2025 Budget Ordinance - Appropriations",
+   "rows_updated_at": "2024-12-23",
+   "rows": [
+    {
+     "department_number": "1",
+     "department": "Office of the Mayor",
+     "fund_type": "GRANTS",
+     "amount": 2858000.0
+    },
+    {
+     "department_number": "1",
+     "department": "Office of the Mayor",
+     "fund_type": "LOCAL",
+     "amount": 16788654.0
+    },
+    {
+     "department_number": "15",
+     "department": "City Council",
+     "fund_type": "LOCAL",
+     "amount": 36805986.0
+    },
+    {
+     "department_number": "21",
+     "department": "Department of Housing",
+     "fund_type": "CDBG",
+     "amount": 46601000.0
+    },
+    {
+     "department_number": "21",
+     "department": "Department of Housing",
+     "fund_type": "GRANTS",
+     "amount": 188736000.0
+    },
+    {
+     "department_number": "21",
+     "department": "Department of Housing",
+     "fund_type": "LOCAL",
+     "amount": 13175603.0
+    },
+    {
+     "department_number": "23",
+     "department": "Department of Cultural Affairs and Special Events",
+     "fund_type": "GRANTS",
+     "amount": 28669000.0
+    },
+    {
+     "department_number": "23",
+     "department": "Department of Cultural Affairs and Special Events",
+     "fund_type": "LOCAL",
+     "amount": 44292225.0
+    },
+    {
+     "department_number": "25",
+     "department": "Office of City Clerk",
+     "fund_type": "GRANTS",
+     "amount": 39000.0
+    },
+    {
+     "department_number": "25",
+     "department": "Office of City Clerk",
+     "fund_type": "LOCAL",
+     "amount": 15054753.0
+    },
+    {
+     "department_number": "27",
+     "department": "Department of Finance",
+     "fund_type": "GRANTS",
+     "amount": 7079000.0
+    },
+    {
+     "department_number": "27",
+     "department": "Department of Finance",
+     "fund_type": "LOCAL",
+     "amount": 105246541.0
+    },
+    {
+     "department_number": "28",
+     "department": "City Treasurer's Office",
+     "fund_type": "LOCAL",
+     "amount": 6539097.0
+    },
+    {
+     "department_number": "3",
+     "department": "Office of Inspector General",
+     "fund_type": "LOCAL",
+     "amount": 14216198.0
+    },
+    {
+     "department_number": "30",
+     "department": "Department of Administrative Hearings",
+     "fund_type": "LOCAL",
+     "amount": 8560776.0
+    },
+    {
+     "department_number": "31",
+     "department": "Department of Law",
+     "fund_type": "GRANTS",
+     "amount": 105000.0
+    },
+    {
+     "department_number": "31",
+     "department": "Department of Law",
+     "fund_type": "LOCAL",
+     "amount": 45813684.0
+    },
+    {
+     "department_number": "33",
+     "department": "Department of Human Resources",
+     "fund_type": "GRANTS",
+     "amount": 975000.0
+    },
+    {
+     "department_number": "33",
+     "department": "Department of Human Resources",
+     "fund_type": "LOCAL",
+     "amount": 12392100.0
+    },
+    {
+     "department_number": "35",
+     "department": "Department of Procurement Services",
+     "fund_type": "LOCAL",
+     "amount": 13905122.0
+    },
+    {
+     "department_number": "38",
+     "department": "Department of Fleet and Facility Management",
+     "fund_type": "CDBG",
+     "amount": 563000.0
+    },
+    {
+     "department_number": "38",
+     "department": "Department of Fleet and Facility Management",
+     "fund_type": "GRANTS",
+     "amount": 51397000.0
+    },
+    {
+     "department_number": "38",
+     "department": "Department of Fleet and Facility Management",
+     "fund_type": "LOCAL",
+     "amount": 505403694.0
+    },
+    {
+     "department_number": "39",
+     "department": "Board of Election Commissioners",
+     "fund_type": "LOCAL",
+     "amount": 28507734.0
+    },
+    {
+     "department_number": "41",
+     "department": "Chicago Department of Public Health",
+     "fund_type": "CDBG",
+     "amount": 13467000.0
+    },
+    {
+     "department_number": "41",
+     "department": "Chicago Department of Public Health",
+     "fund_type": "GRANTS",
+     "amount": 584726884.0
+    },
+    {
+     "department_number": "41",
+     "department": "Chicago Department of Public Health",
+     "fund_type": "LOCAL",
+     "amount": 91447471.0
+    },
+    {
+     "department_number": "45",
+     "department": "Chicago Commission on Human Relations",
+     "fund_type": "CDBG",
+     "amount": 1309000.0
+    },
+    {
+     "department_number": "45",
+     "department": "Chicago Commission on Human Relations",
+     "fund_type": "LOCAL",
+     "amount": 1472810.0
+    },
+    {
+     "department_number": "48",
+     "department": "Mayor's Office for People with Disabilities",
+     "fund_type": "CDBG",
+     "amount": 5308000.0
+    },
+    {
+     "department_number": "48",
+     "department": "Mayor's Office for People with Disabilities",
+     "fund_type": "GRANTS",
+     "amount": 6190000.0
+    },
+    {
+     "department_number": "48",
+     "department": "Mayor's Office for People with Disabilities",
+     "fund_type": "LOCAL",
+     "amount": 3335880.0
+    },
+    {
+     "department_number": "5",
+     "department": "Office of Budget and Management",
+     "fund_type": "GRANTS",
+     "amount": 13954000.0
+    },
+    {
+     "department_number": "5",
+     "department": "Office of Budget and Management",
+     "fund_type": "LOCAL",
+     "amount": 4614096.0
+    },
+    {
+     "department_number": "50",
+     "department": "Department of Family and Support Services",
+     "fund_type": "CDBG",
+     "amount": 24641000.0
+    },
+    {
+     "department_number": "50",
+     "department": "Department of Family and Support Services",
+     "fund_type": "GRANTS",
+     "amount": 725695431.0
+    },
+    {
+     "department_number": "50",
+     "department": "Department of Family and Support Services",
+     "fund_type": "LOCAL",
+     "amount": 187483154.0
+    },
+    {
+     "department_number": "51",
+     "department": "Office of Public Safety Administration",
+     "fund_type": "GRANTS",
+     "amount": 25810000.0
+    },
+    {
+     "department_number": "51",
+     "department": "Office of Public Safety Administration",
+     "fund_type": "LOCAL",
+     "amount": 126328585.0
+    },
+    {
+     "department_number": "54",
+     "department": "Department of Planning and Development",
+     "fund_type": "CDBG",
+     "amount": 1677000.0
+    },
+    {
+     "department_number": "54",
+     "department": "Department of Planning and Development",
+     "fund_type": "GRANTS",
+     "amount": 15084000.0
+    },
+    {
+     "department_number": "54",
+     "department": "Department of Planning and Development",
+     "fund_type": "LOCAL",
+     "amount": 115738758.0
+    },
+    {
+     "department_number": "55",
+     "department": "Chicago Police Board",
+     "fund_type": "LOCAL",
+     "amount": 509970.0
+    },
+    {
+     "department_number": "57",
+     "department": "Chicago Police Department",
+     "fund_type": "GRANTS",
+     "amount": 212080000.0
+    },
+    {
+     "department_number": "57",
+     "department": "Chicago Police Department",
+     "fund_type": "LOCAL",
+     "amount": 1884960517.0
+    },
+    {
+     "department_number": "58",
+     "department": "Office of Emergency Management and Communications",
+     "fund_type": "GRANTS",
+     "amount": 14136000.0
+    },
+    {
+     "department_number": "58",
+     "department": "Office of Emergency Management and Communications",
+     "fund_type": "LOCAL",
+     "amount": 80965008.0
+    },
+    {
+     "department_number": "59",
+     "department": "Chicago Fire Department",
+     "fund_type": "GRANTS",
+     "amount": 127214000.0
+    },
+    {
+     "department_number": "59",
+     "department": "Chicago Fire Department",
+     "fund_type": "LOCAL",
+     "amount": 633454006.0
+    },
+    {
+     "department_number": "6",
+     "department": "Department of Technology and Innovation",
+     "fund_type": "GRANTS",
+     "amount": 25952000.0
+    },
+    {
+     "department_number": "6",
+     "department": "Department of Technology and Innovation",
+     "fund_type": "LOCAL",
+     "amount": 56131894.0
+    },
+    {
+     "department_number": "60",
+     "department": "Civilian Office of Police Accountability",
+     "fund_type": "LOCAL",
+     "amount": 15089632.0
+    },
+    {
+     "department_number": "62",
+     "department": "Community Commission for Public Safety and Accountability",
+     "fund_type": "LOCAL",
+     "amount": 3986182.0
+    },
+    {
+     "department_number": "67",
+     "department": "Department of Buildings",
+     "fund_type": "GRANTS",
+     "amount": 224000.0
+    },
+    {
+     "department_number": "67",
+     "department": "Department of Buildings",
+     "fund_type": "LOCAL",
+     "amount": 39480856.0
+    },
+    {
+     "department_number": "70",
+     "department": "Department of Business Affairs and Consumer Protection",
+     "fund_type": "GRANTS",
+     "amount": 18871977.0
+    },
+    {
+     "department_number": "70",
+     "department": "Department of Business Affairs and Consumer Protection",
+     "fund_type": "LOCAL",
+     "amount": 31260373.0
+    },
+    {
+     "department_number": "72",
+     "department": "Department of Environment",
+     "fund_type": "GRANTS",
+     "amount": 483000.0
+    },
+    {
+     "department_number": "72",
+     "department": "Department of Environment",
+     "fund_type": "LOCAL",
+     "amount": 1916239.0
+    },
+    {
+     "department_number": "73",
+     "department": "Chicago Animal Care and Control",
+     "fund_type": "LOCAL",
+     "amount": 7519976.0
+    },
+    {
+     "department_number": "77",
+     "department": "License Appeal Commission",
+     "fund_type": "LOCAL",
+     "amount": 206624.0
+    },
+    {
+     "department_number": "78",
+     "department": "Board of Ethics",
+     "fund_type": "LOCAL",
+     "amount": 985480.0
+    },
+    {
+     "department_number": "81",
+     "department": "Department of Streets and Sanitation",
+     "fund_type": "GRANTS",
+     "amount": 3000000.0
+    },
+    {
+     "department_number": "81",
+     "department": "Department of Streets and Sanitation",
+     "fund_type": "LOCAL",
+     "amount": 349858177.0
+    },
+    {
+     "department_number": "84",
+     "department": "Chicago Department of Transportation",
+     "fund_type": "GRANTS",
+     "amount": 1805364520.0
+    },
+    {
+     "department_number": "84",
+     "department": "Chicago Department of Transportation",
+     "fund_type": "LOCAL",
+     "amount": 233939231.0
+    },
+    {
+     "department_number": "85",
+     "department": "Chicago Department of Aviation",
+     "fund_type": "GRANTS",
+     "amount": 715233000.0
+    },
+    {
+     "department_number": "85",
+     "department": "Chicago Department of Aviation",
+     "fund_type": "LOCAL",
+     "amount": 832272037.0
+    },
+    {
+     "department_number": "88",
+     "department": "Department of Water Management",
+     "fund_type": "CDBG",
+     "amount": 14718000.0
+    },
+    {
+     "department_number": "88",
+     "department": "Department of Water Management",
+     "fund_type": "GRANTS",
+     "amount": 1960000.0
+    },
+    {
+     "department_number": "88",
+     "department": "Department of Water Management",
+     "fund_type": "LOCAL",
+     "amount": 400507283.0
+    },
+    {
+     "department_number": "91",
+     "department": "Chicago Public Library",
+     "fund_type": "GRANTS",
+     "amount": 33280188.0
+    },
+    {
+     "department_number": "91",
+     "department": "Chicago Public Library",
+     "fund_type": "LOCAL",
+     "amount": 88824855.0
+    },
+    {
+     "department_number": "99",
+     "department": "Finance General",
+     "fund_type": "LOCAL",
+     "amount": 8065669719.0
+    }
+   ]
+  }
+ }
+}

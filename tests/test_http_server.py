@@ -82,11 +82,11 @@ def test_parse_cidrs_names_the_bad_entry():
         parse_cidrs("198.51.100.0/24, 203.0.113.7/24")
 
 
-def test_an_allowed_address_reaches_mcp_and_lists_thirteen_tools(client):
+def test_an_allowed_address_reaches_mcp_and_lists_fourteen_tools(client):
     r = _list_tools(client, "203.0.113.9")
     assert r.status_code == 200
     tools = r.json()["result"]["tools"]
-    assert len(tools) == 13
+    assert len(tools) == 14
     # What a client (and Claude's connector directory) reads off the wire for each tool.
     for tool in tools:
         assert tool["title"], tool["name"]
@@ -274,7 +274,7 @@ def test_a_refused_get_on_mcp_is_still_403_first(client):
 
 
 def test_post_and_health_are_untouched_by_the_get_refusal(client):
-    assert len(_list_tools(client, "203.0.113.9").json()["result"]["tools"]) == 13
+    assert len(_list_tools(client, "203.0.113.9").json()["result"]["tools"]) == 14
     assert client.get("/health", headers={"x-forwarded-for": "203.0.113.9"}).json()["version"] == "9.9.9"
 
 

@@ -107,14 +107,14 @@ def test_build_services_always_builds_a_clerk_client_and_never_a_council_store()
     assert services.council_store is None
 
 
-def test_mcp_server_exposes_thirteen_tools():
+def test_mcp_server_exposes_fourteen_tools():
     server = build_mcp_server(_services())
     names = {t.name for t in asyncio.run(server.list_tools())}
     assert names == {
         "list_categories", "list_datasets", "describe_dataset", "search_dataset",
         "get_trend", "compare_datasets", "chart_figure", "list_projects",
         "search_legislation", "get_roll_call", "get_by_ward", "ward_map",
-        "paint_ward_map",
+        "paint_ward_map", "get_budget",
     }
 
 
@@ -1424,14 +1424,14 @@ def test_the_second_metric_of_a_dataset_gets_its_own_page_key(services_with_fake
 
 def test_every_tool_has_a_title_and_is_marked_read_only_on_the_hosted_server():
     tools = asyncio.run(build_mcp_server(_services()).list_tools())
-    assert len(tools) == 13
+    assert len(tools) == 14
     for tool in tools:
         assert tool.title and len(tool.title) <= 40, tool.name
         assert len(tool.name) <= 64
         assert tool.annotations is not None, tool.name
         assert tool.annotations.read_only_hint is True, tool.name
         assert tool.annotations.open_world_hint is not None, tool.name
-    assert len({t.title for t in tools}) == 13
+    assert len({t.title for t in tools}) == 14
     closed = {t.name for t in tools if t.annotations.open_world_hint is False}
     assert closed == {"list_categories", "list_datasets", "paint_ward_map"}
 

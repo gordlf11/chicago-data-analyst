@@ -16,6 +16,7 @@ from pydantic import Field, WithJsonSchema
 
 from chicago_data_analyst.core.arguments import count_arg, geo_arg, ward_arg
 from chicago_data_analyst.core.budget import budget_context, ensure_budget_totals
+from chicago_data_analyst.core.budgets import get_budget_payload
 from chicago_data_analyst.core.charts import chart_figure as _chart_figure
 from chicago_data_analyst.core.clerk import ClerkError, ClerkNotFound
 from chicago_data_analyst.core.council_tools import get_roll_call_payload, search_legislation_payload
@@ -943,6 +944,7 @@ TOOL_TITLES: dict[str, str] = {
     "get_by_ward": "Get a metric by ward",
     "ward_map": "Map a metric by ward",
     "paint_ward_map": "Map your own ward values",
+    "get_budget": "Get the City budget by year",
 }
 # Answered from the packaged seed files or the caller's own numbers: these reach no outside system.
 _CLOSED_WORLD = frozenset({"list_categories", "list_datasets", "paint_ward_map"})
@@ -1160,10 +1162,35 @@ def build_mcp_server(services: Services) -> MCPServer:
         Wards must be "1".."50" and values finite. For a single dataset's values, use `ward_map`."""
         return paint_ward_map_payload(values, title, metric_label, caption)
 
+    def get_budget(
+        year: Annotated[
+            Any, _NUMBER_OR_NULL,
+            _text("A budget year, 2011 onward. Leave out for every enacted year in one series."),
+        ] = None,
+        department: Annotated[
+            Any, _NUMBER_OR_NULL,
+            _text("A department number (57) or part of its name (police). Leave out for all departments."),
+        ] = None,
+        fund_type: Annotated[
+            str | None, _text("LOCAL, GRANTS or CDBG. Leave out for all funds."),
+        ] = None,
+        breakdown: Annotated[
+            str, _text("With a year: split it by department (default) or by fund_type."),
+        ] = "department",
+    ) -> dict[str, Any]:
+        """The City of Chicago's annual budget as passed: dollars appropriated, by year, department and
+        fund type, from 2011. Without `year` it returns one row per enacted year with the change from
+        the year before, and the mayor's proposal for the coming year under `proposed` (never in the
+        series). With `year` it returns that year's total, its split by fund type, and a row per
+        department with its share and its change from the previous year. `department` narrows either
+        view to one department, followed across years by its number. These are appropriations, not
+        money spent; repeat the `caveats`."""
+        return get_budget_payload(services, year, department, fund_type, breakdown)
+
     tools = (
         list_categories, list_datasets, describe_dataset, search_dataset,
         get_trend, compare_datasets, chart_figure, list_projects,
-        search_legislation, get_roll_call, get_by_ward, ward_map, paint_ward_map,
+        search_legislation, get_roll_call, get_by_ward, ward_map, paint_ward_map, get_budget,
     )
     for fn in tools:
         server.add_tool(

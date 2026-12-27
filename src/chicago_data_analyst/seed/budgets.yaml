@@ -1,0 +1,21 @@
+# The City's "Budget Ordinance - Appropriations" tables, one per year, and the current
+# "Budget Recommendations" table (the mayor's proposal). Adding a year is one entry.
+# vendored: true = aggregated into seed/budget-appropriations.json (scripts/build_budget_seed.py);
+# false = queried live and cached for a day.
+- { year: 2011, dataset_id: drv3-jzqp, amount_field: amount, status: enacted, vendored: true }
+- { year: 2012, dataset_id: 8ix6-nb7q, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2013, dataset_id: b24i-nwag, amount_field: appropriation_ordinance, status: enacted, vendored: true }
+- { year: 2014, dataset_id: ub6s-xy6e, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2015, dataset_id: qnek-cfpp, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2016, dataset_id: 36y7-5nnf, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2017, dataset_id: 7jem-9wyw, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2018, dataset_id: 6g7p-xnsy, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2019, dataset_id: h9rt-tsn7, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2020, dataset_id: fyin-2vyd, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2021, dataset_id: 6tbx-h7y2, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2022, dataset_id: 2cr6-8u6w, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2023, dataset_id: xbjh-7zvh, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2024, dataset_id: x394-e874, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2025, dataset_id: t59y-fr3k, amount_field: _ordinance_amount_, status: enacted, vendored: true }
+- { year: 2026, dataset_id: 6694-f78c, amount_field: _ordinance_amount_, status: enacted, vendored: false }
+- { year: 2027, dataset_id: pptx-hhw3, amount_field: recommendation, status: proposed, vendored: false }

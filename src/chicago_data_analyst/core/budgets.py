@@ -1,0 +1,313 @@
+"""The City's yearly budget: appropriations by department and fund type, across years.
+
+Each year is its own table on the Data Portal (`seed/budgets.yaml`). Closed years are aggregated
+into `seed/budget-appropriations.json`; the current year and the mayor's proposal are queried live
+and cached for a day. A proposed year is never mixed into the enacted series.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from chicago_data_analyst.core.errors import ToolError
+from chicago_data_analyst.core.services import Services, seed_path
+from chicago_data_analyst.core.store import Store
+
+LIVE_TTL_SECONDS = 86400
+FUND_TYPES = ("LOCAL", "GRANTS", "CDBG")
+BREAKDOWNS = ("department", "fund_type")
+CAVEATS = (
+    "Amounts are appropriations in the budget ordinance as the City published it, not money spent.",
+    "Totals are all funds, grants included, unless a fund type is given.",
+    (
+        "Finance General (department 99) is the largest line each year; these tables do not split it "
+        "among departments."
+    ),
+)
+PROPOSED_CAVEAT = "A proposed year is the mayor's budget recommendation, not what City Council passed."
+
+Row = dict[str, Any]
+
+
+@dataclass(frozen=True)
+class BudgetYear:
+    year: int
+    dataset_id: str
+    amount_field: str
+    status: str
+    vendored: bool
+
+
+def load_budget_registry(path: Path | None = None) -> list[BudgetYear]:
+    raw = yaml.safe_load((path or seed_path("budgets.yaml")).read_text())
+    entries = [
+        BudgetYear(int(e["year"]), str(e["dataset_id"]), str(e["amount_field"]), str(e["status"]), bool(e["vendored"]))
+        for e in raw
+    ]
+    for e in entries:
+        if e.status not in ("enacted", "proposed"):
+            raise ValueError(f"budgets.yaml: year {e.year} has status {e.status!r}")
+    return sorted(entries, key=lambda e: e.year)
+
+
+def load_vendored(path: Path | None = None) -> dict[int, list[Row]]:
+    raw = json.loads((path or seed_path("budget-appropriations.json")).read_text())
+    return {int(year): normalise_rows(obj["rows"]) for year, obj in raw["years"].items()}
+
+
+def _dept_key(value: Any) -> str:
+    text = str(value if value is not None else "").strip()
+    return text.lstrip("0") or text
+
+
+def normalise_rows(raw: list[dict[str, Any]]) -> list[Row]:
+    """Rows as the tool uses them, from either the vendored file or a live grouped query."""
+    rows: list[Row] = []
+    for r in raw:
+        name = r.get("department_description") or r.get("department")
+        rows.append({
+            "department_number": _dept_key(r.get("department_number")),
+            "department": str(name or "").strip(),
+            "fund_type": str(r.get("fund_type") or "").strip().upper() or "UNSPECIFIED",
+            "amount": float(r.get("amount") or 0),
+        })
+    return rows
+
+
+def live_params(entry: BudgetYear) -> dict[str, str]:
+    return {
+        "$select": f"department_number, department_description, fund_type, sum({entry.amount_field}) AS amount",
+        "$group": "department_number, department_description, fund_type",
+        "$limit": "5000",
+    }
+
+
+def live_rows(client: Any, store: Store, entry: BudgetYear, now: datetime) -> list[Row]:
+    params = live_params(entry)
+    blob = json.dumps({"dataset_id": entry.dataset_id, "budget": True, **params}, sort_keys=True)
+    key = hashlib.sha256(blob.encode()).hexdigest()[:24]
+    cached = store.get_cache(entry.dataset_id, key)
+    if cached is not None:
+        age = (now - datetime.fromisoformat(cached["cached_at"])).total_seconds()
+        if age < LIVE_TTL_SECONDS:
+            return normalise_rows(list(cached["rows"]))
+    raw = client.query(entry.dataset_id, params)
+    store.put_cache(entry.dataset_id, key, {"rows": raw, "cached_at": now.isoformat()})
+    return normalise_rows(list(raw))
+
+
+def year_arg(value: Any, registry: list[BudgetYear]) -> int | None:
+    if value is None or value == "":
+        return None
+    years = [e.year for e in registry]
+    try:
+        number = float(str(value).strip())
+        whole = not isinstance(value, bool) and number == int(number)
+    except (ValueError, OverflowError):
+        number, whole = 0.0, False
+    if not whole or int(number) not in years:
+        raise ToolError(
+            "INVALID_ARGUMENT",
+            f"`year` must be a budget year from {years[0]} to {years[-1]}, not {value!r}.",
+        )
+    return int(number)
+
+
+def _pct(change: float, base: float) -> float | None:
+    return round(change / base * 100, 1) if base else None
+
+
+def _names(rows_by_year: dict[int, list[Row]], enacted_years: list[int]) -> dict[str, str]:
+    """Department number -> its name in the most recent year that has it."""
+    names: dict[str, str] = {}
+    for year in sorted(rows_by_year, key=lambda y: (y in enacted_years, y)):
+        for r in rows_by_year[year]:
+            if r["department"]:
+                names[r["department_number"]] = r["department"]
+    return names
+
+
+def resolve_department(value: Any, names: dict[str, str]) -> str | None:
+    if value is None or str(value).strip() == "":
+        return None
+    text = str(value).strip()
+    as_number = text.removesuffix(".0")
+    if as_number.isdigit():
+        key = _dept_key(as_number)
+        if key in names:
+            return key
+    else:
+        needle = text.casefold()
+        hits = sorted(k for k, name in names.items() if needle in name.casefold())
+        exact = [k for k in hits if names[k].casefold() == needle]
+        if len(exact) == 1 or len(hits) == 1:
+            return (exact or hits)[0]
+        if hits:
+            listed = "; ".join(f"{k} {names[k]}" for k in hits)
+            raise ToolError("INVALID_ARGUMENT", f"`department` {text!r} matches more than one: {listed}. Give the number.")
+    listed = "; ".join(f"{k} {names[k]}" for k in sorted(names, key=lambda k: (len(k), k)))
+    raise ToolError("INVALID_ARGUMENT", f"No department matches {text!r}. Departments: {listed}.")
+
+
+def _total(rows: list[Row], department: str | None, fund_type: str | None) -> float:
+    return sum(
+        float(r["amount"]) for r in rows
+        if (department is None or r["department_number"] == department)
+        and (fund_type is None or r["fund_type"] == fund_type)
+    )
+
+
+def _has(rows: list[Row], department: str | None) -> bool:
+    return department is None or any(r["department_number"] == department for r in rows)
+
+
+def get_budget_payload(
+    services: Services,
+    year: Any = None,
+    department: Any = None,
+    fund_type: str | None = None,
+    breakdown: str | None = None,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    registry = load_budget_registry()
+    by_year = {e.year: e for e in registry}
+    wanted = year_arg(year, registry)
+    fund = str(fund_type).strip().upper() if fund_type not in (None, "") else None
+    if fund is not None and fund not in FUND_TYPES:
+        raise ToolError("INVALID_ARGUMENT", f"`fund_type` must be one of {', '.join(FUND_TYPES)}, not {fund_type!r}.")
+    split = breakdown or "department"
+    if split not in BREAKDOWNS:
+        raise ToolError("INVALID_ARGUMENT", f"`breakdown` must be department or fund_type, not {breakdown!r}.")
+
+    moment = now or datetime.now(UTC)
+    vendored = load_vendored()
+    rows_by_year: dict[int, list[Row]] = {}
+    missing: list[int] = []
+    warnings: list[str] = []
+    for entry in registry:
+        if entry.vendored and entry.year in vendored:
+            rows_by_year[entry.year] = vendored[entry.year]
+            continue
+        try:
+            rows = live_rows(services.client, services.store, entry, moment)
+        except ToolError:
+            rows = []
+        if rows:
+            rows_by_year[entry.year] = rows
+        else:
+            missing.append(entry.year)
+    if missing:
+        warnings.append(
+            "No figures could be read from the Data Portal for "
+            + ", ".join(str(y) for y in missing)
+            + "; they are left out, not counted as zero. Try again later."
+        )
+
+    enacted = [e.year for e in registry if e.status == "enacted" and e.year in rows_by_year]
+    proposed = [e.year for e in registry if e.status == "proposed" and e.year in rows_by_year]
+    names = _names(rows_by_year, enacted)
+    dept = resolve_department(department, names)
+    scope = {
+        "department_number": dept,
+        "department": names.get(dept) if dept else "All departments",
+        "fund_type": fund or "All funds",
+    }
+    caveats = [*CAVEATS, *([PROPOSED_CAVEAT] if proposed else [])]
+    base = {"scope": scope, "missing_years": missing, "warnings": warnings, "caveats": caveats}
+
+    if wanted is None:
+        series: list[dict[str, Any]] = []
+        absent: list[int] = []
+        previous: float | None = None
+        for y in enacted:
+            if not _has(rows_by_year[y], dept):
+                absent.append(y)
+                continue
+            amount = _total(rows_by_year[y], dept, fund)
+            change = None if previous is None else amount - previous
+            series.append({
+                "year": y, "amount": amount, "change": change,
+                "pct_change": None if change is None or previous is None else _pct(change, previous),
+                "dataset_id": by_year[y].dataset_id,
+            })
+            previous = amount
+        if absent:
+            warnings.append(
+                f"{scope['department']} has no lines in the budget for " + ", ".join(str(y) for y in absent) + "."
+            )
+        proposal: dict[str, Any] | None = None
+        for y in proposed:
+            if _has(rows_by_year[y], dept):
+                amount = _total(rows_by_year[y], dept, fund)
+                change = None if previous is None else amount - previous
+                proposal = {
+                    "year": y, "status": "proposed", "amount": amount, "change_from_latest_enacted": change,
+                    "pct_change": None if change is None or previous is None else _pct(change, previous),
+                    "dataset_id": by_year[y].dataset_id,
+                }
+        return {
+            **base, "series": series, "proposed": proposal,
+            "citation": _citation(
+                [by_year[int(r["year"])] for r in series] + ([by_year[int(proposal["year"])]] if proposal else []),
+            ),
+        }
+
+    if wanted not in rows_by_year:
+        raise ToolError(
+            "SOCRATA_UNAVAILABLE",
+            f"The {wanted} budget table could not be read from the Data Portal just now. Try again later.",
+        )
+    entry = by_year[wanted]
+    earlier = [y for y in enacted if y < wanted]
+    prev_year = earlier[-1] if earlier else None
+    rows = rows_by_year[wanted]
+    prev_rows = rows_by_year[prev_year] if prev_year is not None else []
+    total = _total(rows, dept, fund)
+    prev_total = _total(prev_rows, dept, fund) if prev_year is not None else None
+    change = None if prev_total is None else total - prev_total
+
+    def grouped(source: list[Row], field: str) -> dict[str, float]:
+        out: dict[str, float] = {}
+        for r in source:
+            if (dept is None or r["department_number"] == dept) and (fund is None or r["fund_type"] == fund):
+                out[r[field]] = out.get(r[field], 0.0) + r["amount"]
+        return out
+
+    field = "department_number" if split == "department" else "fund_type"
+    now_groups, prev_groups = grouped(rows, field), grouped(prev_rows, field)
+    out_rows: list[dict[str, Any]] = []
+    for key, amount in sorted(now_groups.items(), key=lambda kv: -kv[1]):
+        before = prev_groups.get(key) if prev_year is not None else None
+        delta = None if before is None else amount - before
+        label = {"department_number": key, "department": names.get(key, "")} if split == "department" else {"fund_type": key}
+        out_rows.append({
+            **label, "amount": amount, "share_pct": _pct(amount, total),
+            "previous_amount": before, "change": delta,
+            "pct_change": None if delta is None or before is None else _pct(delta, before),
+        })
+    fund_groups = grouped(rows, "fund_type")
+    return {
+        **base, "year": wanted, "status": entry.status, "dataset_id": entry.dataset_id,
+        "total": total, "previous_year": prev_year, "previous_year_total": prev_total,
+        "change": change, "pct_change": None if change is None or prev_total is None else _pct(change, prev_total),
+        "breakdown": split, "rows": out_rows,
+        "by_fund_type": [
+            {"fund_type": k, "amount": v, "share_pct": _pct(v, total)}
+            for k, v in sorted(fund_groups.items(), key=lambda kv: -kv[1])
+        ],
+        "citation": _citation([entry] + ([by_year[prev_year]] if prev_year is not None else [])),
+    }
+
+
+def _citation(entries: list[BudgetYear]) -> str:
+    ids = ", ".join(f"{e.year}{' proposed' if e.status == 'proposed' else ''} ({e.dataset_id})" for e in entries)
+    return (
+        "City of Chicago Data Portal, Budget Ordinance - Appropriations and Budget Recommendations - "
+        f"Appropriations, one table per year: {ids}; retrieved via chicago-data-analyst."
+    )

@@ -8,7 +8,7 @@ wards. No account and no key. Installed on your computer, it sends nothing about
 questions anywhere but the two city sources. By URL, my server logs which tool ran, whether it
 worked and how long it took, and nothing you asked.
 
-Version 1.4.1. MIT licensed.
+Version 1.5.0. MIT licensed.
 
 ## Install
 
@@ -130,7 +130,7 @@ and the grant tables are thin in any one year, so grant dollars are asked for si
 
 With a local install, follow any map with: "Open that map in my browser."
 
-## The thirteen tools
+## The fourteen tools
 
 | Tool | What it does |
 |---|---|
@@ -147,6 +147,7 @@ With a local install, follow any map with: "Open that map in my browser."
 | `get_by_ward` | One value per ward (all 50) for a dataset with a ward column, over a date range, with its caveats. Totals, or per-capita (per 1,000 residents). |
 | `ward_map` | Draws a map of the 50 wards (SVG plus its spec), shaded by a dataset's values by ward; locally it also saves the map as a page and can open it in your browser. Totals, or per-capita (per 1,000 residents). |
 | `paint_ward_map` | Draws the 50-ward map from your own `{ward: value}` numbers — grant dollars by ward, a custom blend — the same SVG figure as `ward_map`. |
+| `get_budget` | The City's annual budget as passed: dollars appropriated by year, department and fund type from 2011, with year-over-year change. The mayor's proposal for the coming year is kept apart and labelled. |
 
 ## The datasets
 
@@ -309,7 +310,7 @@ chicago-data-analyst serve --allow-cidrs 203.0.113.0/24
 
 The allow-list takes address ranges in CIDR form, separated by commas (or set `CHI_ALLOW_CIDRS`).
 A request from any other address is refused, except `GET /health`, which answers
-`{"ok": true, "version": "1.4.1"}`. Point Claude at `/mcp` on your host. On a private network you
+`{"ok": true, "version": "1.5.0"}`. Point Claude at `/mcp` on your host. On a private network you
 trust, use `--open` instead to admit anyone. It won't start without one or the other.
 
 Run it behind a proxy or load balancer that adds the caller's address in X-Forwarded-For; the
