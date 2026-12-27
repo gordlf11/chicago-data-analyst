@@ -221,3 +221,13 @@ def test_a_missing_metric_error_names_the_metrics_to_choose_from():
     for metric in CRASHES.metrics:
         assert metric.label in exc.value.message
     assert exc.value.detail == {"allowed": [m.label for m in CRASHES.metrics]}
+
+
+def test_the_window_unit_sets_the_size_of_each_point_and_the_wording_says_so():
+    """A model asked for monthly numbers over three years picked 3y and got three yearly totals."""
+    from chicago_data_analyst.core.wizard import WINDOW_FORMS, parse_window
+
+    months, _ = parse_window("36m", "yoy")
+    years, _ = parse_window("3y", "yoy")
+    assert months.grain == "month" and years.grain == "year"
+    assert "monthly" in WINDOW_FORMS and "yearly" in WINDOW_FORMS

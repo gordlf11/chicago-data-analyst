@@ -907,7 +907,8 @@ Window = Annotated[
     str,
     _text(
         "The period: Nm or Ny back from today (12m, 5y), ytd (January 1 to today), or a calendar year "
-        "(2015)."
+        "(2015). In a time series the unit sets the size of each point: Nm gives one point a month, "
+        "Ny one a year. For monthly figures over three years use 36m, not 3y."
     ),
 ]
 SinceExclusive = Annotated[
@@ -993,7 +994,8 @@ def build_mcp_server(services: Services) -> MCPServer:
         compare: Annotated[str, _text("The comparison period; only yoy (the same window a year earlier).")] = "yoy",
     ) -> dict[str, Any]:
         """Get a time series for one watchlist dataset with a period-over-period comparison.
-        When `current_partial` is true, quote `last_complete`; `data_through` is the date of the
+        One call returns the whole series: monthly points for a window in months (24m, 36m), yearly
+        points for one in years (5y). When `current_partial` is true, quote `last_complete`; `data_through` is the date of the
         table's newest record. For the grant and incentive tables this
         counts or sums projects; for who received them and how much, use list_projects."""
         return get_trend_payload(

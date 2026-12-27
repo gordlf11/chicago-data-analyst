@@ -52,7 +52,10 @@ def _add_months(d: date, months: int) -> date:
 
 
 _YEAR_RE = re.compile(r"^\d{4}$")
-WINDOW_FORMS = "Nm or Ny back from today (12m, 5y), ytd, or a calendar year (2015)"
+WINDOW_FORMS = (
+    "Nm or Ny back from today (12m, 5y; Nm gives monthly points, Ny yearly ones), ytd, or a calendar "
+    "year (2015)"
+)
 
 
 def _unrecognized(window: str) -> ToolError:
