@@ -34,14 +34,19 @@ LIVE = {
 
 
 class _Client:
-    def __init__(self, tables=LIVE, fail=()):
-        self.tables, self.fail, self.calls = tables, set(fail), []
+    def __init__(self, tables=LIVE, fail=(), no_date=()):
+        self.tables, self.fail, self.calls, self.no_date = tables, set(fail), [], set(no_date)
 
     def query(self, dataset_id, params):
         self.calls.append(dataset_id)
         if dataset_id in self.fail:
             raise SocrataUnavailable("The Data Portal did not answer.", kind="timeout")
         return self.tables[dataset_id]
+
+    def get_metadata(self, dataset_id):
+        if dataset_id in self.no_date:
+            raise SocrataUnavailable("The Data Portal did not answer.", kind="timeout")
+        return {"rowsUpdatedAt": 1792521465}  # 2026-10-20
 
 
 def _services(client=None):
@@ -110,8 +115,8 @@ def test_a_department_is_found_by_number_or_name_and_followed_across_years():
     assert by_name["scope"]["department_number"] == "57"
     assert by_name["scope"]["department"] == "Chicago Police Department"
     assert len(by_name["series"]) == 16 and by_name["series"][-1]["amount"] == 2_100_000_000
-    with pytest.raises(ToolError) as exc:  # the Police Board and COPA also carry the word
-        get_budget_payload(_services(), department="police", now=NOW)
+    with pytest.raises(ToolError) as exc:  # the Police Board and COPA also carry these letters
+        get_budget_payload(_services(), department="polic", now=NOW)
     assert "57 Chicago Police Department" in exc.value.message and "Give the number" in exc.value.message
 
 
@@ -172,3 +177,57 @@ def test_a_department_absent_from_some_years_is_said_so():
     assert 2026 in listed
     if absent:
         assert any("has no lines in the budget" in w for w in out["warnings"])
+
+
+def test_police_alone_means_the_police_department():
+    names = {"55": "Police Board", "57": "Chicago Police Department", "60": "Civilian Office of Police Accountability"}
+    assert resolve_department("police", names) == "57"
+    assert resolve_department("Police Board", names) == "55"
+    with pytest.raises(ToolError, match="more than one"):
+        resolve_department("poli", names)
+    out = get_budget_payload(_services(), department="police", now=NOW)
+    assert out["scope"]["department_number"] == "57"
+
+
+def test_one_department_in_one_year_reports_its_share_of_the_whole_budget():
+    out = get_budget_payload(_services(), year=2026, department=57, now=NOW)
+    assert out["total"] == 2_100_000_000 and out["budget_total"] == 10_600_000_000
+    assert out["share_of_budget_pct"] == 19.8
+    assert out["rows"][0]["share_pct"] == 100.0 and out["rows"][0]["share_of_budget_pct"] == 19.8
+
+
+def test_the_department_series_carries_a_share_of_each_years_budget():
+    out = get_budget_payload(_services(), department=57, now=NOW)
+    assert out["series"][-1]["share_of_budget_pct"] == 19.8
+    assert out["proposed"]["share_of_budget_pct"] == 19.6
+    whole = get_budget_payload(_services(), now=NOW)
+    assert {r["share_of_budget_pct"] for r in whole["series"]} == {100.0}
+
+
+def test_a_fund_type_that_vanishes_is_flagged_not_shown_as_a_cut():
+    out = get_budget_payload(_services(), now=NOW)
+    gap = [w for w in out["warnings"] if "CDBG" in w]
+    assert len(gap) == 1 and "2026, 2027" in gap[0] and "2025 had $108 million" in gap[0]
+    year = get_budget_payload(_services(), year=2026, breakdown="fund_type", now=NOW)
+    assert any("no CDBG lines" in w and "2026 table has" in w for w in year["warnings"])
+    assert not [w for w in get_budget_payload(_services(), fund_type="LOCAL", now=NOW)["warnings"] if "CDBG" in w]
+    # Police never had block grant lines, so nothing vanished.
+    assert not [w for w in get_budget_payload(_services(), department=57, now=NOW)["warnings"] if "CDBG" in w]
+    assert not [w for w in get_budget_payload(_services(), year=2024, now=NOW)["warnings"] if "CDBG" in w]
+
+
+def test_the_proposal_says_when_its_table_was_last_updated():
+    out = get_budget_payload(_services(), now=NOW)
+    assert out["proposed"]["table_updated"] == "2026-10-20"
+    assert any("last updated on 2026-10-20" in c and "City Clerk" in c for c in out["caveats"])
+    year = get_budget_payload(_services(), year=2025, now=NOW)
+    assert year["table_updated"] == "2024-12-23"
+    undated = get_budget_payload(_services(_Client(no_date={"pptx-hhw3"})), now=NOW)
+    assert undated["proposed"]["table_updated"] is None and undated["proposed"]["amount"] == 11_200_000_000
+    assert any("did not say when" in c for c in undated["caveats"])
+
+
+def test_the_caveats_say_the_totals_are_gross():
+    out = get_budget_payload(_services(), now=NOW)
+    assert any("gross" in c and "transfers between funds" in c for c in out["caveats"])
+    assert any("gross" in c for c in get_budget_payload(_services(), year=2026, now=NOW)["caveats"])

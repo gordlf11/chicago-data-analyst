@@ -1183,8 +1183,11 @@ def build_mcp_server(services: Services) -> MCPServer:
         the year before, and the mayor's proposal for the coming year under `proposed` (never in the
         series). With `year` it returns that year's total, its split by fund type, and a row per
         department with its share and its change from the previous year. `department` narrows either
-        view to one department, followed across years by its number. These are appropriations, not
-        money spent; repeat the `caveats`."""
+        view to one department, followed across years by its number. `share_of_budget_pct` is always
+        the share of that year's whole budget (all departments, all funds); `share_pct` is the share
+        within the filters given. `table_updated` is the day the Data Portal last changed that table.
+        Totals are gross sums of every line, so they run higher than the budget total the City
+        quotes. These are appropriations, not money spent; repeat the `caveats` and `warnings`."""
         return get_budget_payload(services, year, department, fund_type, breakdown)
 
     tools = (

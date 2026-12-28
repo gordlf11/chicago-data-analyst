@@ -26,6 +26,11 @@ CAVEATS = (
     "Amounts are appropriations in the budget ordinance as the City published it, not money spent.",
     "Totals are all funds, grants included, unless a fund type is given.",
     (
+        "Totals are gross: every appropriation line added up, transfers between funds included. The "
+        "total the City quotes for its budget leaves those transfers out and is lower, so do not "
+        "present these sums as the City's headline budget figure."
+    ),
+    (
         "Finance General (department 99) is the largest line each year; these tables do not split it "
         "among departments."
     ),
@@ -61,6 +66,12 @@ def load_vendored(path: Path | None = None) -> dict[int, list[Row]]:
     return {int(year): normalise_rows(obj["rows"]) for year, obj in raw["years"].items()}
 
 
+def load_vendored_dates(path: Path | None = None) -> dict[int, str | None]:
+    """Year -> the day the Data Portal says that year's table was last updated."""
+    raw = json.loads((path or seed_path("budget-appropriations.json")).read_text())
+    return {int(year): (str(obj.get("rows_updated_at") or "")[:10] or None) for year, obj in raw["years"].items()}
+
+
 def _dept_key(value: Any) -> str:
     text = str(value if value is not None else "").strip()
     return text.lstrip("0") or text
@@ -88,18 +99,35 @@ def live_params(entry: BudgetYear) -> dict[str, str]:
     }
 
 
-def live_rows(client: Any, store: Store, entry: BudgetYear, now: datetime) -> list[Row]:
+def _table_updated(client: Any, dataset_id: str) -> str | None:
+    """The day the portal says the table's rows last changed; None when it will not say."""
+    try:
+        stamp = client.get_metadata(dataset_id).get("rowsUpdatedAt")
+        return datetime.fromtimestamp(int(stamp), UTC).date().isoformat()
+    except (ToolError, AttributeError, TypeError, ValueError, OverflowError, OSError):
+        return None
+
+
+def live_table(client: Any, store: Store, entry: BudgetYear, now: datetime) -> tuple[list[Row], str | None]:
+    """A live year's rows and the day its table was last updated, cached together for a day."""
     params = live_params(entry)
     blob = json.dumps({"dataset_id": entry.dataset_id, "budget": True, **params}, sort_keys=True)
     key = hashlib.sha256(blob.encode()).hexdigest()[:24]
     cached = store.get_cache(entry.dataset_id, key)
-    if cached is not None:
+    if cached is not None and "table_updated" in cached:
         age = (now - datetime.fromisoformat(cached["cached_at"])).total_seconds()
         if age < LIVE_TTL_SECONDS:
-            return normalise_rows(list(cached["rows"]))
+            return normalise_rows(list(cached["rows"])), cached["table_updated"]
     raw = client.query(entry.dataset_id, params)
-    store.put_cache(entry.dataset_id, key, {"rows": raw, "cached_at": now.isoformat()})
-    return normalise_rows(list(raw))
+    updated = _table_updated(client, entry.dataset_id) if raw else None
+    store.put_cache(
+        entry.dataset_id, key, {"rows": raw, "table_updated": updated, "cached_at": now.isoformat()},
+    )
+    return normalise_rows(list(raw)), updated
+
+
+def live_rows(client: Any, store: Store, entry: BudgetYear, now: datetime) -> list[Row]:
+    return live_table(client, store, entry, now)[0]
 
 
 def year_arg(value: Any, registry: list[BudgetYear]) -> int | None:
@@ -133,6 +161,14 @@ def _names(rows_by_year: dict[int, list[Row]], enacted_years: list[int]) -> dict
     return names
 
 
+def _is_the_department(name: str, needle: str) -> bool:
+    words = name.replace(",", " ").split()
+    if words[:1] == ["chicago"]:
+        words = words[1:]
+    rest = " ".join(words)
+    return rest in (f"{needle} department", f"department of {needle}", f"department of the {needle}")
+
+
 def resolve_department(value: Any, names: dict[str, str]) -> str | None:
     if value is None or str(value).strip() == "":
         return None
@@ -148,6 +184,11 @@ def resolve_department(value: Any, names: dict[str, str]) -> str | None:
         exact = [k for k in hits if names[k].casefold() == needle]
         if len(exact) == 1 or len(hits) == 1:
             return (exact or hits)[0]
+        # "police" means the Police Department, not the Police Board or an office with police in
+        # its name: a single match that is the word plus "department" wins.
+        named = [k for k in hits if _is_the_department(names[k].casefold(), needle)]
+        if len(named) == 1:
+            return named[0]
         if hits:
             listed = "; ".join(f"{k} {names[k]}" for k in hits)
             raise ToolError("INVALID_ARGUMENT", f"`department` {text!r} matches more than one: {listed}. Give the number.")
@@ -187,6 +228,7 @@ def get_budget_payload(
 
     moment = now or datetime.now(UTC)
     vendored = load_vendored()
+    updated_by_year: dict[int, str | None] = dict(load_vendored_dates())
     rows_by_year: dict[int, list[Row]] = {}
     missing: list[int] = []
     warnings: list[str] = []
@@ -195,11 +237,12 @@ def get_budget_payload(
             rows_by_year[entry.year] = vendored[entry.year]
             continue
         try:
-            rows = live_rows(services.client, services.store, entry, moment)
+            rows, updated = live_table(services.client, services.store, entry, moment)
         except ToolError:
-            rows = []
+            rows, updated = [], None
         if rows:
             rows_by_year[entry.year] = rows
+            updated_by_year[entry.year] = updated
         else:
             missing.append(entry.year)
     if missing:
@@ -219,6 +262,19 @@ def get_budget_payload(
         "fund_type": fund or "All funds",
     }
     caveats = [*CAVEATS, *([PROPOSED_CAVEAT] if proposed else [])]
+    for y in proposed:
+        day = updated_by_year.get(y)
+        caveats.append(
+            f"The {y} proposal is the Data Portal table as last updated on {day}; changes filed with the "
+            "City Clerk after that day are not in it."
+            if day else
+            f"The Data Portal did not say when the {y} proposal table was last updated; later changes "
+            "filed with the City Clerk may not be in it."
+        )
+
+    def share(amount: float, y: int) -> float | None:
+        """This scope's amount as a share of the whole budget that year: all departments, all funds."""
+        return _pct(amount, _total(rows_by_year[y], None, None))
     base = {"scope": scope, "missing_years": missing, "warnings": warnings, "caveats": caveats}
 
     if wanted is None:
@@ -234,6 +290,7 @@ def get_budget_payload(
             series.append({
                 "year": y, "amount": amount, "change": change,
                 "pct_change": None if change is None or previous is None else _pct(change, previous),
+                "share_of_budget_pct": share(amount, y),
                 "dataset_id": by_year[y].dataset_id,
             })
             previous = amount
@@ -249,8 +306,12 @@ def get_budget_payload(
                 proposal = {
                     "year": y, "status": "proposed", "amount": amount, "change_from_latest_enacted": change,
                     "pct_change": None if change is None or previous is None else _pct(change, previous),
+                    "share_of_budget_pct": share(amount, y),
+                    "table_updated": updated_by_year.get(y),
                     "dataset_id": by_year[y].dataset_id,
                 }
+        shown = [int(r["year"]) for r in series] + ([int(proposal["year"])] if proposal else [])
+        warnings.extend(_fund_type_gaps(rows_by_year, shown, dept, fund))
         return {
             **base, "series": series, "proposed": proposal,
             "citation": _citation(
@@ -288,13 +349,17 @@ def get_budget_payload(
         label = {"department_number": key, "department": names.get(key, "")} if split == "department" else {"fund_type": key}
         out_rows.append({
             **label, "amount": amount, "share_pct": _pct(amount, total),
+            "share_of_budget_pct": share(amount, wanted),
             "previous_amount": before, "change": delta,
             "pct_change": None if delta is None or before is None else _pct(delta, before),
         })
     fund_groups = grouped(rows, "fund_type")
+    warnings.extend(_fund_type_gaps(rows_by_year, [*([prev_year] if prev_year is not None else []), wanted], dept, fund))
     return {
         **base, "year": wanted, "status": entry.status, "dataset_id": entry.dataset_id,
-        "total": total, "previous_year": prev_year, "previous_year_total": prev_total,
+        "table_updated": updated_by_year.get(wanted),
+        "total": total, "budget_total": _total(rows, None, None), "share_of_budget_pct": share(total, wanted),
+        "previous_year": prev_year, "previous_year_total": prev_total,
         "change": change, "pct_change": None if change is None or prev_total is None else _pct(change, prev_total),
         "breakdown": split, "rows": out_rows,
         "by_fund_type": [
@@ -303,6 +368,34 @@ def get_budget_payload(
         ],
         "citation": _citation([entry] + ([by_year[prev_year]] if prev_year is not None else [])),
     }
+
+
+def _fund_type_gaps(
+    rows_by_year: dict[int, list[Row]], years: list[int], department: str | None, fund: str | None,
+) -> list[str]:
+    """Say so when a whole table carries no lines of a fund type that this scope had in the last
+    table that did, so a drop to nothing is not read as a cut: the tables do not say where that
+    money went."""
+    out: list[str] = []
+    for kind in FUND_TYPES:
+        if fund not in (None, kind):
+            continue
+        carried = [y for y in sorted(years) if any(r["fund_type"] == kind for r in rows_by_year[y])]
+        without = [y for y in sorted(years) if y not in carried]
+        if not carried or not without:
+            continue
+        last = carried[-1]
+        amount = _total(rows_by_year[last], department, kind)
+        if not amount:
+            continue
+        many = len(without) > 1
+        out.append(
+            f"The {', '.join(str(y) for y in without)} table{'s' if many else ''} "
+            f"{'have' if many else 'has'} no {kind} lines at all; {last} had "
+            f"${amount / 1e6:,.0f} million here. The tables do not say whether that money moved to "
+            "another fund type or is not in the table, so do not read it as a cut."
+        )
+    return out
 
 
 def _citation(entries: list[BudgetYear]) -> str:
