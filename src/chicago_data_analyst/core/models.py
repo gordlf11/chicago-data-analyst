@@ -15,6 +15,8 @@ class Metric:
     # Columns that name one record (an address, a permit type). Set on a dollar metric whose ward
     # totals a few records can dominate: by-ward results then carry each ward's largest record.
     detail_fields: tuple[str, ...] = ()
+    # (result key, column) pairs carried beside a ward's largest record so it can be recognised.
+    record_columns: tuple[tuple[str, str], ...] = ()
     # Never the metric used when a caller names none.
     secondary: bool = False
 

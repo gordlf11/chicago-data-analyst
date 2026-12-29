@@ -67,3 +67,53 @@ def test_a_title_with_markup_is_escaped_and_round_trips():
         fig = chart_figure(_result(3), kind=kind, title=title)
         assert ET.fromstring(fig["svg"]).get("aria-label") == title
         assert "<b>" not in fig["svg"] and fig["spec"]["title"] == title
+
+
+SVG = "{http://www.w3.org/2000/svg}"
+PARTIAL = [{"period": "2025-03", "from": "2025-03-01", "through": "2025-03-14"}]
+
+
+def _labelled(kind, partial=PARTIAL, heading="Crimes: Incidents (ward 27)", n=3):
+    import xml.etree.ElementTree as ET
+
+    svg = chart_figure(_result(n), kind=kind, heading=heading, partial=partial)["svg"]
+    return ET.fromstring(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1))
+
+
+def _texts(root, cls):
+    return ["".join(t.itertext()) for t in root.iter("text") if cls in t.get("class", "").split()] or [
+        "".join(t.itertext()) for t in root.iter(f"{SVG}text") if cls in t.get("class", "").split()
+    ]
+
+
+def _with(root, cls):
+    return [e for e in root.iter() if cls in e.get("class", "").split()]
+
+
+def test_a_labelled_chart_has_a_title_period_labels_values_and_marks_partial_periods():
+    for kind in ("line", "columns"):
+        root = _labelled(kind)
+        assert "ds-figure" in root.get("class")
+        assert _texts(root, "ds-title") == ["Crimes: Incidents (ward 27)"]
+        ticks = _texts(root, "ds-tick")
+        assert {"2025-01", "2025-02", "2025-03*", "0", "30"} <= set(ticks), kind
+        assert _with(root, "ds-partial"), kind
+        (note,) = _texts(root, "ds-note")
+        assert "2025-03" in note and "2025-03-14" in note
+
+
+def test_a_labelled_chart_with_whole_periods_has_no_partial_mark():
+    root = _labelled("line", partial=[])
+    assert not _with(root, "ds-partial") and not _texts(root, "ds-note")
+    assert "2025-03" in _texts(root, "ds-tick")
+
+
+def test_a_labelled_chart_thins_a_long_axis_and_keeps_the_newest_label():
+    ticks = [t for t in _texts(_labelled("line", partial=[], n=12), "ds-tick") if t.startswith("2025-")]
+    assert 2 <= len(ticks) <= 7 and "2025-12" in ticks
+
+
+def test_a_labelled_single_value_names_its_period():
+    root = _labelled("reframe", n=1, partial=[{"period": "2025-01", "from": "2025-01-01", "through": "2025-01-09"}])
+    assert _texts(root, "ds-reframe-value") == ["10"]
+    assert _texts(root, "ds-title") and "2025-01*" in _texts(root, "ds-tick")

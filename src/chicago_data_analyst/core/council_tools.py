@@ -137,6 +137,23 @@ def _validate_ward(ward: Any) -> str | None:
 
 # --- search_legislation --------------------------------------------------------------------------
 
+def _validate_offset(offset: Any) -> int:
+    if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
+        raise ToolError("INVALID_ARGUMENT", "`offset` must be a whole number, 0 or more.")
+    return offset
+
+
+def _page_note(offset: int, shown: int, total: int | None, truncated: bool) -> str | None:
+    if truncated:
+        of = "" if total is None else f" of {total}"
+        return (
+            f"Showing matters {offset + 1} to {offset + shown}{of}; there are more. "
+            f"Call again with offset={offset + shown} for the next page."
+        )
+    if not shown and total:
+        return f"`offset` {offset} is past the end: the search has {total} matters."
+    return None
+
 def _matter_row(row: dict[str, Any]) -> dict[str, Any]:
     record = _text(row.get("recordNumber"))
     matter_id = _text(row.get("matterId"))
@@ -174,6 +191,7 @@ def search_legislation_payload(
     since: str | None,
     until: str | None,
     limit: int,
+    offset: int = 0,
 ) -> dict[str, Any]:
     text = _validate_query(query)
     _validate_date("on", on)
@@ -182,18 +200,30 @@ def search_legislation_payload(
     if since_day and until_day and since_day > until_day:
         raise ToolError("INVALID_DATE", "`since` must not be later than `until`.")
     top = _clamp_limit(limit)
+    skip = _validate_offset(offset)
 
     try:
-        rows = services.clerk.matters_search(all_words(text), on=on, since=since, until=until, top=top)
+        rows, total = services.clerk.matters_search(
+            all_words(text), on=on, since=since, until=until, top=top, skip=skip,
+        )
     except ClerkError:
         raise ToolError("CLERK_UNAVAILABLE", CLERK_DOWN_MESSAGE) from None
 
-    matters = [_matter_row(row) for row in _dicts(rows)][:top]
+    page = rows[:top]
+    matters = [_matter_row(row) for row in _dicts(page)]
+    # Counted in the Clerk's rows, not the matters kept, so the next page starts where this one ended.
+    truncated = skip + len(page) < total if total is not None else len(page) == top
+    truncated = truncated and bool(page)
     return {
         "query": text,
         "match": "all_words" if all_words(text) != text else "as_written",
         "filters": {"on": on, "since": since, "until": until},
         "count": len(matters),
+        "total": total,
+        "offset": skip,
+        "truncated": truncated,
+        "next_offset": skip + len(page) if truncated else None,
+        "note": _page_note(skip, len(page), total, truncated),
         "matters": matters,
         "citation": SEARCH_CITATION,
     }

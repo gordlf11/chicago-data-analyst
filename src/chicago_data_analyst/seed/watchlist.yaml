@@ -23,6 +23,7 @@
       agg: sum
       label: "Reported construction cost"
       detail_fields: [street_number, street_direction, street_name, permit_type]
+      record_columns: {permit_number: permit_, permit_type: permit_type, work_description: work_description}
   budget_department: "BUILDINGS"
   companions: [r5kz-chrr, v6vf-nfxy]
   caveats:
@@ -39,12 +40,18 @@
     - field: null
       agg: count
       label: "Requests"
+      where: "sr_type NOT IN ('311 INFORMATION ONLY CALL', 'Aircraft Noise Complaint') AND duplicate = false"
+    - field: null
+      agg: count
+      label: "Requests, duplicates included"
       where: "sr_type NOT IN ('311 INFORMATION ONLY CALL', 'Aircraft Noise Complaint')"
+      secondary: true
   budget_department: null
   companions: [ydr8-5enu]
   caveats:
     - "Counts requests opened; time to close is not measured yet."
     - "Leaves out two record types that are not requests for a City service in a ward: '311 INFORMATION ONLY CALL' (nearly all logged at the 311 call centre's own address in ward 28) and 'Aircraft Noise Complaint' (nearly all logged at O'Hare in ward 41). Together they are about half of the table's rows, so these counts are about half the portal's raw row count."
+    - "'Requests' leaves out records the City marked as a duplicate of another request (about 7% in one ZIP code over a year). The metric 'Requests, duplicates included' keeps them."
   by_ward_split: month
   national_analog: []
 
@@ -76,9 +83,16 @@
   geo_fields: [zip]
   metrics:
     - { field: null, agg: count, label: "Inspections" }
+    - field: null
+      agg: count
+      label: "Completed inspections"
+      where: "results IN ('Pass', 'Pass w/ Conditions', 'Fail')"
+      secondary: true
   budget_department: "PUBLIC HEALTH"
   companions: []
-  caveats: ["Located by ZIP code only; no ward or community area."]
+  caveats:
+    - "Located by ZIP code only; no ward or community area."
+    - "'Inspections' counts every record, including visits where no inspection took place (results 'Out of Business', 'No Entry', 'Not Ready', 'Business Not Located'; about one record in six citywide). The metric 'Completed inspections' counts only results of Pass, Pass w/ Conditions or Fail."
   national_analog: []
 
 - dataset_id: 85ca-t3if
@@ -158,6 +172,7 @@
   companions: []
   caveats: 
     - "TIF-funded reimbursement grants administered by SomerCor; City Council funds the program by TIF district, not grant by grant"
+    - "Dated by approval: `since`, `until` and time series use the approval date, so totals counted by completion date (when a project finished and was paid) differ, and can be noticeably higher for the same start date."
     - "Ward is the only geography offered for this table."
   national_analog: []
   amount_field: incentive_amount

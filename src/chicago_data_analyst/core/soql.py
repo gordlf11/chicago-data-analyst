@@ -93,18 +93,33 @@ def _ward_window_where(notes: DatasetNotes, metric: Metric, window: WindowSpec) 
     return f"{where} AND ({metric.where})" if metric.where else where
 
 
-LARGEST_RECORDS_LIMIT = 200
+def build_zip_wards_soql(notes: DatasetNotes, metric: Metric, zip_code: str, window: WindowSpec) -> dict[str, str]:
+    """One ZIP code's records counted by ward, over the window, filtered as `metric` is."""
+    return {
+        "$select": "ward, count(*) AS value",
+        "$where": f"zip_code = '{_soql_literal(zip_code)}' AND {_ward_window_where(notes, metric, window)}",
+        "$group": "ward",
+        "$limit": "100",
+    }
+
+
+# Room for several records tied at a ward's largest amount.
+LARGEST_RECORDS_LIMIT = 1000
 
 
 def build_largest_records_soql(
-    notes: DatasetNotes, metric: Metric, window: WindowSpec, floor: float,
+    notes: DatasetNotes, metric: Metric, window: WindowSpec, largest: tuple[tuple[str, float], ...],
 ) -> dict[str, str]:
-    """The window's records at or above `floor`, largest first, with the columns that name them."""
-    if metric.field is None or not metric.detail_fields or notes.date_field is None:
+    """The records behind each (ward, largest amount) pair, with the columns that name them."""
+    if metric.field is None or not metric.detail_fields or notes.date_field is None or not largest:
         raise ToolError("INVALID_ARGUMENT", f"{metric.label!r} has no record detail")
+    columns = dict.fromkeys((*metric.detail_fields, *(column for _, column in metric.record_columns)))
+    pairs = " OR ".join(
+        f"(ward = '{_soql_literal(ward)}' AND {metric.field} = {amount!r})" for ward, amount in largest
+    )
     return {
-        "$select": f"ward, {metric.field} AS amount, {', '.join(metric.detail_fields)}",
-        "$where": f"{_ward_window_where(notes, metric, window)} AND {metric.field} >= {floor!r}",
+        "$select": f"ward, {metric.field} AS amount, {', '.join(columns)}",
+        "$where": f"{_ward_window_where(notes, metric, window)} AND ({pairs})",
         "$order": f"{metric.field} DESC",
         "$limit": str(LARGEST_RECORDS_LIMIT),
     }

@@ -103,13 +103,17 @@ class ClerkClient:
         since: str | None = None,
         until: str | None = None,
         top: int = 10,
-    ) -> list[dict[str, Any]]:
-        """Keyword search over matters, optionally bounded by `finalActionDate`.
+        skip: int = 0,
+    ) -> tuple[list[dict[str, Any]], int | None]:
+        """One page of a keyword search (`skip` rows in) and the Clerk's count of all matches (None
+        when it gives none). Keyword search over matters, optionally bounded by `finalActionDate`.
 
         `on` is one calendar day; `since` is inclusive; `until` is inclusive of that whole day.
         Dates are `YYYY-MM-DD`; a malformed one raises `ValueError` (the caller validates).
         """
         params = {"search": query, "top": str(top)}
+        if skip:
+            params["skip"] = str(skip)
         clauses: list[str] = []
         if on:
             clauses.append(f"finalActionDate ge {_day(on)}")
@@ -121,7 +125,8 @@ class ClerkClient:
         if clauses:
             params["filter"] = " and ".join(clauses)
         data = self._get("/matter", params=params)
-        return data.get("data") or []
+        count = (data.get("meta") or {}).get("count")
+        return data.get("data") or [], count if isinstance(count, int) else None
 
     def matter_by_record(self, record_number: str) -> dict[str, Any] | None:
         """The full matter for a record number such as `O2022-883`, or None if there is none."""

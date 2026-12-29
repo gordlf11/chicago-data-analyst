@@ -107,14 +107,14 @@ def test_build_services_always_builds_a_clerk_client_and_never_a_council_store()
     assert services.council_store is None
 
 
-def test_mcp_server_exposes_fourteen_tools():
+def test_mcp_server_exposes_fifteen_tools():
     server = build_mcp_server(_services())
     names = {t.name for t in asyncio.run(server.list_tools())}
     assert names == {
         "list_categories", "list_datasets", "describe_dataset", "search_dataset",
         "get_trend", "compare_datasets", "chart_figure", "list_projects",
         "search_legislation", "get_roll_call", "get_by_ward", "ward_map",
-        "paint_ward_map", "get_budget",
+        "paint_ward_map", "get_budget", "get_zip_wards",
     }
 
 
@@ -265,7 +265,8 @@ def test_list_projects_payload_shapes_rows_and_totals(services_with_fake_client)
         "community_area": "Austin", "approved": "2018-12-12", "amount": 1000000.0,
         "total_project_cost": 3953689.0, "description": "Rehab",
     }]
-    rows_call, totals_call = client.params
+    rows_call, totals_call = client.params[:2]  # a third call counts the undated records
+    assert "note" in out
     assert rows_call[1]["$where"] == "ward = '29' AND approval_date >= '2018-01-01T00:00:00'"
     assert totals_call[1]["$where"] == rows_call[1]["$where"]
     assert totals_call[1]["$select"] == "count(*) AS projects, sum(incentive_amount) AS amount"
@@ -561,7 +562,7 @@ def test_get_roll_call_tool_accepts_an_integer_ward(monkeypatch):
 
 BY_WARD_KEYS = {"view_url", 
     "dataset_id", "title", "metric", "grain", "window", "rows", "missing", "citation", "caveats", "warnings",
-    "top", "bottom", "concentration",
+    "top", "bottom", "concentration", "data_through",
 }
 ERA_WARNING = "Ward numbers on records before May 2023 follow the previous ward map; this range mixes the two."
 
@@ -579,14 +580,20 @@ def test_get_by_ward_payload_keys_caveats_and_citation(services_with_fake_client
     assert "311 INFORMATION ONLY CALL" in p["caveats"][1] and "Aircraft Noise Complaint" in p["caveats"][1]
     assert p["concentration"] == []
     assert p["citation"] == "City of Chicago Data Portal, 311 Service Requests (v6vf-nfxy)."
-    assert len(p["rows"]) == 50 and p["missing"] == [] and p["warnings"] == []
+    assert len(p["rows"]) == 50 and p["missing"] == []
+    # No metric named: the result says which one it used and that the no-duplicates one exists.
+    assert p["warnings"] == [
+        ("No metric was given, so this shows 'Requests'. This dataset also has "
+        "'Requests, duplicates included': pass `metric` to choose.")
+    ]
+    assert "marked as a duplicate" in p["caveats"][2] and "leaves out" in p["caveats"][2]
 
 
 def test_get_by_ward_payload_adds_to_by_ward_payload_without_changing_it(services_with_fake_client):
     rows = [{"ward": "27", "value": "3120"}]
     new = get_by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2", since="2025-01-01", until="2025-07-01")
     old = by_ward_payload(services_with_fake_client([rows]), "ijzp-q8t2", None, "12m", "2025-01-01", "2025-07-01")
-    assert {k: v for k, v in new.items() if k not in {"warnings", "top", "bottom", "view_url"}} == old
+    assert {k: v for k, v in new.items() if k not in {"warnings", "top", "bottom", "view_url", "data_through"}} == old
 
 
 def test_get_by_ward_defaults_to_the_last_twelve_months(services_with_fake_client):
@@ -763,14 +770,14 @@ def test_search_legislation_accepts_a_numeric_string_limit(monkeypatch):
     services = _services()
     seen = {}
 
-    def _search(text, on=None, since=None, until=None, top=10):
-        seen["top"] = top
-        return []
+    def _search(text, on=None, since=None, until=None, top=10, skip=0):
+        seen["top"], seen["skip"] = top, skip
+        return [], 0
 
     monkeypatch.setattr(services.clerk, "matters_search", _search)
     out = _structured(asyncio.run(build_mcp_server(services).call_tool(
-        "search_legislation", {"query": "tif", "limit": "3"})))
-    assert "error" not in out and seen["top"] == 3
+        "search_legislation", {"query": "tif", "limit": "3", "offset": "6"})))
+    assert "error" not in out and seen == {"top": 3, "skip": 6}
 
 
 @pytest.mark.parametrize("geo_value", [27, "27", "027", 27.0])
@@ -1151,7 +1158,7 @@ def test_the_ward_map_tool_takes_open_and_its_description_says_how_to_show_it(se
     assert tool.input_schema["properties"]["open"]["type"] == "boolean"
 
 
-def test_the_chart_figure_tool_carries_a_display_hint_first_and_the_payload_unchanged():
+def test_the_chart_figure_tool_carries_a_display_hint_first_and_labels_only_its_own_svg():
     client = _AnyQueryClient()
     out = _structured(asyncio.run(_server_with(client).call_tool("chart_figure", {"dataset_id": "ijzp-q8t2"})))
     assert next(iter(out)) == "display_hint" and out["display_hint"] == CHART_HINT and list(out)[-1] == "svg"
@@ -1162,7 +1169,11 @@ def test_the_chart_figure_tool_carries_a_display_hint_first_and_the_payload_unch
     assert {k: v for k, v in out.items() if k not in {"display_hint", "svg"}} == {
         k: v for k, v in json.loads(json.dumps(plain)).items() if k != "svg"
     }
-    assert out["svg"] == plain["svg"].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
+    # The tool's figure is labelled; what /v1 serves stays a bare line.
+    assert "ds-title" not in plain["svg"] and "ds-tick" not in plain["svg"]
+    assert out["svg"].startswith('<svg xmlns="http://www.w3.org/2000/svg" ')
+    assert 'class="ds-title"' in out["svg"] and "Crimes: Incidents" in out["svg"]
+    assert 'class="ds-tick"' in out["svg"]
 
 
 def test_the_chart_figure_tool_svg_is_standalone_svg_with_an_escaped_title():
@@ -1424,14 +1435,14 @@ def test_the_second_metric_of_a_dataset_gets_its_own_page_key(services_with_fake
 
 def test_every_tool_has_a_title_and_is_marked_read_only_on_the_hosted_server():
     tools = asyncio.run(build_mcp_server(_services()).list_tools())
-    assert len(tools) == 14
+    assert len(tools) == 15
     for tool in tools:
         assert tool.title and len(tool.title) <= 40, tool.name
         assert len(tool.name) <= 64
         assert tool.annotations is not None, tool.name
         assert tool.annotations.read_only_hint is True, tool.name
         assert tool.annotations.open_world_hint is not None, tool.name
-    assert len({t.title for t in tools}) == 14
+    assert len({t.title for t in tools}) == 15
     closed = {t.name for t in tools if t.annotations.open_world_hint is False}
     assert closed == {"list_categories", "list_datasets", "paint_ward_map"}
 

@@ -312,6 +312,7 @@ def get_budget_payload(
                 }
         shown = [int(r["year"]) for r in series] + ([int(proposal["year"])] if proposal else [])
         warnings.extend(_fund_type_gaps(rows_by_year, shown, dept, fund))
+        warnings.extend(_share_base_gaps(rows_by_year, shown, dept))
         return {
             **base, "series": series, "proposed": proposal,
             "citation": _citation(
@@ -354,7 +355,9 @@ def get_budget_payload(
             "pct_change": None if delta is None or before is None else _pct(delta, before),
         })
     fund_groups = grouped(rows, "fund_type")
-    warnings.extend(_fund_type_gaps(rows_by_year, [*([prev_year] if prev_year is not None else []), wanted], dept, fund))
+    compared = [*([prev_year] if prev_year is not None else []), wanted]
+    warnings.extend(_fund_type_gaps(rows_by_year, compared, dept, fund))
+    warnings.extend(_share_base_gaps(rows_by_year, compared, dept))
     return {
         **base, "year": wanted, "status": entry.status, "dataset_id": entry.dataset_id,
         "table_updated": updated_by_year.get(wanted),
@@ -370,13 +373,12 @@ def get_budget_payload(
     }
 
 
-def _fund_type_gaps(
+def _vanished(
     rows_by_year: dict[int, list[Row]], years: list[int], department: str | None, fund: str | None,
-) -> list[str]:
-    """Say so when a whole table carries no lines of a fund type that this scope had in the last
-    table that did, so a drop to nothing is not read as a cut: the tables do not say where that
-    money went."""
-    out: list[str] = []
+) -> list[tuple[str, list[int], int, float]]:
+    """(fund type, years whose whole table has none of it, the last year that did, this scope's
+    amount then), for each type the scope had in that last table."""
+    out: list[tuple[str, list[int], int, float]] = []
     for kind in FUND_TYPES:
         if fund not in (None, kind):
             continue
@@ -384,18 +386,47 @@ def _fund_type_gaps(
         without = [y for y in sorted(years) if y not in carried]
         if not carried or not without:
             continue
-        last = carried[-1]
-        amount = _total(rows_by_year[last], department, kind)
-        if not amount:
-            continue
-        many = len(without) > 1
-        out.append(
-            f"The {', '.join(str(y) for y in without)} table{'s' if many else ''} "
-            f"{'have' if many else 'has'} no {kind} lines at all; {last} had "
-            f"${amount / 1e6:,.0f} million here. The tables do not say whether that money moved to "
-            "another fund type or is not in the table, so do not read it as a cut."
-        )
+        amount = _total(rows_by_year[carried[-1]], department, kind)
+        if amount:
+            out.append((kind, without, carried[-1], amount))
     return out
+
+
+def _no_lines(kind: str, without: list[int]) -> str:
+    many = len(without) > 1
+    return (
+        f"The {', '.join(str(y) for y in without)} table{'s' if many else ''} "
+        f"{'have' if many else 'has'} no {kind} lines at all"
+    )
+
+
+def _fund_type_gaps(
+    rows_by_year: dict[int, list[Row]], years: list[int], department: str | None, fund: str | None,
+) -> list[str]:
+    """Say so when a whole table carries no lines of a fund type that this scope had in the last
+    table that did, so a drop to nothing is not read as a cut: the tables do not say where that
+    money went."""
+    return [
+        f"{_no_lines(kind, without)}; {last} had ${amount / 1e6:,.0f} million here. The tables do not "
+        "say whether that money moved to another fund type or is not in the table, so do not read it "
+        "as a cut."
+        for kind, without, last, amount in _vanished(rows_by_year, years, department, fund)
+    ]
+
+
+def _share_base_gaps(
+    rows_by_year: dict[int, list[Row]], years: list[int], department: str | None,
+) -> list[str]:
+    """For one department: the same gap in the whole budget, which `share_of_budget_pct` divides
+    by, whether or not the department had any of that money."""
+    if department is None:
+        return []
+    return [
+        f"{_no_lines(kind, without)}; the whole budget for {last} had ${amount / 1e6:,.0f} million "
+        "of it. `share_of_budget_pct` divides by the whole budget, so shares for years with and "
+        "without these lines are not on the same base."
+        for kind, without, last, amount in _vanished(rows_by_year, years, None, None)
+    ]
 
 
 def _citation(entries: list[BudgetYear]) -> str:

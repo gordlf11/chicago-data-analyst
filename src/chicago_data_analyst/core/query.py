@@ -13,6 +13,7 @@ from chicago_data_analyst.core.soql import (
     build_latest_soql,
     build_soql,
     build_undated_soql,
+    build_zip_wards_soql,
 )
 from chicago_data_analyst.core.store import Store
 from chicago_data_analyst.core.wizard import _add_months, month_chunks, year_chunks
@@ -295,6 +296,77 @@ def last_complete(
     }
 
 
+def _period_starts(window: WindowSpec) -> list[date]:
+    """The first day of every calendar period the window covers whole, oldest first."""
+    start, end = date.fromisoformat(window.start), date.fromisoformat(window.end)
+    step = 1 if window.grain == "month" else 12
+    if window.grain == "month":
+        p = start if start.day == 1 else _add_months(date(start.year, start.month, 1), 1)
+    else:
+        p = start if (start.month, start.day) == (1, 1) else date(start.year + 1, 1, 1)
+    out: list[date] = []
+    while _add_months(p, step) <= end:
+        out.append(p)
+        p = _add_months(p, step)
+    return out
+
+
+def complete_periods(
+    series: tuple[dict[str, Any], ...],
+    compare_series: tuple[dict[str, Any], ...],
+    window: WindowSpec,
+    compare_window: WindowSpec,
+) -> dict[str, Any] | None:
+    """The sum over every calendar period the window covers whole, against the same periods in the
+    compare window, matched by label. A whole period with no rows counts as zero. None when the
+    window covers no whole period, or its periods cannot be paired with the compare window's."""
+    starts = _period_starts(window)
+    offset = _window_offset_months(window, compare_window)
+    if not starts or (window.grain == "year" and offset % 12 != 0):
+        return None
+    grain = window.grain
+    by_label = {pt["period"]: pt["value"] for pt in series}
+    by_compare = {pt["period"]: pt["value"] for pt in compare_series}
+    labels = [_label(p, grain) for p in starts]
+    compare_labels = [_label(_add_months(p, -offset), grain) for p in starts]
+    total = sum(by_label.get(label, 0.0) for label in labels)
+    compare_total = sum(by_compare.get(label, 0.0) for label in compare_labels)
+    pct = round((total - compare_total) / compare_total * 100, 1) if compare_total != 0 else None
+    direction = "up" if total > compare_total else "down" if total < compare_total else "flat"
+    return {
+        "first": labels[0], "last": labels[-1], "periods": len(labels), "total": total,
+        "compare_first": compare_labels[0], "compare_last": compare_labels[-1],
+        "compare_total": compare_total, "pct_change": pct, "direction": direction,
+    }
+
+
+def partial_periods(window: WindowSpec) -> list[dict[str, Any]]:
+    """The periods at the window's two ends that it covers only in part, each with the days it does
+    cover. A point for one of these in the series is not a whole month or year."""
+    start, end = date.fromisoformat(window.start), date.fromisoformat(window.end)
+    step = 1 if window.grain == "month" else 12
+    month = window.grain == "month"
+    last_day = end - timedelta(days=1)
+    first = date(start.year, start.month if month else 1, 1)
+    last = date(last_day.year, last_day.month if month else 1, 1)
+
+    def label(d: date) -> str:
+        return _label(d, window.grain)
+
+    if first == last:
+        whole = start == first and _add_months(first, step) == end
+        return [] if whole else [
+            {"period": label(first), "from": start.isoformat(), "through": last_day.isoformat()},
+        ]
+    out: list[dict[str, Any]] = []
+    if start != first:
+        through = _add_months(first, step) - timedelta(days=1)
+        out.append({"period": label(first), "from": start.isoformat(), "through": through.isoformat()})
+    if _add_months(last, step) != end:
+        out.append({"period": label(last), "from": last.isoformat(), "through": last_day.isoformat()})
+    return out
+
+
 WARDS = tuple(str(n) for n in range(1, 51))
 
 
@@ -371,12 +443,12 @@ def _cached_query(
 
 
 def largest_records(
-    client: Any, store: Store, notes: DatasetNotes, metric: Metric, window: WindowSpec, floor: float,
-    ttl_seconds: int = 3600, now: datetime | None = None,
+    client: Any, store: Store, notes: DatasetNotes, metric: Metric, window: WindowSpec,
+    largest: tuple[tuple[str, float], ...], ttl_seconds: int = 3600, now: datetime | None = None,
 ) -> list[dict[str, Any]]:
-    """The window's records at or above `floor`, largest first, as the portal returns them."""
+    """The records behind each (ward, largest amount) pair, as the portal returns them."""
     now = now if now is not None else datetime.now(UTC)
-    params = build_largest_records_soql(notes, metric, window, floor)
+    params = build_largest_records_soql(notes, metric, window, largest)
     return _cached_query(client, store, notes.dataset_id, params, ttl_seconds, now)
 
 
@@ -388,6 +460,17 @@ def undated_totals(
     rows = _cached_query(client, store, notes.dataset_id, build_undated_soql(notes), ttl_seconds, now)
     row = rows[0] if rows else {}
     return int(float(row.get("records") or 0)), float(row.get("amount") or 0.0)
+
+
+def zip_ward_counts(
+    client: Any, store: Store, notes: DatasetNotes, metric: Metric, zip_code: str, window: WindowSpec,
+    ttl_seconds: int = 3600, now: datetime | None = None,
+) -> dict[str, int]:
+    """Ward -> how many of the ZIP code's records fall in it over the window, cached like a trend."""
+    now = now if now is not None else datetime.now(UTC)
+    params = build_zip_wards_soql(notes, metric, zip_code, window)
+    rows = _cached_query(client, store, notes.dataset_id, params, ttl_seconds, now)
+    return {ward: int(value) for ward, value in _ward_values(rows).items()}
 
 
 def get_by_ward(

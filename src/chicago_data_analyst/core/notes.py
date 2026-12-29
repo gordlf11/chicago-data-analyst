@@ -15,6 +15,7 @@ def load_watchlist(path: Path) -> dict[str, DatasetNotes]:
             Metric(
                 field=m.get("field"), agg=m["agg"], label=m["label"], where=m.get("where"),
                 detail_fields=tuple(m.get("detail_fields") or ()), secondary=bool(m.get("secondary")),
+                record_columns=tuple((m.get("record_columns") or {}).items()),
             )
             for m in entry["metrics"]
         )

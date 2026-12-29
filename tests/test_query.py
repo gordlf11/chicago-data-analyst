@@ -323,3 +323,62 @@ def test_the_watchlist_splits_311_by_ward_and_nothing_else():
 
     watchlist = load_watchlist(seed_path("watchlist.yaml"))
     assert [n.dataset_id for n in watchlist.values() if n.by_ward_split == "month"] == ["v6vf-nfxy"]
+
+
+# --- whole-period totals and clipped periods (benchmark F08, F04) -------------------------------
+
+def _pts(pairs):
+    return tuple({"period": p, "value": float(v)} for p, v in pairs)
+
+
+def test_complete_periods_sums_whole_months_against_the_same_months_a_year_earlier():
+    from chicago_data_analyst.core.query import complete_periods
+
+    window = WindowSpec("2025-12-28", "2026-03-10", "month")
+    compare = WindowSpec("2024-12-28", "2025-03-10", "month")
+    series = _pts([("2025-12", 5), ("2026-01", 100), ("2026-02", 120), ("2026-03", 30)])
+    before = _pts([("2024-12", 4), ("2025-01", 90), ("2025-02", 110), ("2025-03", 95)])
+    assert complete_periods(series, before, window, compare) == {
+        "first": "2026-01", "last": "2026-02", "periods": 2, "total": 220.0,
+        "compare_first": "2025-01", "compare_last": "2025-02", "compare_total": 200.0,
+        "pct_change": 10.0, "direction": "up",
+    }
+
+
+def test_complete_periods_counts_an_empty_whole_month_as_zero_and_none_without_a_whole_period():
+    from chicago_data_analyst.core.query import complete_periods
+
+    window, compare = WindowSpec("2026-01-01", "2026-03-01", "month"), WindowSpec("2025-01-01", "2025-03-01", "month")
+    out = complete_periods(_pts([("2026-02", 7)]), (), window, compare)
+    assert out is not None and out["periods"] == 2 and out["total"] == 7.0
+    assert out["compare_total"] == 0.0 and out["pct_change"] is None and out["direction"] == "up"
+    short = WindowSpec("2026-03-05", "2026-03-20", "month")
+    assert complete_periods((), (), short, WindowSpec("2025-03-05", "2025-03-20", "month")) is None
+
+
+def test_complete_periods_by_year_leaves_out_the_clipped_first_and_last_years():
+    from chicago_data_analyst.core.query import complete_periods
+
+    window, compare = WindowSpec("2021-12-28", "2026-12-28", "year"), WindowSpec("2020-12-28", "2025-12-28", "year")
+    series = _pts([("2021", 3), ("2022", 10), ("2023", 10), ("2024", 10), ("2025", 20), ("2026", 19)])
+    before = _pts([("2020", 1), ("2021", 10), ("2022", 10), ("2023", 10), ("2024", 10), ("2025", 19)])
+    out = complete_periods(series, before, window, compare)
+    assert out is not None and (out["first"], out["last"], out["periods"]) == ("2022", "2025", 4)
+    assert out["total"] == 50.0 and out["compare_total"] == 40.0 and out["pct_change"] == 25.0
+
+
+def test_partial_periods_names_the_clipped_ends_and_the_days_each_covers():
+    from chicago_data_analyst.core.query import partial_periods
+
+    assert partial_periods(WindowSpec("2023-12-28", "2026-12-20", "month")) == [
+        {"period": "2023-12", "from": "2023-12-28", "through": "2023-12-31"},
+        {"period": "2026-12", "from": "2026-12-01", "through": "2026-12-19"},
+    ]
+    assert partial_periods(WindowSpec("2021-12-28", "2026-12-28", "year")) == [
+        {"period": "2021", "from": "2021-12-28", "through": "2021-12-31"},
+        {"period": "2026", "from": "2026-01-01", "through": "2026-12-27"},
+    ]
+    assert partial_periods(WindowSpec("2025-01-01", "2026-01-01", "month")) == []
+    assert partial_periods(WindowSpec("2026-03-05", "2026-03-20", "month")) == [
+        {"period": "2026-03", "from": "2026-03-05", "through": "2026-03-19"},
+    ]

@@ -17,12 +17,14 @@ from chicago_data_analyst.mcp_server import (
     by_ward_payload,
     get_by_ward_payload,
     get_trend_payload,
+    get_zip_wards_payload,
     ward_map_payload,
 )
 
 WATCHLIST = load_watchlist(seed_path("watchlist.yaml"))
 WINDOW = WindowSpec(start="2026-01-01", end="2026-02-01", grain="month")
-EXCLUSION = "(sr_type NOT IN ('311 INFORMATION ONLY CALL', 'Aircraft Noise Complaint'))"
+WITH_DUPLICATES = "(sr_type NOT IN ('311 INFORMATION ONLY CALL', 'Aircraft Noise Complaint'))"
+EXCLUSION = f"{WITH_DUPLICATES[:-1]} AND duplicate = false)"
 
 
 class RoutedClient:
@@ -66,14 +68,65 @@ def test_311_leaves_the_two_record_types_out_of_trend_and_by_ward_queries():
     assert build_by_ward_soql(notes, metric, WINDOW)["$where"].endswith(f"ward IS NOT NULL AND {EXCLUSION}")
 
 
+def test_311_requests_leave_duplicates_out_and_a_second_metric_keeps_them():
+    notes = WATCHLIST["v6vf-nfxy"]
+    assert validate_metric(notes, None).label == "Requests"
+    both = validate_metric(notes, "Requests, duplicates included")
+    assert both.secondary
+    assert build_soql(notes, both, "citywide", None, WINDOW)["$where"].endswith(f" AND {WITH_DUPLICATES}")
+    assert any("'Requests' leaves out" in c and "'Requests, duplicates included'" in c for c in notes.caveats)
+
+
 def test_no_other_count_metric_filters_rows():
     filtered = {(d, m.label) for d, n in WATCHLIST.items() for m in n.metrics if m.where}
-    assert filtered == {("v6vf-nfxy", "Requests"), ("r5kz-chrr", "New licenses issued")}
+    assert filtered == {
+        ("v6vf-nfxy", "Requests"), ("r5kz-chrr", "New licenses issued"),
+        ("v6vf-nfxy", "Requests, duplicates included"), ("4ijn-s7e5", "Completed inspections"),
+    }
 
 
 def test_a_trend_carries_the_dataset_caveats():
     out = get_trend_payload(_services(RoutedClient()), "v6vf-nfxy", None, "citywide", None, "12m", "yoy")
     assert any("311 INFORMATION ONLY CALL" in c for c in out["caveats"])
+
+
+# --- ZIP to ward ----------------------------------------------------------------------------------
+
+ZIP_ROWS = [{"ward": "25", "value": "600"}, {"ward": "11", "value": "395"}, {"ward": "27", "value": "5"}]
+
+
+def test_a_zip_code_is_split_into_wards_by_their_share_of_311_requests():
+    client = RoutedClient(by_ward=ZIP_ROWS)
+    services = _services(client)
+    out = get_zip_wards_payload(services, "60608")
+    assert out["zip_code"] == "60608" and out["total_requests"] == 1000
+    assert out["wards"] == [
+        {"ward": "25", "requests": 600, "share": 0.6, "under_1_percent": False},
+        {"ward": "11", "requests": 395, "share": 0.395, "under_1_percent": False},
+        {"ward": "27", "requests": 5, "share": 0.005, "under_1_percent": True},
+    ]
+    assert "not of area or residents" in out["note"] and "boundary noise" in out["note"]
+    assert "(v6vf-nfxy)" in out["citation"]
+    query = next(p for p in client.sent if p.get("$group") == "ward")
+    assert "zip_code = '60608'" in query["$where"] and "ward IS NOT NULL" in query["$where"]
+    assert query["$where"].endswith(EXCLUSION)
+    sent = len(client.sent)
+    assert get_zip_wards_payload(services, 60608) == out and len(client.sent) == sent  # cached
+
+
+@pytest.mark.parametrize("bad", [None, "", "6060", "606080", "60608-1234", "abcde", "60608' OR '1'='1", True, 606.5])
+def test_a_malformed_zip_is_refused_before_any_query(bad):
+    from chicago_data_analyst.core.errors import ToolError
+
+    client = RoutedClient()
+    with pytest.raises(ToolError) as e:
+        get_zip_wards_payload(_services(client), bad)
+    assert e.value.code == "INVALID_ARGUMENT" and client.sent == []
+
+
+def test_a_zip_with_no_requests_says_so():
+    out = get_zip_wards_payload(_services(RoutedClient()), "99999")
+    assert out["wards"] == [] and out["total_requests"] == 0 and out["note"].startswith("No 311 requests")
 
 
 # --- business licenses ----------------------------------------------------------------------------
@@ -106,27 +159,43 @@ BY_WARD = [
 ]
 RECORDS = [
     {"ward": "41", "amount": "700", "street_number": "10000", "street_direction": "W",
-     "street_name": "OHARE ST", "permit_type": "PERMIT - NEW CONSTRUCTION"},
+     "street_name": "OHARE ST", "permit_type": "PERMIT - NEW CONSTRUCTION",
+     "permit_": "B2", "work_description": "NEW TERMINAL " + "X" * 300},
     {"ward": "42", "amount": "600", "street_number": "307", "street_direction": "N",
-     "street_name": "MICHIGAN AVE", "permit_type": "PERMIT - EXPRESS"},
+     "street_name": "MICHIGAN AVE", "permit_type": "PERMIT - EXPRESS",
+     "permit_": "B200460237", "work_description": "LOW VOLTAGE ELECTRICAL WORK"},
     {"ward": "42", "amount": "600", "street_number": "1", "street_name": "LATER ST"},
 ]
+
+
+LONG = ("NEW TERMINAL " + "X" * 300)[:197] + "..."
+OHARE = {"permit_number": "B2", "permit_type": "PERMIT - NEW CONSTRUCTION", "work_description": LONG}
+MICHIGAN = {
+    "permit_number": "B200460237", "permit_type": "PERMIT - EXPRESS",
+    "work_description": "LOW VOLTAGE ELECTRICAL WORK",
+}
 
 
 def test_cost_by_ward_carries_each_wards_largest_permit_and_names_the_dominant_ones():
     client = RoutedClient(by_ward=BY_WARD, records=RECORDS)
     out = by_ward_payload(_services(client), "ydr8-5enu", COST, "12m", "2026-01-01", "2026-07-01")
     assert out["rows"] == [
-        {"ward": "7", "value": 1000.0, "largest": 100.0, "largest_share": 0.1},
-        {"ward": "41", "value": 1000.0, "largest": 700.0, "largest_share": 0.7},
-        {"ward": "42", "value": 2000.0, "largest": 600.0, "largest_share": 0.3},
+        {"ward": "7", "value": 1000.0, "largest": 100.0, "largest_share": 0.1, "largest_record": None},
+        {"ward": "41", "value": 1000.0, "largest": 700.0, "largest_share": 0.7, "largest_record": OHARE},
+        {"ward": "42", "value": 2000.0, "largest": 600.0, "largest_share": 0.3, "largest_record": MICHIGAN},
     ]
     assert out["concentration"] == [
-        {"ward": "41", "amount": 700.0, "share": 0.7, "record": "10000 W OHARE ST, PERMIT - NEW CONSTRUCTION"},
-        {"ward": "42", "amount": 600.0, "share": 0.3, "record": "307 N MICHIGAN AVE, PERMIT - EXPRESS"},
+        {"ward": "41", "amount": 700.0, "share": 0.7, "record": "10000 W OHARE ST, PERMIT - NEW CONSTRUCTION",
+         **OHARE},
+        {"ward": "42", "amount": 600.0, "share": 0.3, "record": "307 N MICHIGAN AVE, PERMIT - EXPRESS",
+         **MICHIGAN},
     ]
     lookup = next(p for p in client.sent if "AS amount" in p["$select"])
-    assert lookup["$where"].endswith("AND reported_cost >= 600.0") and lookup["$order"] == "reported_cost DESC"
+    assert lookup["$where"].endswith(
+        "AND ((ward = '7' AND reported_cost = 100.0) OR (ward = '41' AND reported_cost = 700.0)"
+        " OR (ward = '42' AND reported_cost = 600.0))"
+    )
+    assert lookup["$order"] == "reported_cost DESC" and "work_description" in lookup["$select"]
     assert sum(r["value"] for r in out["rows"]) == 4000.0  # nothing removed or capped
 
 
@@ -199,3 +268,10 @@ def test_no_undated_note_when_every_row_is_dated_or_the_table_is_not_a_project_t
 ])
 def test_all_words(typed, sent):
     assert all_words(typed) == sent
+
+
+# --- SBIF -----------------------------------------------------------------------------------------
+
+def test_sbif_says_its_dates_are_approval_dates():
+    caveat = next(c for c in WATCHLIST["etqr-sz5x"].caveats if "approval date" in c)
+    assert "`since`" in caveat and "completion date" in caveat

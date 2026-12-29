@@ -191,7 +191,7 @@ def test_matters_search_with_on_filters_one_day():
     rows = ClerkClient(BASE, sleep=sleep).matters_search("Morton Salt", on="2022-03-23")
 
     q = _query()
-    assert rows == [{"recordNumber": "O2022-883"}]
+    assert rows == ([{"recordNumber": "O2022-883"}], None)
     assert q["search"] == ["Morton Salt"]
     assert q["top"] == ["10"]
     assert q["filter"] == [
@@ -203,18 +203,30 @@ def test_matters_search_with_on_filters_one_day():
 def test_matters_search_without_dates_sends_no_filter():
     responses.add(responses.GET, f"{BASE}/matter", json={"data": []}, status=200)
     sleep, _ = _sleeper()
-    assert ClerkClient(BASE, sleep=sleep).matters_search("bike lanes", top=5) == []
+    assert ClerkClient(BASE, sleep=sleep).matters_search("bike lanes", top=5) == ([], None)
 
     q = _query()
-    assert "filter" not in q
+    assert "filter" not in q and "skip" not in q
     assert q["top"] == ["5"]
+
+
+@responses.activate
+def test_matters_search_pages_with_skip_and_returns_the_total():
+    responses.add(
+        responses.GET, f"{BASE}/matter",
+        json={"data": [{"recordNumber": "O2022-1"}], "meta": {"skip": 25, "top": 25, "count": 97}}, status=200,
+    )
+    sleep, _ = _sleeper()
+    rows, total = ClerkClient(BASE, sleep=sleep).matters_search("x", top=25, skip=25)
+    assert rows == [{"recordNumber": "O2022-1"}] and total == 97
+    assert _query()["skip"] == ["25"]
 
 
 @responses.activate
 def test_matters_search_since_and_until_are_joined_and_until_is_inclusive():
     responses.add(responses.GET, f"{BASE}/matter", json={}, status=200)
     sleep, _ = _sleeper()
-    assert ClerkClient(BASE, sleep=sleep).matters_search("x", since="2022-01-01", until="2022-12-31") == []
+    assert ClerkClient(BASE, sleep=sleep).matters_search("x", since="2022-01-01", until="2022-12-31") == ([], None)
 
     assert _query()["filter"] == [
         "finalActionDate ge 2022-01-01T00:00:00Z and finalActionDate lt 2023-01-01T00:00:00Z"

@@ -211,9 +211,19 @@ def test_a_fund_type_that_vanishes_is_flagged_not_shown_as_a_cut():
     year = get_budget_payload(_services(), year=2026, breakdown="fund_type", now=NOW)
     assert any("no CDBG lines" in w and "2026 table has" in w for w in year["warnings"])
     assert not [w for w in get_budget_payload(_services(), fund_type="LOCAL", now=NOW)["warnings"] if "CDBG" in w]
-    # Police never had block grant lines, so nothing vanished.
-    assert not [w for w in get_budget_payload(_services(), department=57, now=NOW)["warnings"] if "CDBG" in w]
     assert not [w for w in get_budget_payload(_services(), year=2024, now=NOW)["warnings"] if "CDBG" in w]
+
+
+def test_a_department_share_carries_the_gap_in_the_budget_it_is_a_share_of():
+    # Police never had block grant lines, but its share divides by a total that did.
+    for kwargs in ({}, {"year": 2026}, {"fund_type": "LOCAL"}):
+        out = get_budget_payload(_services(), department=57, now=NOW, **kwargs)
+        gap = [w for w in out["warnings"] if "CDBG" in w]
+        assert len(gap) == 1 and "share_of_budget_pct" in gap[0] and "$108 million" in gap[0], kwargs
+    assert not [w for w in get_budget_payload(_services(), department=57, year=2024, now=NOW)["warnings"] if "CDBG" in w]
+    # A department that had the lines itself is warned about its own amount and about the base.
+    housing = [w for w in get_budget_payload(_services(), department="housing", now=NOW)["warnings"] if "CDBG" in w]
+    assert len(housing) == 2
 
 
 def test_the_proposal_says_when_its_table_was_last_updated():

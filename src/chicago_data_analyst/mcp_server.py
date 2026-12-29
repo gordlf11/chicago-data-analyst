@@ -35,6 +35,7 @@ from chicago_data_analyst.core.population import (
 )
 from chicago_data_analyst.core.query import (
     THROUGH_NOTE,
+    complete_periods,
     covered_window,
     get_by_ward,
     is_current_partial,
@@ -42,7 +43,9 @@ from chicago_data_analyst.core.query import (
     last_complete,
     latest_date,
     partial_note,
+    partial_periods,
     undated_totals,
+    zip_ward_counts,
 )
 from chicago_data_analyst.core.query import get_trend as _get_trend
 from chicago_data_analyst.core.services import Services
@@ -249,6 +252,10 @@ def _empty_projects_note(
     )
 
 
+FIRST_PARTIAL_NOTE = (
+    "The first point ({period}) covers only {from} to {through}, not a whole period; "
+    "`partial_periods` lists every clipped point. For the change over the window, quote `complete_periods`."
+)
 UNDATED_NOTE = (
     "{records} records in this table (${amount:,.0f}) carry no date, so a dated range leaves them out."
 )
@@ -288,37 +295,61 @@ def _record_name(row: dict[str, Any], fields: tuple[str, ...]) -> str:
     return ", ".join([street, *rest] if street else rest)
 
 
-def _concentration(
+WORK_DESCRIPTION_LIMIT = 200
+
+
+def _clip(text: str, limit: int = WORK_DESCRIPTION_LIMIT) -> str:
+    return text if len(text) <= limit else f"{text[: limit - 3]}..."
+
+
+def _largest_record_details(
     services: Services, notes: DatasetNotes, metric: Metric, spec: WindowSpec, result: ByWardResult,
+) -> dict[str, dict[str, Any]]:
+    """Ward -> the record behind its largest amount: `record` (its name) and one key per
+    `record_columns`. A courtesy: if the portal does not answer, it is empty and the amounts stand."""
+    if not result.largest:
+        return {}
+    largest = dict(result.largest)
+    details: dict[str, dict[str, Any]] = {}
+    try:
+        records = largest_records(
+            services.client, services.store, notes, metric, spec, result.largest,
+            ttl_seconds=services.settings.cache_ttl_seconds,
+        )
+        for row in records:
+            try:
+                ward, amount = str(int(str(row.get("ward")).strip())), float(row["amount"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if largest.get(ward) != amount or ward in details:
+                continue
+            details[ward] = {
+                "record": _record_name(row, metric.detail_fields) or None,
+                **{
+                    key: _clip(str(row[column]).strip()) if row.get(column) else None
+                    for key, column in metric.record_columns
+                },
+            }
+    except Exception as exc:  # noqa: BLE001 — the name is a courtesy; the figures stand without it
+        log("WARNING", "largest-record lookup failed", dataset_id=notes.dataset_id, error=type(exc).__name__)
+    return details
+
+
+def _concentration(
+    metric: Metric, result: ByWardResult, details: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Wards where one record is `CONCENTRATION_SHARE` or more of the total, largest share first,
-    each with that record's amount, share and name. The name is a courtesy: if the portal does not
-    answer the lookup, `record` is null and the amounts still stand."""
+    each with that record's amount, share, name and `record_columns` (null when not looked up)."""
     totals = {r["ward"]: r["value"] for r in result.rows}
     flagged = [
         (ward, amount, amount / totals[ward])
         for ward, amount in result.largest
         if totals.get(ward, 0) > 0 and amount / totals[ward] >= CONCENTRATION_SHARE
     ]
-    if not flagged:
-        return []
-    names: dict[tuple[str, float], str] = {}
-    try:
-        records = largest_records(
-            services.client, services.store, notes, metric, spec, min(a for _, a, _ in flagged),
-            ttl_seconds=services.settings.cache_ttl_seconds,
-        )
-        for row in records:
-            try:
-                key = (str(int(str(row.get("ward")).strip())), float(row["amount"]))
-            except (KeyError, TypeError, ValueError):
-                continue
-            names.setdefault(key, _record_name(row, metric.detail_fields))
-    except Exception as exc:  # noqa: BLE001 — the name is a courtesy; the figures stand without it
-        log("WARNING", "largest-record lookup failed", dataset_id=notes.dataset_id, error=type(exc).__name__)
     flagged.sort(key=lambda f: (-f[2], int(f[0])))
+    unknown = dict.fromkeys(("record", *(key for key, _ in metric.record_columns)))
     return [
-        {"ward": ward, "amount": amount, "share": round(share, 3), "record": names.get((ward, amount)) or None}
+        {"ward": ward, "amount": amount, "share": round(share, 3), **details.get(ward, unknown)}
         for ward, amount, share in flagged
     ]
 
@@ -413,6 +444,7 @@ def list_projects_payload(
             }
             for r in rows
         ],
+        "note": _undated_note(services, notes) if since or until else None,
         "caveats": list(notes.caveats),
         "citation": f"City of Chicago Data Portal, {notes.title} ({notes.dataset_id}).",
     }
@@ -466,6 +498,10 @@ def get_trend_payload(
     undated = _undated_note(services, notes)
     if undated is not None:
         note = undated if note is None else f"{note} {undated}"
+    clipped = partial_periods(covered)
+    if clipped and len(result.series) > 1 and result.series[0]["period"] == clipped[0]["period"]:
+        first = FIRST_PARTIAL_NOTE.format(**clipped[0])
+        note = first if note is None else f"{first} {note}"
     return {
         "dataset_id": result.dataset_id,
         "title": notes.title,
@@ -480,6 +516,8 @@ def get_trend_payload(
         "pct_change": result.pct_change,
         "current_partial": partial,
         "last_complete": complete,
+        "complete_periods": complete_periods(result.series, result.compare_series, covered, compare_window),
+        "partial_periods": clipped,
         "data_through": data_through,
         "note": note,
         "budget_context": budget_context(
@@ -538,6 +576,7 @@ def chart_figure_payload(
     kind: str,
     title: str,
     caption: str,
+    labelled: bool = False,
 ) -> dict[str, Any]:
     if dataset_id is None:
         raise ToolError(
@@ -556,7 +595,18 @@ def chart_figure_payload(
         current=trend["current"], compare_value=trend["compare_value"],
         direction=trend["direction"], pct_change=trend["pct_change"],
     )
-    return _chart_figure(result, kind=kind, title=title, caption=caption)
+    if not labelled:
+        return _chart_figure(result, kind=kind, title=title, caption=caption)
+    place = "" if geo_grain == "citywide" else f" ({geo_grain.replace('_', ' ')} {geo_value})"
+    heading = title or f"{display_title(trend['title'])}: {trend['metric']}{place}"
+    return _chart_figure(
+        result, kind=kind, title=title, caption=caption, heading=heading, partial=trend["partial_periods"],
+    )
+
+
+def _record_columns_of(metric: Metric, detail: dict[str, Any] | None) -> dict[str, Any] | None:
+    """A row's `largest_record`: the `record_columns` values alone; None when not looked up."""
+    return None if detail is None else {key: detail[key] for key, _ in metric.record_columns}
 
 
 def by_ward_payload(
@@ -581,6 +631,7 @@ def by_ward_payload(
     scale = parse_scale(scale)
     totals = {r["ward"]: r["value"] for r in result.rows}
     shares = {w: round(a / totals[w], 3) for w, a in result.largest if totals.get(w, 0) > 0}
+    details = _largest_record_details(services, notes, resolved_metric, spec, result)
     if scale == PER_CAPITA:
         scaled = scale_values(totals, scale, _ward_population())
         rows = [
@@ -593,7 +644,10 @@ def by_ward_payload(
     else:
         largest = dict(result.largest)
         rows = [
-            {**r, **({"largest": largest[r["ward"]], "largest_share": shares[r["ward"]]} if r["ward"] in shares else {})}
+            {**r, **({
+                "largest": largest[r["ward"]], "largest_share": shares[r["ward"]],
+                "largest_record": _record_columns_of(resolved_metric, details.get(r["ward"])),
+            } if r["ward"] in shares else {})}
             for r in result.rows
         ]
         missing = list(result.missing)
@@ -608,9 +662,44 @@ def by_ward_payload(
         "missing": missing,
         "citation": citation,
         "caveats": list(notes.caveats),
-        "concentration": (
-            _concentration(services, notes, resolved_metric, spec, result) if result.largest else []
-        ),
+        "concentration": _concentration(resolved_metric, result, details),
+    }
+
+
+# 311 records carry both a ZIP code and a ward, so they give the split.
+ZIP_DATASET_ID = "v6vf-nfxy"
+_ZIP_RE = _re.compile(r"[0-9]{5}")
+ZIP_NOTE = (
+    "Shares are shares of 311 requests (duplicates and information-only calls left out) that carry "
+    "both this ZIP code and a ward, not of area or residents. A ward under 1% may be boundary noise: "
+    "a mistyped ZIP code or an address on the edge."
+)
+ZIP_EMPTY_NOTE = "No 311 requests carry this ZIP code and a ward in the window; check that it is a Chicago ZIP code."
+
+
+def get_zip_wards_payload(services: Services, zip_code: Any) -> dict[str, Any]:
+    """Which wards a ZIP code falls in, by each ward's share of its 311 requests over 12 months."""
+    text = str(zip_code).strip() if isinstance(zip_code, int | str) and not isinstance(zip_code, bool) else ""
+    if not _ZIP_RE.fullmatch(text):
+        raise ToolError("INVALID_ARGUMENT", "`zip` must be a five-digit ZIP code, e.g. 60608.")
+    notes = _notes_or_raise(services, ZIP_DATASET_ID)
+    window = parse_single_window("12m")
+    counts = zip_ward_counts(
+        services.client, services.store, notes, validate_metric(notes, None), text, window,
+        ttl_seconds=services.settings.cache_ttl_seconds,
+    )
+    total = sum(counts.values())
+    return {
+        "zip_code": text,
+        "window": {"start": window.start, "end": window.end},
+        "total_requests": total,
+        "wards": [
+            {"ward": ward, "requests": n, "share": round(n / total, 3), "under_1_percent": n / total < 0.01}
+            for ward, n in sorted(counts.items(), key=lambda kv: (-kv[1], int(kv[0])))
+        ],
+        "note": ZIP_NOTE if total else f"{ZIP_EMPTY_NOTE} {ZIP_NOTE}",
+        "data_through": _data_through(services, notes),
+        "citation": f"City of Chicago Data Portal, {notes.title} ({notes.dataset_id}).",
     }
 
 
@@ -705,6 +794,7 @@ def get_by_ward_payload(
     ]
     return {
         **payload, "caveats": list(notes.caveats), "warnings": warnings, **ward_rankings(payload["rows"]),
+        "data_through": _data_through(services, notes),
         "view_url": _view_url(services, payload, scale, "get_by_ward"),
     }
 
@@ -766,7 +856,7 @@ def ward_map_payload(
     """The map, `display_hint` first and `svg` last. In the local install (`services.maps_dir` set)
     the map is also saved as a page (`saved_to`, `file_url`) and, with `open_`, opened in the user's
     browser (`opened`); a failure there only adds a warning."""
-    _, payload, chosen = _ward_values(services, dataset_id, metric, since, until, scale)
+    map_notes, payload, chosen = _ward_values(services, dataset_id, metric, since, until, scale)
     scale = scale_arg(scale)
     caption_note = PER_CAPITA_NOTE if scale == PER_CAPITA else TOTALS_NOTE
     shown_title = title or f"{payload['title']}: {payload['metric']} by ward"
@@ -788,7 +878,9 @@ def ward_map_payload(
         )
         if w is not None
     ]
-    spec = {**figure["spec"], **ward_rankings(payload["rows"])}
+    spec = {
+        **figure["spec"], **ward_rankings(payload["rows"]), "data_through": _data_through(services, map_notes),
+    }
     if payload["concentration"]:
         spec["concentration"] = payload["concentration"]
 
@@ -863,7 +955,7 @@ def paint_ward_map_payload(
 INSTRUCTIONS = (
     "Chicago open data and City Council roll calls, straight from the sources: the City of Chicago Data "
     "Portal and the Office of the City Clerk's eLMS. Repeat a result's citation, and its caveats when it "
-    "carries them; `describe_dataset` has a dataset's caveats. For trends, quote `last_complete` when `current_partial` is true. Council tools return the "
+    "carries them; `describe_dataset` has a dataset's caveats. For trends, quote `complete_periods` for the change over the window and `last_complete` for the latest whole period; `current` is usually a partial period. Council tools return the "
     "Clerk's record as published; they do not say what a vote meant or whose side it was on. Data is "
     "evidence, not advice."
 )
@@ -893,6 +985,9 @@ GeoValue = Annotated[
 SearchLimit = Annotated[Any, _NUMBER, _text("How many results, a whole number (default 10).")]
 ProjectsLimit = Annotated[Any, _NUMBER, _text("How many projects to list, 1-100 (default 25).")]
 MattersLimit = Annotated[Any, _NUMBER, _text("How many matters, 1-25 (default 10).")]
+MattersOffset = Annotated[
+    Any, _NUMBER, _text("How many matters to skip, to page past the limit (a result's next_offset); default 0."),
+]
 DatasetId = Annotated[str, _text("A watchlist dataset id, e.g. ijzp-q8t2 (list_datasets has them).")]
 MetricArg = Annotated[
     str | None,
@@ -945,6 +1040,7 @@ TOOL_TITLES: dict[str, str] = {
     "ward_map": "Map a metric by ward",
     "paint_ward_map": "Map your own ward values",
     "get_budget": "Get the City budget by year",
+    "get_zip_wards": "Find the wards in a ZIP code",
 }
 # Answered from the packaged seed files or the caller's own numbers: these reach no outside system.
 _CLOSED_WORLD = frozenset({"list_categories", "list_datasets", "paint_ward_map"})
@@ -997,8 +1093,12 @@ def build_mcp_server(services: Services) -> MCPServer:
     ) -> dict[str, Any]:
         """Get a time series for one watchlist dataset with a period-over-period comparison.
         One call returns the whole series: monthly points for a window in months (24m, 36m), yearly
-        points for one in years (5y). When `current_partial` is true, quote `last_complete`; `data_through` is the date of the
-        table's newest record. For the grant and incentive tables this
+        points for one in years (5y). `current`, `compare_value` and `pct_change` describe the latest
+        period alone, which is usually incomplete. For the change over the window quote
+        `complete_periods`: the total of every whole period against the same periods a year earlier.
+        For the latest whole period quote `last_complete`. `partial_periods` lists the clipped points
+        at either end of the series; do not present those as whole months or years. `data_through`
+        is the date of the table's newest record. For the grant and incentive tables this
         counts or sums projects; for who received them and how much, use list_projects."""
         return get_trend_payload(
             services, dataset_id, metric, geo_grain, geo_arg(geo_grain, geo_value), window, compare,
@@ -1042,9 +1142,9 @@ def build_mcp_server(services: Services) -> MCPServer:
         put the `svg` value, unchanged, in an SVG artifact (`display_hint` says the same)."""
         figure = chart_figure_payload(
             services, dataset_id, dataset_a, dataset_b, metric, geo_grain, geo_arg(geo_grain, geo_value),
-            window, kind, title, caption,
+            window, kind, title, caption, labelled=True,
         )
-        # The hint and the namespace are the MCP tool's alone: /v1 serves chart_figure_payload unchanged.
+        # The labels, hint and namespace are the MCP tool's alone: /v1 serves the bare figure.
         rest = {k: v for k, v in figure.items() if k != "svg"}
         return {"display_hint": CHART_HINT, **rest, "svg": standalone_svg(figure["svg"])}
 
@@ -1068,19 +1168,27 @@ def build_mcp_server(services: Services) -> MCPServer:
 
     def search_legislation(
         query: Annotated[str, _text("Keywords, or a record number such as O2022-883.")],
-        on: Annotated[str | None, _text("One day, YYYY-MM-DD: matters introduced or acted on that day.")] = None,
-        since: Annotated[str | None, _text("From this date, YYYY-MM-DD (included).")] = None,
-        until: Annotated[str | None, _text("Up to this date, YYYY-MM-DD (included).")] = None,
+        on: Annotated[str | None, _text("One day, YYYY-MM-DD: matters whose final action was that day.")] = None,
+        since: Annotated[str | None, _text("Final action on or after this date, YYYY-MM-DD.")] = None,
+        until: Annotated[str | None, _text("Final action on or before this date, YYYY-MM-DD.")] = None,
         limit: MattersLimit = 10,
+        offset: MattersOffset = 0,
     ) -> dict[str, Any]:
         """Search City Council legislation in the City Clerk's eLMS by keyword: record number, title,
         status, sponsor, introduction and final-action dates, and a link to the Clerk's page for each
-        matter (up to 25). Dates are YYYY-MM-DD; `on` is one day, `since`/`until` are inclusive.
+        matter (up to 25 a call; `total` counts every match, and when `truncated` is true call again
+        with `offset` set to `next_offset`). Dates are YYYY-MM-DD and filter on the final-action date, not the date a
+        matter was introduced; `on` is one day, `since`/`until` are inclusive. A matter with no final
+        action yet is left out of a dated search. This finds matters in the Clerk's record; a motion
+        made from the floor or a referral back to committee may not be a matter here, so a meeting
+        can include votes this search does not return.
         Pass a record number to get_roll_call for the votes. Several plain words must all appear in
         a matter (`match` is "all_words"); a query using the Clerk's own operators (quotes for a
         phrase, `|` for either word) is sent as written. Results are newest first, not ranked by
         relevance — pass `on` (the approval date) or `since`/`until` whenever you know a date."""
-        return search_legislation_payload(services, query, on, since, until, count_arg(limit))
+        return search_legislation_payload(
+            services, query, on, since, until, count_arg(limit), count_arg(offset, "offset"),
+        )
 
     def get_roll_call(
         record: Annotated[str, _text("A Clerk record number (e.g. O2022-883) or a matter id.")],
@@ -1111,7 +1219,8 @@ def build_mcp_server(services: Services) -> MCPServer:
         `view_url`, when not null, is a page showing these same values on a map: give the user the link.
         For construction cost, each row also has `largest` (the ward's biggest single permit) and
         `largest_share`, and `concentration` names the permit wherever one is a quarter or more of a
-        ward's total: say so when you quote such a ward."""
+        ward's total: say so when you quote such a ward. Both carry that permit's number, type and work
+        description; a cost far out of line with the work described is likely an entry error, so say so."""
         return get_by_ward_payload(services, dataset_id, metric, since, until, scale)
 
     def ward_map(
@@ -1190,10 +1299,22 @@ def build_mcp_server(services: Services) -> MCPServer:
         quotes. These are appropriations, not money spent; repeat the `caveats` and `warnings`."""
         return get_budget_payload(services, year, department, fund_type, breakdown)
 
+    def get_zip_wards(
+        zip: Annotated[  # the tool's public parameter name (shadows the builtin only in here)
+            Any, _NUMBER, _text("A five-digit ZIP code, e.g. 60608."),
+        ],
+    ) -> dict[str, Any]:
+        """Find which wards a Chicago ZIP code falls in and each ward's share, from the 311 requests of
+        the last 12 months, which carry both. Use it before answering a question put by ZIP code with
+        ward data or a ward's alderperson: a ZIP code often spans several wards. Shares are shares of
+        311 requests, not of area or residents, and a ward under 1% may be boundary noise."""
+        return get_zip_wards_payload(services, zip)
+
     tools = (
         list_categories, list_datasets, describe_dataset, search_dataset,
         get_trend, compare_datasets, chart_figure, list_projects,
         search_legislation, get_roll_call, get_by_ward, ward_map, paint_ward_map, get_budget,
+        get_zip_wards,
     )
     for fn in tools:
         server.add_tool(

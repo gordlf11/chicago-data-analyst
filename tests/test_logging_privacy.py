@@ -38,10 +38,11 @@ CAPTION = "zq-sentinel-caption"
 SINCE, UNTIL, ON = "2019-03-04", "2019-05-06", "2019-07-08"
 WARD = "37"
 GEO = "zq-sentinel-geo"
+ZIP = "99137"
 
 # Text that must never reach a log, whatever path a call takes.
 FORBIDDEN = (
-    DATASET, PERMITS, REQUESTS, PROJECTS, RECORD, QUERY, APPLICANT, TITLE, CAPTION, SINCE, UNTIL, ON, GEO,
+    DATASET, PERMITS, REQUESTS, PROJECTS, RECORD, QUERY, APPLICANT, TITLE, CAPTION, SINCE, UNTIL, ON, GEO, ZIP,
     "zq-sentinel",  # every other sentinel below starts with this
 )
 TOOL_CALL_KEYS = {"severity", "message", "tool", "status", "duration_ms"}
@@ -116,9 +117,9 @@ class Clerk:
         if self.mode == "crash":
             raise RuntimeError(f"clerk blew up on {request}")
 
-    def matters_search(self, query, on=None, since=None, until=None, top=10):
+    def matters_search(self, query, on=None, since=None, until=None, top=10, skip=0):
         self._check(query, on, since, until, top)
-        return [copy.deepcopy(ROW)]
+        return [copy.deepcopy(ROW)], 1
 
     def matter_by_record(self, record_number):
         self._check(record_number)
@@ -169,6 +170,7 @@ def _sweep():
                                "limit": 5}, "ok"),
         (ok, "search_legislation", {"query": QUERY, **DATES, "limit": 5}, "ok"),
         (ok, "get_roll_call", {"record": RECORD, "ward": WARD}, "ok"),
+        (ok, "get_zip_wards", {"zip": ZIP}, "ok"),
         (ok, "get_by_ward", {"dataset_id": DATASET, **DATES}, "ok"),
         (ok, "ward_map", {"dataset_id": DATASET, **DATES, "title": TITLE, "open": True}, "ok"),
         # And on a failure path. list_categories has none offline, so it is simply called again.
@@ -192,6 +194,8 @@ def _sweep():
          "INVALID_WINDOW"),
         (down, "ward_map", {"dataset_id": DATASET, **DATES, "title": TITLE, "open": True},
          "SOCRATA_UNAVAILABLE"),
+        (down, "get_zip_wards", {"zip": ZIP}, "SOCRATA_UNAVAILABLE"),
+        (ok, "get_zip_wards", {"zip": "zq-sentinel-zip"}, "INVALID_ARGUMENT"),
         # A crash inside a tool, whose exception text carries the arguments.
         (crash, "search_legislation", {"query": QUERY, **DATES}, "INTERNAL"),
         # Arguments the SDK refuses before the tool runs (pydantic echoes `input_value=` in its error).

@@ -50,10 +50,12 @@ class FakeClerk:
         if self.down:
             raise ClerkError("down")
 
-    def matters_search(self, query, on=None, since=None, until=None, top=10):
+    def matters_search(self, query, on=None, since=None, until=None, top=10, skip=0):
         self._call()
         self.search_args = {"query": query, "on": on, "since": since, "until": until, "top": top}
-        return copy.deepcopy(self._rows)
+        if skip:
+            self.search_args["skip"] = skip
+        return copy.deepcopy(self._rows[skip:skip + top]), len(self._rows)
 
     def matter_by_record(self, record_number):
         self._call()
@@ -406,6 +408,42 @@ def test_search_passes_trimmed_query_and_dates(svc, fake_clerk):
     assert out["filters"] == {"on": None, "since": "2022-01-01", "until": "2022-12-31"}
 
 
+def _rows(n):
+    return [{"recordNumber": f"O2022-{i}"} for i in range(1, n + 1)]
+
+
+def test_a_search_cut_at_the_limit_says_so_and_can_be_paged():
+    svc = _svc(FakeClerk(rows=_rows(7)))
+    first = search_legislation_payload(svc, "x", None, None, None, 3)
+    assert (first["count"], first["total"], first["offset"]) == (3, 7, 0)
+    assert first["truncated"] is True and first["next_offset"] == 3
+    assert "1 to 3 of 7" in first["note"] and "offset=3" in first["note"]
+    last = search_legislation_payload(svc, "x", None, None, None, 3, 6)
+    assert [m["record"] for m in last["matters"]] == ["O2022-7"]
+    assert last["truncated"] is False and last["next_offset"] is None and last["note"] is None
+
+
+def test_an_offset_past_the_end_says_how_many_there_are():
+    out = search_legislation_payload(_svc(FakeClerk(rows=_rows(2))), "x", None, None, None, 3, 10)
+    assert out["matters"] == [] and out["truncated"] is False and "2 matters" in out["note"]
+
+
+@pytest.mark.parametrize("bad", [-1, True, "3", 1.5])
+def test_a_bad_offset_is_refused_before_any_call(svc, fake_clerk, bad):
+    with pytest.raises(ToolError) as e:
+        search_legislation_payload(svc, "x", None, None, None, 10, bad)
+    assert e.value.code == "INVALID_ARGUMENT" and fake_clerk.calls == 0
+
+
+def test_without_a_total_from_the_clerk_a_full_page_may_have_more():
+    class _NoTotal(FakeClerk):
+        def matters_search(self, *args, **kwargs):
+            return super().matters_search(*args, **kwargs)[0], None
+
+    out = search_legislation_payload(_svc(_NoTotal(rows=_rows(5))), "x", None, None, None, 3)
+    assert out["total"] is None and out["truncated"] is True and out["next_offset"] == 3
+
+
 def test_search_clerk_down_is_a_tool_error():
     with pytest.raises(ToolError) as e:
         search_legislation_payload(_svc(FakeClerk(down=True)), "x", None, None, None, 10)
@@ -437,6 +475,7 @@ ROLL_CALL_KEYS = {
 }
 SEARCH_KEYS = {
     "query", "match", "filters", "on", "since", "until", "count", "matters", "citation",
+    "total", "offset", "truncated", "next_offset", "note",
     "record", "title", "status", "sponsor", "introduced", "final_action", "clerk_url",
 }
 
